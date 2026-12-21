@@ -178,11 +178,6 @@ input[type=range] { -webkit-appearance: none; appearance: none; }
   transition: color .3s, text-shadow .3s;
 }
 .logo span { color: var(--text); }
-.logo-tag {
-  font-family: var(--FM); font-size: 8px; font-weight: 700;
-  color: var(--muted); letter-spacing: 3px; text-transform: uppercase;
-  padding: 2px 6px; border: 1px solid var(--border2); border-radius: 4px;
-}
 .hdr-right { display: flex; align-items: center; gap: 8px; }
 .hdr-btn {
   width: 34px; height: 34px; border-radius: 10px;

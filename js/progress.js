@@ -24,7 +24,8 @@ function refreshProg() {
   document.getElementById('streak-best').textContent = 'Mejor racha: '+streak.best+' días';
   document.getElementById('streak-num').textContent = streak.cur;
   document.getElementById('ps-streak').textContent = streak.cur;
-  document.getElementById('prog-week').textContent = wid;
+  document.getElementById('prog-month').textContent =
+    new Date().toLocaleDateString('es', {month:'long', year:'numeric'});
 
   document.getElementById('p-done').textContent = adh.d;
   document.getElementById('p-adh').textContent = adh.p+'%';

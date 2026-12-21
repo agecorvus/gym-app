@@ -10,7 +10,7 @@ function exportData() {
   const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = `gymPRO_backup_${DB.today()}.json`;
+  a.href = url; a.download = `gym_app_backup_${DB.today()}.json`;
   a.click(); URL.revokeObjectURL(url);
   toast('📤 Datos exportados', 'l');
 }

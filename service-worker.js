@@ -1,9 +1,11 @@
-// service-worker.js — GymPro PWA (offline básico, bien cerrado)
-const CACHE_NAME = 'gymapp-cache-v2';
+// service-worker.js — Gym App PWA (offline básico, bien cerrado)
+const CACHE_NAME = 'gymapp-cache-v3';
 const OFFLINE_ASSETS = [
   './',
   './gym.html',
   './manifest.webmanifest',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
   './css/styles.css',
   './js/sw-register.js',
   './js/data.js',

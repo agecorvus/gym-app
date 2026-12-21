@@ -1,6 +1,6 @@
 {
-  "name": "GymPro",
-  "short_name": "GymPro",
+  "name": "Gym App",
+  "short_name": "Gym App",
   "description": "Rutinas, progreso y nutrición. Funciona como app.",
   "start_url": "gym.html",
   "scope": "./",
