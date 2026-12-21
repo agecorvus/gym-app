@@ -7,13 +7,13 @@
 /* ── CSS CUSTOM PROPERTIES ── */
 :root {
   /* Dark theme (default) */
-  --bg:      #0f1012;
-  --bg2:     #141518;
+  --bg:      #0b0c0e;
+  --bg2:     #111215;
   --bg3:     #181a1e;
-  --card:    #1a1c20;
-  --card2:   #22252a;
+  --card:    #16181c;
+  --card2:   #1e2126;
   --card3:   #282b31;
-  --border:  #2c2f36;
+  --border:  #262a31;
   --border2: #383c44;
   --border3: #484d57;
 
@@ -24,9 +24,9 @@
   --muted3:  #444952;
 
   /* Accents */
-  --lime:    #c5f04a;
-  --lime2:   #b0da38;
-  --lime3:   rgba(212,255,60,.1);
+  --lime:    #3b82f6;
+  --lime2:   #2563eb;
+  --lime3:   rgba(59,130,246,.14);
   --lime4:   rgba(212,255,60,.04);
   --cyan:    #d2d5db;
   --cyan3:   rgba(0,229,255,.1);
@@ -48,7 +48,7 @@
 
   /* Accento activo (cambia por día) */
   --ac: var(--lime);
-  --on-ac: #11140a;
+  --on-ac: #ffffff;
   --ac3: var(--lime3);
 
   /* Semantic */
@@ -79,30 +79,30 @@
 
 /* Light theme */
 [data-theme="light"] {
-  --bg:      #eceef1;
+  --bg:      #f5f6f8;
   --bg2:     #ffffff;
   --bg3:     #e4e6ea;
   --card:    #ffffff;
-  --card2:   #f1f2f4;
+  --card2:   #eef0f4;
   --card3:   #e8eaee;
-  --border:  #c9cdd4;
-  --border2: #b4b9c2;
+  --border:  #e1e4ea;
+  --border2: #cdd2da;
   --border3: #9aa0aa;
 
-  --text:    #14161a;
+  --text:    #101318;
   --text2:   #30343b;
   --muted:   #535963;
   --muted2:  #636a74;
   --muted3:  #c9cdd4;
 
-  --lime3:   rgba(160,200,0,.12);
+  --lime3:   rgba(29,95,214,.10);
   --lime4:   rgba(160,200,0,.06);
-  --lime:    #46700a;
-  --lime2:   #3b5f08;
+  --lime:    #1d5fd6;
+  --lime2:   #174fb5;
   --cyan:    #30343b;
   --orange:  #14161a;
   --purple:  #636a74;
-  --ok:      #008844;
+  --ok:      #0f7a45;
   --warn:    #cc7700;
   --err:     #cc2222;
   --info:    #30343b;
@@ -1020,7 +1020,8 @@ input[type=range] { -webkit-appearance: none; appearance: none; }
   transition: height .5s cubic-bezier(.4,0,.2,1);
 }
 .bbar::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.05); border-radius: inherit; }
-.bbar.cur { background: linear-gradient(180deg, var(--orange), color-mix(in srgb, var(--orange) 70%, black)); }
+.bbar.cur { background: var(--ac); }
+.bbar:not(.cur):not(.zero) { opacity: .45; }
 .bbar.zero { background: var(--border); }
 .bval { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font-family: var(--FM); font-size: 8px; color: var(--muted); white-space: nowrap; }
 .blbl { font-family: var(--FM); font-size: 8px; color: var(--muted2); white-space: nowrap; }
@@ -1508,3 +1509,52 @@ body { font-variant-numeric: tabular-nums; }
 .scan-card ol, .scan-card ul { padding-left: 18px; font-size: 13px; line-height: 1.6; }
 .coach-row { display: flex; gap: 8px; align-items: center; padding: 8px 16px; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--border); }
 #tool-body > * { flex-shrink: 0; }
+
+/* ══ Clean gym-app look: set tables, quiet cards ══ */
+.hdr-btn .ic { width: 18px; height: 18px; }
+.logo { color: var(--text); } .logo span { color: var(--ac); }
+.splash-logo { color: var(--text); } .splash-fill { background: var(--ac); }
+.ec { padding: 0; box-shadow: var(--shadow-card); }
+.ec::before { display: none; }
+.ec.done .ec-top { background: none; }
+.ec-gifbtn { width: 40px; height: 40px; border: none; background: var(--lime3); border-radius: 50%; }
+.ec-gifbtn .em { font-size: 15px; font-weight: 700; color: var(--ac); }
+.ec-name { font-size: 15px; font-weight: 600; }
+.ec-nota { color: var(--muted); font-style: normal; }
+.ec-badge { border: none; background: var(--card2); }
+.ec-chk { width: 32px; height: 32px; font-size: 15px; }
+.set-table { padding: 0 12px; }
+.set-row { display: grid; grid-template-columns: 36px 1fr 1fr 40px; gap: 8px; align-items: center; padding: 3px 0; }
+.set-row.one { grid-template-columns: 36px 1fr 40px; }
+.set-head { font-size: 11px; font-weight: 600; color: var(--muted); text-align: center; }
+.set-n { font-weight: 700; font-size: 13px; text-align: center; color: var(--muted); }
+.set-inp { width: 100%; height: 34px; border: none; border-radius: 8px; background: var(--card2); text-align: center; font-size: 15px; font-weight: 600; color: var(--text); }
+.set-inp:focus { outline: 2px solid var(--ac); }
+.set-row .sd { width: 40px; height: 34px; border: none; background: var(--card2); color: var(--muted2); border-radius: 8px; }
+.set-row .sd.hit { background: var(--ac); color: var(--on-ac); }
+.ec-foot { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px 0; }
+.ec-edit { color: var(--ac); text-decoration: none; font-size: 12px; }
+.ec-rm, .ec-rm.pr-val { margin: 0; border: none; background: var(--card2); color: var(--muted); font-family: var(--FM); }
+.ec-rm.pr-val { color: var(--ok); }
+.ec-more summary { font-size: 12px; color: var(--muted); padding: 6px 12px 10px; cursor: pointer; }
+.ec-more .ec-notes { display: block; }
+.warmup-card strong { color: var(--text); }
+.grp-name { font-size: 12px; letter-spacing: 1px; }
+.grp-hdr { padding-top: 16px; }
+.dp.on { background: var(--ac); border-color: var(--ac); color: var(--on-ac); }
+.dp.on.today .today-dot { background: var(--on-ac); box-shadow: none; }
+.train-actions .btn { font-family: var(--FB); font-weight: 600; font-size: 14px; }
+
+/* Desktop: sidebar menu like a web dashboard */
+@media (min-width: 1000px) {
+  #app { max-width: none; display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .hdr { grid-column: 1; grid-row: 1; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px 20px 18px; background: var(--bg2); border: none; border-right: 1px solid var(--border); }
+  .nav { grid-column: 1; grid-row: 2; flex-direction: column; justify-content: flex-start; height: auto; padding: 8px 12px; background: var(--bg2); border: none; border-right: 1px solid var(--border); }
+  .nb { flex: 0 0 auto; justify-content: flex-start; gap: 12px; padding: 12px; font-size: 14px; }
+  .nb.on { background: var(--lime3); color: var(--ac); }
+  .page { grid-column: 2; grid-row: 1 / 3; width: 100%; max-width: 1180px; margin: 0 auto; padding: 12px 24px 0; }
+  .day-strip, .day-info-bar, .prog-wrap { background: none; }
+  .day-name { font-size: 24px; }
+  .train-actions { justify-content: flex-start; }
+  .train-actions .btn { flex: 0 0 200px; }
+}

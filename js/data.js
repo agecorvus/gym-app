@@ -1,14 +1,17 @@
 /* ══════════════════════════════════════════════════════════════
    DATA LAYER — localStorage engine
 ══════════════════════════════════════════════════════════════ */
+/* Calendar day in the user's own time zone (toISOString alone gives the UTC day) */
+function dayKey(t = new Date()) { t = new Date(t); return new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
+
 const DB = {
   wkId() {
-    const d = new Date(), day = d.getUTCDay() || 7;
+    const d = new Date(dayKey()), day = d.getUTCDay() || 7;
     d.setUTCDate(d.getUTCDate() + 4 - day);
     const y = d.getUTCFullYear(), j = new Date(Date.UTC(y, 0, 4));
     return `${y}-W${String(Math.ceil(((d - j) / 864e5 + (j.getUTCDay() || 7) - 1) / 7)).padStart(2,'0')}`;
   },
-  today() { return new Date().toISOString().split('T')[0]; },
+  today() { return dayKey(); },
   get(k)  { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } },
   set(k,v){ localStorage.setItem(k, JSON.stringify(v)); },
   del(k)  { localStorage.removeItem(k); },
@@ -94,7 +97,12 @@ const DB = {
   },
 
   /* Stats */
-  adh(id)  { const w = this.gw(id); if (!w) return {d:0, t:0, p:0}; const ex = Object.values(w.ex), d = ex.filter(e=>e.done).length; return {d, t:ex.length, p: ex.length ? Math.round(d/ex.length*100) : 0}; },
+  adh(id)  {
+    const w = this.gw(id); if (!w) return {d:0, t:0, p:0};
+    const d = Object.values(w.ex).filter(e => e.done).length;
+    const t = Object.values(R).reduce((n, day) => n + day.ex.length, 0); // planned for the week
+    return {d, t, p: t ? Math.min(100, Math.round(d / t * 100)) : 0};
+  },
   rm(kg,r) { kg = Number(kg); r = Number(r); if (!isFinite(kg) || kg <= 0) return 0; if (!r || r <= 1) return Math.round(kg); return Math.round(kg * (1 + r/30)); },
   goals()  { return this.get('goals') || {k:2100, p:165, w:3}; },
   profile(){ return this.get('profile') || {name:'USER', weight:75, height:175}; },
@@ -105,8 +113,8 @@ const DB = {
     this.allW().forEach(w => { if (w.nutr) Object.keys(w.nutr).forEach(d => allDays.add(d)); });
     const d = new Date();
     for (let i = 0; i < 365; i++) {
-      const key = new Date(d - i*864e5).toISOString().split('T')[0];
-      if (allDays.has(key) || this.gw(this.wkId())?.ex && Object.values(this.gw(this.wkId())?.ex||{}).some(e=>e.done && e.at && new Date(e.at).toISOString().split('T')[0]===key)) {
+      const key = dayKey(d - i*864e5);
+      if (allDays.has(key) || this.gw(this.wkId())?.ex && Object.values(this.gw(this.wkId())?.ex||{}).some(e=>e.done && e.at && dayKey(e.at)===key)) {
         cur++;
         if (i === 0 || i < s + cur) s = cur;
       } else {

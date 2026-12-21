@@ -20,44 +20,20 @@ function buildSheets() {
       VIERNES: '5 min: glute activation, PVC deadlifts, hip circles',
       DOMINGO: '5 min: easy jog, dynamic stretches'
     };
-    let html = `<div class="warmup-card"><strong>⚡ WARM-UP</strong>${warmupMap[day]||'5 min general mobility'}</div>`;
+    let html = `<div class="warmup-card"><strong>WARM-UP</strong>${warmupMap[day]||'5 min general mobility'}</div>`;
 
     const groups = {};
     R[day].ex.forEach(ex => (groups[ex.g] = groups[ex.g] || []).push(ex));
 
     for (const [grp, exs] of Object.entries(groups)) {
-      const em = GRP_EM[grp] || '💪';
-      html += `<div class="grp-hdr"><div class="grp-em">${em}</div><div class="grp-name">${grp}</div><div class="grp-line"></div><div class="grp-count">${exs.length}</div></div>`;
+            html += `<div class="grp-hdr"><div class="grp-name">${grp}</div><div class="grp-line"></div><div class="grp-count">${exs.length}</div></div>`;
       exs.forEach(ex => { html += buildCard(ex, dc); });
     }
     if (!R[day].ex.length) html = '<div class="empty-state"><span class="es-em">➕</span>Nothing planned yet.<br>Add an exercise or scan a machine.</div>';
     el.innerHTML = html;
 
-    // Attach input listeners
-    el.querySelectorAll('.ec-inp').forEach(inp => {
-      inp.addEventListener('input', function() {
-        const eid = this.dataset.eid, tipo = this.dataset.tipo;
-        let v = parseFloat(this.value);
-        if (isNaN(v)) return;
-        if (v < 0) { v = 0; this.value = ''; }
-        const maxV = tipo === 'tiempo' ? 86400 : 1000;
-        if (v > maxV) { v = maxV; this.value = maxV; }
-        const field = tipo === 'peso' ? 'weight' : tipo === 'tiempo' ? 'time' : 'reps';
-        DB.logEx(eid, {[field]: v});
-
-        // 1RM + PR check
-        if (tipo === 'peso') {
-          const ex2 = findEx(eid);
-          const rm = DB.rm(v, ex2?.r || 10);
-          const rmEl = document.getElementById('rm_'+eid);
-          if (rmEl) {
-            const pr = DB.getPR(eid);
-            if (rm > pr) { DB.setPR(eid, rm); rmEl.textContent = '🏆 PR '+rm+'kg'; rmEl.className = 'ec-rm pr-val'; document.getElementById('ec_'+eid)?.classList.add('pr'); }
-            else { rmEl.textContent = '1RM ~'+rm+'kg'; rmEl.className = 'ec-rm'; }
-          }
-        }
-      });
-    });
+    // Set table inputs: each set keeps its own value; the best one feeds history and 1RM
+    el.querySelectorAll('.set-inp').forEach(inp => inp.addEventListener('input', onSetInput));
 
     // Note inputs
     el.querySelectorAll('.ec-note-inp').forEach(ta => {
@@ -76,80 +52,83 @@ function buildSheets() {
   });
 }
 
+function onSetInput() {
+  const eid = this.dataset.eid, field = this.dataset.field, i = Number(this.dataset.i);
+  let v = parseFloat(this.value);
+  const max = field === 'time' ? 86400 : 1000;
+  if (!isFinite(v) || v < 0) { v = 0; if (this.value.startsWith('-')) this.value = ''; }
+  if (v > max) { v = max; this.value = max; }
+  const sv = DB.gex(eid), key = field === 'weight' ? 'w' : field === 'time' ? 'tm' : 'rp';
+  const list = [...(sv[key] || [])]; list[i] = v;
+  const best = Math.max(0, ...list.map(x => Number(x) || 0));
+  DB.logEx(eid, {[key]: list, [field]: best});
+  updateDayVol(activeDay);
+  if (field !== 'weight') return;
+  const rm = DB.rm(best, findEx(eid)?.r || 10), rmEl = document.getElementById('rm_'+eid);
+  if (!rmEl) return;
+  if (!rm) { rmEl.textContent = ''; return; }
+  if (rm > DB.getPR(eid)) { DB.setPR(eid, rm); rmEl.textContent = 'PR ' + rm + 'kg'; rmEl.className = 'ec-rm pr-val'; }
+  else { rmEl.textContent = '1RM ~' + rm + 'kg'; rmEl.className = 'ec-rm'; }
+}
+
+/* Last weight logged for this exercise in an earlier week (shown as a hint) */
+function lastWeight(eid) {
+  const cur = DB.wkId();
+  const w = DB.allW().filter(x => x.id < cur && x.ex?.[eid]?.weight).pop();
+  return w ? w.ex[eid].weight : '';
+}
+
 function buildCard(ex, dc) {
-  const sv = DB.gex(ex.id);
-  const done = sv.done;
-  const val = sv.weight || sv.time || sv.reps || '';
-  const unit = ex.t === 'peso' ? 'KG' : ex.t === 'tiempo' ? 'SEC' : 'REPS';
-  const ph = ex.t === 'peso' ? 'kg' : ex.t === 'tiempo' ? 'sec' : 'reps';
-  const pr = DB.getPR(ex.id);
-  const rmVal = (ex.t === 'peso' && val) ? DB.rm(val, ex.r || 10) : 0;
-  const isPR = rmVal > 0 && rmVal >= pr && pr > 0;
-  const rmStr = (ex.t === 'peso' && val)
-    ? `<span class="ec-rm${isPR?' pr-val':''}" id="rm_${ex.id}">${isPR?'🏆 PR ':' 1RM ~'}${rmVal}kg</span>`
-    : `<span class="ec-rm" id="rm_${ex.id}"></span>`;
+  const sv = DB.gex(ex.id), done = sv.done;
+  const weighted = ex.t === 'peso', timed = ex.t === 'tiempo';
+  const rmVal = (weighted && sv.weight) ? DB.rm(sv.weight, ex.r || 10) : 0;
+  const isPR = rmVal > 0 && rmVal >= DB.getPR(ex.id);
+  const prev = weighted ? lastWeight(ex.id) : '';
 
-  // History pills
-  let histHtml = '';
-  const allW = DB.allW().slice(-4);
-  const histItems = allW.filter(w => w.ex && w.ex[ex.id] && w.ex[ex.id].weight).map(w => {
-    const wv = w.ex[ex.id].weight;
-    return `<span class="hist-pill">${w.id.split('-')[1]} · ${wv}kg</span>`;
-  });
-  if (histItems.length) histHtml = `<div class="ec-hist">${histItems.join('')}</div>`;
+  const input = (field, i, value, ph) =>
+    `<input class="set-inp" type="number" inputmode="decimal" min="0" step="${field === 'weight' ? '0.5' : '1'}"
+      data-eid="${ex.id}" data-field="${field}" data-i="${i}" value="${value || ''}" placeholder="${ph}" aria-label="${field}">`;
 
-  // Dots
-  let dots = '<div class="sdots">';
+  let rows = '';
   for (let i = 0; i < ex.s; i++) {
-    const hit = sv.s && sv.s[i];
-    dots += `<div class="sd${hit?' hit':''}" onclick="dotTap('${ex.id}',${i},this)">${i+1}</div>`;
+    const cells = weighted
+      ? input('weight', i, sv.w ? sv.w[i] : sv.weight, prev || '–') + input('reps', i, sv.rp?.[i], ex.r || '–')
+      : input(timed ? 'time' : 'reps', i, (timed ? sv.tm : sv.rp)?.[i], ex.r || '–');
+    rows += `<div class="set-row${weighted ? '' : ' one'}"><span class="set-n">${i+1}</span>${cells}
+      <button class="sd${sv.s && sv.s[i] ? ' hit' : ''}" onclick="dotTap('${ex.id}',${i},this)" aria-label="Set done">✓</button></div>`;
   }
-  dots += '</div>';
 
-  // RPE
   const rpe = sv.rpe || 0;
-  let rpeHtml = `<div class="rpe-row">
-    <span class="rpe-lbl">RPE</span>
-    <div class="rpe-btns">`;
-  for (let v = 6; v <= 10; v++) {
-    rpeHtml += `<button class="rpe-btn${rpe===v?' on':''}" data-eid="${ex.id}" data-val="${v}">${v}</button>`;
-  }
-  rpeHtml += `</div><div class="vol-lbl">Vol: <span id="vol_${ex.id}">${val && ex.r ? Math.round(val*(ex.r||0)*ex.s) : 0}kg</span></div></div>`;
-
+  const rpeHtml = [6,7,8,9,10].map(v => `<button class="rpe-btn${rpe===v?' on':''}" data-eid="${ex.id}" data-val="${v}">${v}</button>`).join('');
   const note = sv.note || '';
   const fav = (DB.get('favs')||[]).includes(ex.id);
 
-  return `<div class="ec${done?' done':''}${(isPR&&done)?' pr':''}" id="ec_${ex.id}" style="--dac:${dc}">
+  return `<div class="ec${done?' done':''}" id="ec_${ex.id}">
     <div class="ec-top">
-      <button class="ec-gifbtn" onclick="openModal('${ex.id}')">
-        <span class="em">${GRP_EM[ex.g]||'💪'}</span>
-      </button>
+      <button class="ec-gifbtn" onclick="openModal('${ex.id}')" aria-label="Details"><span class="em">${(ex.n[0] || '?').toUpperCase()}</span></button>
       <div class="ec-info">
         <div class="ec-name">${ex.n}</div>
         <div class="ec-meta">
-          <span class="ec-badge">${ex.s} × ${ex.r||'∞'}</span>
+          <span class="ec-badge">${ex.s} × ${ex.r||'max'}</span>
           ${ex.nota?`<span class="ec-nota">${ex.nota}</span>`:''}
-          <span class="ec-kcal-tag">~${ex.kcal||10} kcal</span>
-          <span class="ec-fav" onclick="toggleFav('${ex.id}',event)">${fav?'⭐':'☆'}</span>
-          <button class="ec-edit" onclick="openEdit('${ex.id}')">Edit · Swap</button>
         </div>
       </div>
-      <button class="ec-chk" onclick="chkEx('${ex.id}')">${done?'✓':''}</button>
+      <button class="ec-chk" onclick="chkEx('${ex.id}')" aria-label="Exercise done">${done?'✓':''}</button>
     </div>
-    <div class="ec-bot">
-      <input class="ec-inp inp-mono" type="number" placeholder="${ph}" value="${val}"
-        data-eid="${ex.id}" data-tipo="${ex.t}"
-        min="0" max="${ex.t==='peso'?'1000':ex.t==='tiempo'?'86400':'1000'}" step="${ex.t==='peso'?'0.5':'1'}" inputmode="decimal"
-        style="background:var(--bg);border:1.5px solid var(--border2);border-radius:10px;width:90px;padding:7px 8px;font-family:var(--F);font-size:24px;font-weight:700;text-align:center;color:var(--text);">
-      <span class="ec-unit">${unit}</span>
-      ${rmStr}
+    <div class="set-table">
+      <div class="set-row set-head${weighted ? '' : ' one'}"><span>Set</span>${weighted ? '<span>KG</span><span>Reps</span>' : `<span>${timed ? 'SEC' : 'Reps'}</span>`}<span></span></div>
+      ${rows}
     </div>
-    ${histHtml}
-    ${dots}
-    ${rpeHtml}
-    <div class="ec-notes${note?' show':''}">
-      <textarea class="ec-note-inp" data-eid="${ex.id}" placeholder="Personal notes..." rows="2">${note}</textarea>
+    <div class="ec-foot">
+      <button class="ec-edit" onclick="openEdit('${ex.id}')">Edit · Swap</button>
+      <span class="ec-rm${isPR?' pr-val':''}" id="rm_${ex.id}">${rmVal ? (isPR?'PR ':'1RM ~')+rmVal+'kg' : ''}</span>
     </div>
+    <details class="ec-more"${note || rpe ? ' open' : ''}>
+      <summary>More</summary>
+      <div class="rpe-row"><span class="rpe-lbl">RPE</span><div class="rpe-btns">${rpeHtml}</div>
+        <span class="ec-fav" onclick="toggleFav('${ex.id}',event)">${fav?'⭐':'☆'}</span></div>
+      <div class="ec-notes show"><textarea class="ec-note-inp" data-eid="${ex.id}" placeholder="Personal notes..." rows="2">${note}</textarea></div>
+    </details>
   </div>`;
 }
 
@@ -348,7 +327,7 @@ function launchConfetti() {
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height - canvas.height,
     w: Math.random() * 8 + 4, h: Math.random() * 14 + 6,
-    color: ['#d4ff3c','#00e5ff','#ff6b2b','#b060ff','#ff2d9a','#44ff88'][Math.floor(Math.random()*6)],
+    color: ['#2563eb','#60a5fa','#0f172a','#94a3b8'][Math.floor(Math.random()*4)],
     rot: Math.random() * 360, vx: Math.random() * 4 - 2, vy: Math.random() * 4 + 2,
     vrot: Math.random() * 6 - 3
   }));

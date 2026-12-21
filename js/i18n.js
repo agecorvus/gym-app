@@ -2,6 +2,9 @@
    LANGUAGE — English is the source; Spanish is an optional overlay
 ══════════════════════════════════════════════════════════════ */
 const ES = {
+ "Set": "Serie",
+ "More": "Más",
+ "WARM-UP": "CALENTAMIENTO",
  "LOADING...": "CARGANDO...",
  "Train": "Entrena",
  "Nutrition": "Nutrición",
@@ -299,7 +302,7 @@ const ES = {
  "SW error:": "Error SW:",
  "Workouts, progress and nutrition. Installs like an app.": "Rutinas, progreso y nutrición. Funciona como app.",
  "Scan a machine": "Escanear una máquina",
- "📷 Scan a machine": "📷 Escanear máquina",
+ "Scan a machine": "Escanear una máquina",
  "+ Add exercise": "+ Añadir ejercicio",
  "Edit · Swap": "Editar · Cambiar",
  "Language": "Idioma",

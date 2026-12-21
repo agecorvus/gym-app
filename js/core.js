@@ -46,7 +46,6 @@ function toggleTheme() {
   const html = document.documentElement;
   const isDark = html.dataset.theme !== 'light';
   html.dataset.theme = isDark ? 'light' : 'dark';
-  document.getElementById('theme-btn').textContent = isDark ? '🌙' : '☀️';
   DB.set('theme', isDark ? 'light' : 'dark');
 }
 

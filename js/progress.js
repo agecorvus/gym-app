@@ -111,14 +111,14 @@ function renderCalendar() {
   const firstDay = new Date(calYear, calMonth, 1).getDay();
   const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
   const today = new Date();
-  const todayStr = today.toISOString().split('T')[0];
+  const todayStr = dayKey(today);
 
   // Get trained days from all weeks
   const trainedDays = new Set();
   DB.allW().forEach(w => {
     if (w.ex) {
       Object.values(w.ex).forEach(sv => {
-        if (sv.done && sv.at) trainedDays.add(new Date(sv.at).toISOString().split('T')[0]);
+        if (sv.done && sv.at) trainedDays.add(dayKey(sv.at));
       });
     }
     if (w.nutr) Object.keys(w.nutr).forEach(k => { if (w.nutr[k].k > 0) trainedDays.add(k); });

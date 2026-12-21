@@ -12,7 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const savedTheme = DB.get('theme');
   if (savedTheme) {
     document.documentElement.dataset.theme = savedTheme;
-    document.getElementById('theme-btn').textContent = savedTheme === 'light' ? '☀️' : '🌙';
   }
 
   // Header date
