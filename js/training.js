@@ -12,13 +12,15 @@ function buildSheets() {
 
     // Warmup tip
     const warmupMap = {
-      LUNES:   '5 min: movilidad hombros, rotaciones, flexiones ligeras',
-      MARTES:  '5 min: movilidad cadera, sentadillas sin peso, zancadas',
-      JUEVES:  '5 min: movilidad torácica, remo con goma, dislocaciones',
-      VIERNES: '5 min: glúteos activación, peso muerto PVC, hip circles',
-      DOMINGO: '5 min: trote suave, estiramientos dinámicos'
+      MIERCOLES: '5 min general mobility',
+      SABADO: '5 min general mobility',
+      LUNES:   '5 min: shoulder mobility, rotations, easy push-ups',
+      MARTES:  '5 min: hip mobility, bodyweight squats, lunges',
+      JUEVES:  '5 min: upper-back mobility, band rows, pass-throughs',
+      VIERNES: '5 min: glute activation, PVC deadlifts, hip circles',
+      DOMINGO: '5 min: easy jog, dynamic stretches'
     };
-    let html = `<div class="warmup-card"><strong>⚡ CALENTAMIENTO</strong>${warmupMap[day]||'5 min movilidad general'}</div>`;
+    let html = `<div class="warmup-card"><strong>⚡ WARM-UP</strong>${warmupMap[day]||'5 min general mobility'}</div>`;
 
     const groups = {};
     R[day].ex.forEach(ex => (groups[ex.g] = groups[ex.g] || []).push(ex));
@@ -28,6 +30,7 @@ function buildSheets() {
       html += `<div class="grp-hdr"><div class="grp-em">${em}</div><div class="grp-name">${grp}</div><div class="grp-line"></div><div class="grp-count">${exs.length}</div></div>`;
       exs.forEach(ex => { html += buildCard(ex, dc); });
     }
+    if (!R[day].ex.length) html = '<div class="empty-state"><span class="es-em">➕</span>Nothing planned yet.<br>Add an exercise or scan a machine.</div>';
     el.innerHTML = html;
 
     // Attach input listeners
@@ -77,8 +80,8 @@ function buildCard(ex, dc) {
   const sv = DB.gex(ex.id);
   const done = sv.done;
   const val = sv.weight || sv.time || sv.reps || '';
-  const unit = ex.t === 'peso' ? 'KG' : ex.t === 'tiempo' ? 'SEG' : 'REPS';
-  const ph = ex.t === 'peso' ? 'kg' : ex.t === 'tiempo' ? 'seg' : 'reps';
+  const unit = ex.t === 'peso' ? 'KG' : ex.t === 'tiempo' ? 'SEC' : 'REPS';
+  const ph = ex.t === 'peso' ? 'kg' : ex.t === 'tiempo' ? 'sec' : 'reps';
   const pr = DB.getPR(ex.id);
   const rmVal = (ex.t === 'peso' && val) ? DB.rm(val, ex.r || 10) : 0;
   const isPR = rmVal > 0 && rmVal >= pr && pr > 0;
@@ -128,6 +131,7 @@ function buildCard(ex, dc) {
           ${ex.nota?`<span class="ec-nota">${ex.nota}</span>`:''}
           <span class="ec-kcal-tag">~${ex.kcal||10} kcal</span>
           <span class="ec-fav" onclick="toggleFav('${ex.id}',event)">${fav?'⭐':'☆'}</span>
+          <button class="ec-edit" onclick="openEdit('${ex.id}')">Edit · Swap</button>
         </div>
       </div>
       <button class="ec-chk" onclick="chkEx('${ex.id}')">${done?'✓':''}</button>
@@ -144,7 +148,7 @@ function buildCard(ex, dc) {
     ${dots}
     ${rpeHtml}
     <div class="ec-notes${note?' show':''}">
-      <textarea class="ec-note-inp" data-eid="${ex.id}" placeholder="Notas personales..." rows="2">${note}</textarea>
+      <textarea class="ec-note-inp" data-eid="${ex.id}" placeholder="Personal notes..." rows="2">${note}</textarea>
     </div>
   </div>`;
 }
@@ -158,7 +162,7 @@ function switchDay(day) {
   const pill = document.querySelector(`.dp[data-day="${day}"]`);
   if (pill) { pill.classList.add('on'); pill.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'}); }
 
-  document.getElementById('day-name').textContent = day + ' · ' + R[day].n.split(' ').slice(0,3).join(' ')+'...';
+  document.getElementById('day-name').textContent = DAY_NAME[day];
   document.getElementById('day-desc').textContent = R[day].n;
 
   document.querySelectorAll('.dsheet').forEach(s => s.classList.remove('on'));
@@ -185,7 +189,7 @@ function chkEx(eid) {
   card.classList.toggle('done', nd);
   card.querySelector('.ec-chk').textContent = nd ? '✓' : '';
   updateProg(activeDay);
-  if (nd) { toast('✓ Completado 💪', 'l'); startRestTimer(); }
+  if (nd) { toast('✓ Done 💪', 'l'); startRestTimer(); }
   checkDayComplete();
 }
 
@@ -203,7 +207,7 @@ function toggleFav(eid, e) {
   if (idx >= 0) favs.splice(idx, 1); else favs.push(eid);
   DB.set('favs', favs);
   e.target.textContent = favs.includes(eid) ? '⭐' : '☆';
-  toast(favs.includes(eid) ? '⭐ Favorito guardado' : 'Favorito eliminado');
+  toast(favs.includes(eid) ? '⭐ Favourite saved' : 'Favourite removed');
 }
 
 function updateProg(day) {
@@ -213,7 +217,7 @@ function updateProg(day) {
   const pct = tot ? Math.round(done/tot*100) : 0;
   document.getElementById('prog-fill').style.width = pct+'%';
   document.getElementById('prog-pct').textContent = pct+'%';
-  document.getElementById('prog-txt').textContent = `${done} / ${tot} ejercicios · ${R[day].kcal_est} kcal est.`;
+  document.getElementById('prog-txt').textContent = `${done} / ${tot} exercises · ${R[day].kcal_est} kcal est.`;
 }
 
 function updateDayVol(day) {
@@ -240,19 +244,16 @@ function updateDuration() {
 function checkDayComplete() {
   if (!activeDay || !R[activeDay]) return;
   const ids = R[activeDay].ex.map(e => e.id);
-  if (ids.every(id => DB.gex(id).done)) {
+  if (ids.length && ids.every(id => DB.gex(id).done)) {
     launchConfetti();
-    toast('🎉 ¡Día completado! BRUTAL!', 'l');
+    toast('🎉 Workout complete!', 'l');
   }
 }
 
 function markToday() {
-  const map = {1:'LUNES', 2:'MARTES', 4:'JUEVES', 5:'VIERNES', 0:'DOMINGO'};
-  const t = map[new Date().getDay()];
-  if (t) {
-    document.querySelector(`.dp[data-day="${t}"]`)?.classList.add('today');
-    switchDay(t);
-  } else switchDay('LUNES');
+  const t = WEEK[(new Date().getDay() + 6) % 7];
+  document.querySelector(`.dp[data-day="${t}"]`)?.classList.add('today');
+  switchDay(t);
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -300,8 +301,8 @@ function openModal(eid) {
   }
 
   // Tags
-  const tags = `<span class="m-tag ac">${ex.s} series</span>
-    ${ex.r ? `<span class="m-tag ac">${ex.r} ${ex.t==='tiempo'?'seg':'reps'}</span>` : ''}
+  const tags = `<span class="m-tag ac">${ex.s} sets</span>
+    ${ex.r ? `<span class="m-tag ac">${ex.r} ${ex.t==='tiempo'?'sec':'reps'}</span>` : ''}
     <span class="m-tag">${ex.g}</span>
     ${ex.nota ? `<span class="m-tag or">${ex.nota}</span>` : ''}
     ${ex.kcal ? `<span class="m-tag cy">~${ex.kcal} kcal</span>` : ''}`;
@@ -323,16 +324,16 @@ function gifOk() { document.getElementById('m-img').style.display = 'block'; doc
 function gifErr() { document.getElementById('m-img').style.display = 'none'; document.getElementById('gif-ph').style.display = 'flex'; }
 function closeModal() { document.getElementById('modal-bg').classList.remove('open'); stopTimer(); }
 
-function initTimer(s) { stopTimer(); _ts = s; _ti = s; renderTimer(); document.getElementById('t-go').textContent = '▶ Iniciar'; }
+function initTimer(s) { stopTimer(); _ts = s; _ti = s; renderTimer(); document.getElementById('t-go').textContent = '▶ Start'; }
 function renderTimer() { document.getElementById('t-num').textContent = fmtTime(_ts); document.getElementById('t-num').style.color = _ts <= 5 ? 'var(--err)' : 'var(--ac)'; }
 function toggleTimer() {
-  if (_tr) { stopTimer(); document.getElementById('t-go').textContent = '▶ Iniciar'; }
+  if (_tr) { stopTimer(); document.getElementById('t-go').textContent = '▶ Start'; }
   else {
-    _tr = true; document.getElementById('t-go').textContent = '⏸ Pausa';
-    _tInt = setInterval(() => { if (_ts > 0) { _ts--; renderTimer(); } else { stopTimer(); toast('⏱ ¡Tiempo!', 'o'); closeModal(); } }, 1000);
+    _tr = true; document.getElementById('t-go').textContent = '⏸ Pause';
+    _tInt = setInterval(() => { if (_ts > 0) { _ts--; renderTimer(); } else { stopTimer(); toast('⏱ Time’s up!', 'o'); closeModal(); } }, 1000);
   }
 }
-function resetTimer() { stopTimer(); _ts = _ti; renderTimer(); document.getElementById('t-go').textContent = '▶ Iniciar'; }
+function resetTimer() { stopTimer(); _ts = _ti; renderTimer(); document.getElementById('t-go').textContent = '▶ Start'; }
 function stopTimer() { clearInterval(_tInt); _tr = false; }
 
 /* ══════════════════════════════════════════════════════════════
@@ -423,7 +424,7 @@ function renderDrops(cur, goal) {
 function renderMeals(meals) {
   const el = document.getElementById('meal-log');
   if (!meals || !meals.length) {
-    el.innerHTML = '<div class="empty-state"><span class="es-em">🍽</span>Sin comidas registradas<br>Añade algo arriba o pídele a la IA</div>';
+    el.innerHTML = '<div class="empty-state"><span class="es-em">🍽</span>No meals yet<br>Add one above or ask the AI</div>';
     return;
   }
   el.innerHTML = meals.map((m, i) => `
@@ -431,7 +432,7 @@ function renderMeals(meals) {
       <div class="mi-dot"></div>
       <div class="mi-body">
         <div class="mi-name">${m.n}</div>
-        <div class="mi-t">${m.t}${m.f?` · ${m.f}g grasa`:''}${m.c?` · ${m.c}g carbs`:''}</div>
+        <div class="mi-t">${m.t}${m.f?` · ${m.f}g fat`:''}${m.c?` · ${m.c}g carbs`:''}</div>
       </div>
       <div class="mi-stats">
         <div class="mi-k">${m.k} kcal</div>
@@ -444,19 +445,19 @@ function renderMeals(meals) {
 function addDrop() { const w = DB.addW(0.25); refreshNutr(); toast(`💧 ${w.toFixed(1)}L total`, 'g'); }
 function addWater() {
   const v = readNum('w-inp', 0, 5);
-  if (!v || v <= 0) { toast('Introduce los litros (0.05 – 5)', 'r'); return; }
+  if (!v || v <= 0) { toast('Enter litres (0.05 – 5)', 'r'); return; }
   DB.addW(v); document.getElementById('w-inp').value = '';
-  refreshNutr(); toast(`💧 +${v}L añadido`, 'g');
+  refreshNutr(); toast(`💧 +${v}L added`, 'g');
 }
 function addMeal() {
-  const n = document.getElementById('mn').value.trim() || 'Comida';
+  const n = document.getElementById('mn').value.trim() || 'Meal';
   const raw = ['mk','mp','mf','mc-inp'].map(id => parseFloat(document.getElementById(id).value || 0) || 0);
-  if (raw.some(v => v < 0)) { toast('Los valores no pueden ser negativos', 'r'); return; }
+  if (raw.some(v => v < 0)) { toast('Values can’t be negative', 'r'); return; }
   const k = Math.min(raw[0], 5000), p = Math.min(raw[1], 500), f = Math.min(raw[2], 500), c = Math.min(raw[3], 1000);
-  if (!k && !p) { toast('Introduce calorías o proteína', 'r'); return; }
+  if (!k && !p) { toast('Enter calories or protein', 'r'); return; }
   DB.addM(k, p, f, c, n);
   ['mn','mk','mp','mf','mc-inp'].forEach(id => document.getElementById(id).value = '');
-  refreshNutr(); toast('✓ '+n+' añadido', 'l');
+  refreshNutr(); toast('✓ '+n+' added', 'l');
   checkAchievements();
 }
 function delMeal(i) { DB.delM(i); refreshNutr(); }
@@ -465,11 +466,11 @@ function delMeal(i) { DB.delM(i); refreshNutr(); }
 function searchFood(q) {
   const res = document.getElementById('food-results');
   if (!q || q.length < 2) { res.classList.remove('open'); return; }
-  const matches = FOODS.filter(f => f.n.toLowerCase().includes(q.toLowerCase())).slice(0, 6);
+  const matches = FOODS.filter(f => (f.n+' '+f.es).toLowerCase().includes(q.toLowerCase())).slice(0, 6);
   if (!matches.length) { res.classList.remove('open'); return; }
   res.innerHTML = matches.map(f => `
     <div class="food-result-item" onclick="selectFood('${f.n.replace(/'/g,"\\'")}',${f.k},${f.p},${f.f},${f.c})">
-      <div><div class="fri-name">${f.n}</div><div class="fri-per">por 100g</div></div>
+      <div><div class="fri-name">${f.n}</div><div class="fri-per">per 100g</div></div>
       <div class="fri-macros"><div class="fri-k">${f.k} kcal</div><div class="fri-p">${f.p}g prot</div></div>
     </div>`).join('');
   res.classList.add('open');
@@ -483,6 +484,6 @@ function selectFood(name, k, p, f, c) {
   document.getElementById('mc-inp').value = c;
   document.getElementById('food-results').classList.remove('open');
   document.getElementById('food-search').value = '';
-  toast('✓ '+name+' seleccionado', 'g');
+  toast('✓ '+name+' selected', 'g');
 }
 

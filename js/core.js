@@ -10,7 +10,7 @@ function toast(msg, type = '') {
 
 function findEx(eid) {
   for (const d of Object.values(R)) { const e = d.ex.find(x => x.id === eid); if (e) return e; }
-  return null;
+  return (DB.get('exmeta') || {})[eid] || null;
 }
 
 function fmtTime(s) {

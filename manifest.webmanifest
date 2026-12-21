@@ -1,7 +1,7 @@
 {
   "name": "Gym App",
   "short_name": "Gym App",
-  "description": "Rutinas, progreso y nutrición. Funciona como app.",
+  "description": "Workouts, progress and nutrition. Installs like an app.",
   "start_url": "gym.html",
   "scope": "./",
   "display": "standalone",

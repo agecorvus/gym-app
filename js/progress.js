@@ -2,14 +2,14 @@
    PROGRESO
 ══════════════════════════════════════════════════════════════ */
 const KEY_EX = [
-  {id:'pi',  n:'Press Inclinado', r:10},
-  {id:'rb',  n:'Remo Barra',      r:8},
-  {id:'pm',  n:'Press Militar',   r:10},
-  {id:'sm',  n:'Sentadilla',      r:10},
-  {id:'pmr', n:'P.Muerto Rom.',   r:10},
+  {id:'pi',  n:'Incline press', r:10},
+  {id:'rb',  n:'Barbell row',      r:8},
+  {id:'pm',  n:'Shoulder press',   r:10},
+  {id:'sm',  n:'Squat',      r:10},
+  {id:'pmr', n:'Romanian DL',   r:10},
   {id:'ht',  n:'Hip Thrust',      r:12},
-  {id:'cbb', n:'Curl Bíceps',     r:12},
-  {id:'et',  n:'Ext.Tríceps',     r:12},
+  {id:'cbb', n:'Biceps curl',     r:12},
+  {id:'et',  n:'Triceps ext.',     r:12},
 ];
 
 let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
@@ -21,11 +21,11 @@ function refreshProg() {
   const streak = DB.streak();
 
   document.getElementById('sb-streak').textContent = streak.cur;
-  document.getElementById('streak-best').textContent = 'Mejor racha: '+streak.best+' días';
+  document.getElementById('streak-best').textContent = 'Best streak: '+streak.best+' days';
   document.getElementById('streak-num').textContent = streak.cur;
   document.getElementById('ps-streak').textContent = streak.cur;
   document.getElementById('prog-month').textContent =
-    new Date().toLocaleDateString('es', {month:'long', year:'numeric'});
+    new Date().toLocaleDateString('en-GB', {month:'long', year:'numeric'});
 
   document.getElementById('p-done').textContent = adh.d;
   document.getElementById('p-adh').textContent = adh.p+'%';
@@ -66,7 +66,7 @@ function refreshProg() {
   const weeks = DB.allW().slice(-8);
   const chart = document.getElementById('bchart');
   if (!weeks.length) {
-    chart.innerHTML = '<div class="bchart-empty"><div class="empty-state" style="padding:0"><span class="es-em">📊</span>Completa días para ver historial</div></div>';
+    chart.innerHTML = '<div class="bchart-empty"><div class="empty-state" style="padding:0"><span class="es-em">📊</span>Complete workouts to see history</div></div>';
   } else {
     const curId = DB.wkId();
     chart.innerHTML = weeks.map(w => {
@@ -92,7 +92,7 @@ function refreshProg() {
     const tr = diff > 0 ? `<span class="si-tr up">↑+${diff}</span>` : diff < 0 ? `<span class="si-tr dn">↓${Math.abs(diff)}</span>` : d.length > 1 ? `<span class="si-tr eq">→</span>` : '';
     return `<div class="si"><div class="si-rank">${idx+1}</div><div class="si-n">${ex.n}</div><span class="si-w">${last.w}kg</span><span class="si-rm">~${last.rm}kg</span>${tr}</div>`;
   }).join('');
-  sl.innerHTML = items || '<div class="empty-state"><span class="es-em">💪</span>Registra pesos para ver tu progreso</div>';
+  sl.innerHTML = items || '<div class="empty-state"><span class="es-em">💪</span>Log weights to see your progress</div>';
 
   // Calendar
   renderCalendar();
@@ -105,7 +105,7 @@ function refreshProg() {
    CALENDAR
 ══════════════════════════════════════════════════════════════ */
 function renderCalendar() {
-  const monthNames = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+  const monthNames = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
   document.getElementById('cal-month').textContent = monthNames[calMonth]+' '+calYear;
 
   const firstDay = new Date(calYear, calMonth, 1).getDay();
@@ -146,11 +146,11 @@ function calNext() { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
 ══════════════════════════════════════════════════════════════ */
 function logBodyWeight() {
   const v = parseFloat(document.getElementById('bw-inp').value);
-  if (!v || v < 30 || v > 300) { toast('Peso inválido', 'r'); return; }
+  if (!v || v < 30 || v > 300) { toast('Invalid weight', 'r'); return; }
   DB.logBW(v);
   document.getElementById('bw-inp').value = '';
   renderBWChart();
-  toast(`⚖️ ${v}kg guardado`, 'l');
+  toast(`⚖️ ${v}kg saved`, 'l');
 }
 
 function renderBWChart() {
@@ -158,7 +158,7 @@ function renderBWChart() {
   const entries = Object.entries(bw).sort((a,b) => a[0].localeCompare(b[0])).slice(-14);
   const wrap = document.getElementById('bw-chart-wrap');
   if (!entries.length) {
-    wrap.innerHTML = '<div class="empty-state" style="padding:0"><span class="es-em">⚖️</span>Registra tu peso diariamente</div>';
+    wrap.innerHTML = '<div class="empty-state" style="padding:0"><span class="es-em">⚖️</span>Log your weight daily</div>';
     return;
   }
   const vals = entries.map(([,v]) => v);
@@ -173,7 +173,7 @@ function renderBWChart() {
     <polyline points="${pts}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linejoin="round"/>
     ${entries.map(([,v],i) => {
       const x = 10+(i/(entries.length-1||1))*(w-20), y = h-10-((v-mn)/(mx-mn||1))*(h-20);
-      return `<circle cx="${x}" cy="${y}" r="3" fill="var(--ac)"/><text x="${x}" y="${y-7}" text-anchor="middle" fill="var(--muted)" font-size="8" font-family="JetBrains Mono">${v}</text>`;
+      return `<circle cx="${x}" cy="${y}" r="3" fill="var(--ac)"/><text x="${x}" y="${y-7}" text-anchor="middle" fill="var(--muted)" font-size="8" font-family="Inter">${v}</text>`;
     }).join('')}
   </svg>`;
 }
@@ -202,7 +202,7 @@ function checkAchievements() {
   });
   if (newUnlocks.length) {
     DB.set('achievements', unlocked);
-    newUnlocks.forEach(a => toast(`🏆 Logro: ${a.n}!`, 'w'));
+    newUnlocks.forEach(a => toast(`🏆 Achievement: ${a.n}!`, 'w'));
   }
 
   // Render
@@ -222,7 +222,7 @@ function openSettings() {
   document.getElementById('g-k').value = g.k;
   document.getElementById('g-p').value = g.p;
   document.getElementById('g-w').value = g.w;
-  document.getElementById('s-name').value = p.name !== 'USUARIO' ? p.name : '';
+  document.getElementById('s-name').value = p.name !== 'USER' && p.name !== 'USUARIO' ? p.name : '';
   document.getElementById('s-weight').value = p.weight || '';
   document.getElementById('s-height').value = p.height || '';
   document.getElementById('profile-name').textContent = p.name;
@@ -269,7 +269,7 @@ function saveGoals() {
   const p = clamp(parseInt(document.getElementById('g-p').value), 10, 500, 165);
   const w = clamp(parseFloat(document.getElementById('g-w').value), 0.5, 10, 3);
   DB.set('goals', {k, p, w});
-  toast('✓ Metas guardadas', 'l');
+  toast('✓ Goals saved', 'l');
   closeSettings(); refreshNutr();
 }
 

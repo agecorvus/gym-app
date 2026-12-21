@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -20,7 +20,7 @@
 <!-- Splash Screen -->
 <div id="splash">
   <div class="splash-logo">GYM APP</div>
-  <div style="font-family:var(--FM);font-size:10px;color:var(--muted);letter-spacing:3px">CARGANDO...</div>
+  <div style="font-family:var(--FM);font-size:10px;color:var(--muted);letter-spacing:3px">LOADING...</div>
   <div class="splash-bar"><div class="splash-fill"></div></div>
 </div>
 
@@ -36,16 +36,16 @@
     </div>
     <div class="hdr-right">
       <div class="streak-chip" id="streak-chip">🔥 <span id="streak-num">0</span></div>
-      <button class="hdr-btn" id="theme-btn" onclick="toggleTheme()" title="Cambiar tema">🌙</button>
-      <button class="hdr-btn" onclick="openSettings()" title="Ajustes">⚙️</button>
+      <button class="hdr-btn" id="theme-btn" onclick="toggleTheme()" title="Change theme">🌙</button>
+      <button class="hdr-btn" onclick="openSettings()" title="Settings">⚙️</button>
     </div>
   </header>
 
   <!-- ═══ TABS ═══ -->
   <nav class="nav">
-    <button class="nb on" data-p="train"><span class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg></span>Entrena<div class="nb-badge" id="nb-badge-train"></div></button>
-    <button class="nb"    data-p="nutr" ><span class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg></span>Nutrición<div class="nb-badge" id="nb-badge-nutr"></div></button>
-    <button class="nb"    data-p="prog" ><span class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span>Progreso</button>
+    <button class="nb on" data-p="train"><span class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg></span>Train<div class="nb-badge" id="nb-badge-train"></div></button>
+    <button class="nb"    data-p="nutr" ><span class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg></span>Nutrition<div class="nb-badge" id="nb-badge-nutr"></div></button>
+    <button class="nb"    data-p="prog" ><span class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span>Progress</button>
   </nav>
 
   <!-- ═══════════════════════════════════════
@@ -54,17 +54,19 @@
   <div class="page on" id="pg-train">
 
     <div class="day-strip" id="day-strip">
-      <button class="dp" data-day="LUNES"   style="--dac:var(--lun)" onclick="switchDay('LUNES')">LUN<span class="today-dot"></span></button>
-      <button class="dp" data-day="MARTES"  style="--dac:var(--mar)" onclick="switchDay('MARTES')">MAR<span class="today-dot"></span></button>
-      <button class="dp" data-day="JUEVES"  style="--dac:var(--jue)" onclick="switchDay('JUEVES')">JUE<span class="today-dot"></span></button>
-      <button class="dp" data-day="VIERNES" style="--dac:var(--vie)" onclick="switchDay('VIERNES')">VIE<span class="today-dot"></span></button>
-      <button class="dp" data-day="DOMINGO" style="--dac:var(--dom)" onclick="switchDay('DOMINGO')">DOM<span class="today-dot"></span></button>
+      <button class="dp" data-day="LUNES" style="--dac:var(--ac)" onclick="switchDay('LUNES')">MON<span class="today-dot"></span></button>
+      <button class="dp" data-day="MARTES" style="--dac:var(--ac)" onclick="switchDay('MARTES')">TUE<span class="today-dot"></span></button>
+      <button class="dp" data-day="MIERCOLES" style="--dac:var(--ac)" onclick="switchDay('MIERCOLES')">WED<span class="today-dot"></span></button>
+      <button class="dp" data-day="JUEVES" style="--dac:var(--ac)" onclick="switchDay('JUEVES')">THU<span class="today-dot"></span></button>
+      <button class="dp" data-day="VIERNES" style="--dac:var(--ac)" onclick="switchDay('VIERNES')">FRI<span class="today-dot"></span></button>
+      <button class="dp" data-day="SABADO" style="--dac:var(--ac)" onclick="switchDay('SABADO')">SAT<span class="today-dot"></span></button>
+      <button class="dp" data-day="DOMINGO" style="--dac:var(--ac)" onclick="switchDay('DOMINGO')">SUN<span class="today-dot"></span></button>
     </div>
 
     <div class="day-info-bar">
       <div class="day-info-left">
-        <div class="day-name" id="day-name">— ELIGE UN DÍA —</div>
-        <div class="day-desc" id="day-desc">Tu rutina semanal</div>
+        <div class="day-name" id="day-name">— PICK A DAY —</div>
+        <div class="day-desc" id="day-desc">Your weekly routine</div>
       </div>
       <div class="day-stats">
         <div class="day-stat">Vol: <span id="day-vol">0kg</span></div>
@@ -77,22 +79,29 @@
         <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
         <div class="prog-pct" id="prog-pct">0%</div>
       </div>
-      <div class="prog-txt" id="prog-txt">Selecciona un día para empezar</div>
+      <div class="prog-txt" id="prog-txt">Pick a day to start</div>
     </div>
 
     <!-- Rest timer bar -->
     <div class="rest-bar" id="rest-bar">
-      <div class="rest-label">DESCANSO</div>
+      <div class="rest-label">REST</div>
       <div class="rest-count" id="rest-count">60</div>
       <div class="rest-track"><div class="rest-fill" id="rest-fill" style="width:100%"></div></div>
-      <button class="rest-skip" onclick="skipRest()">saltar →</button>
+      <button class="rest-skip" onclick="skipRest()">skip →</button>
+    </div>
+
+    <div class="train-actions">
+      <button class="btn btn-primary btn-sm" onclick="openScanner()">📷 Scan a machine</button>
+      <button class="btn btn-ghost btn-sm" onclick="openLibrary()">+ Add exercise</button>
     </div>
 
     <div class="train-scroll" id="train-scroll">
       <div class="dsheet" data-day="LUNES"></div>
       <div class="dsheet" data-day="MARTES"></div>
+      <div class="dsheet" data-day="MIERCOLES"></div>
       <div class="dsheet" data-day="JUEVES"></div>
       <div class="dsheet" data-day="VIERNES"></div>
+      <div class="dsheet" data-day="SABADO"></div>
       <div class="dsheet" data-day="DOMINGO"></div>
     </div>
   </div>
@@ -104,8 +113,8 @@
     <div class="scroll">
 
       <div class="sec-hero" data-letter="N">
-        <div class="sec-hero-t">NUTRICIÓN</div>
-        <div class="sec-hero-s" id="nutr-date">Hoy</div>
+        <div class="sec-hero-t">NUTRITION</div>
+        <div class="sec-hero-s" id="nutr-date">Today</div>
       </div>
 
       <!-- Kcal ring -->
@@ -122,22 +131,22 @@
           </div>
         </div>
         <div class="kcal-stats">
-          <div class="ks"><span class="ks-l">Meta</span><span class="ks-v dim" id="kc-goal">2100</span></div>
-          <div class="ks"><span class="ks-l">Consumidas</span><span class="ks-v or" id="kc-con">0</span></div>
-          <div class="ks"><span class="ks-l">Restantes</span><span class="ks-v ok" id="kc-rem">2100</span></div>
+          <div class="ks"><span class="ks-l">Goal</span><span class="ks-v dim" id="kc-goal">2100</span></div>
+          <div class="ks"><span class="ks-l">Eaten</span><span class="ks-v or" id="kc-con">0</span></div>
+          <div class="ks"><span class="ks-l">Left</span><span class="ks-v ok" id="kc-rem">2100</span></div>
         </div>
       </div>
 
       <!-- Macros -->
       <div class="macro-row">
         <div class="mc prot">
-          <div class="mc-lbl">💪 Proteína</div>
+          <div class="mc-lbl">💪 Protein</div>
           <div class="mc-val"><span id="pt-v">0</span><span class="mc-u"> g</span></div>
           <div class="mc-goal">Meta: <span id="pt-g">165</span> g</div>
           <div class="mc-bar"><div class="mc-fill" id="pt-fill" style="width:0"></div></div>
         </div>
         <div class="mc water">
-          <div class="mc-lbl">💧 Agua</div>
+          <div class="mc-lbl">💧 Water</div>
           <div class="mc-val"><span id="wt-v">0.0</span><span class="mc-u"> L</span></div>
           <div class="mc-goal">Meta: <span id="wt-g">3</span> L</div>
           <div class="mc-bar"><div class="mc-fill" id="wt-fill" style="width:0"></div></div>
@@ -146,7 +155,7 @@
 
       <!-- Macro donut -->
       <div class="macro-donut-wrap card">
-        <div class="card-title">Distribución de macros</div>
+        <div class="card-title">Macro split</div>
         <div class="macro-donut-row">
           <div class="macro-donut-chart">
             <svg width="80" height="80" viewBox="0 0 80 80">
@@ -157,8 +166,8 @@
             </svg>
           </div>
           <div class="macro-legend">
-            <div class="ml-row"><div class="ml-dot" style="background:var(--cyan)"></div><span class="ml-n">Proteína</span><span class="ml-v" style="color:var(--cyan)" id="dl-prot">0g</span></div>
-            <div class="ml-row"><div class="ml-dot" style="background:var(--orange)"></div><span class="ml-n">Grasa</span><span class="ml-v" style="color:var(--orange)" id="dl-fat">0g</span></div>
+            <div class="ml-row"><div class="ml-dot" style="background:var(--cyan)"></div><span class="ml-n">Protein</span><span class="ml-v" style="color:var(--cyan)" id="dl-prot">0g</span></div>
+            <div class="ml-row"><div class="ml-dot" style="background:var(--orange)"></div><span class="ml-n">Fat</span><span class="ml-v" style="color:var(--orange)" id="dl-fat">0g</span></div>
             <div class="ml-row"><div class="ml-dot" style="background:var(--purple)"></div><span class="ml-n">Carbs</span><span class="ml-v" style="color:var(--purple)" id="dl-carb">0g</span></div>
             <div class="ml-row"><div class="ml-dot" style="background:var(--ok)"></div><span class="ml-n">Total</span><span class="ml-v" style="color:var(--ok)" id="dl-total">0 kcal</span></div>
           </div>
@@ -167,19 +176,19 @@
 
       <!-- Water -->
       <div class="water-card card" style="margin:10px 14px 0;padding:14px;">
-        <div class="card-title">💧 Hidratación diaria</div>
+        <div class="card-title">💧 Daily hydration</div>
         <div class="drops-grid" id="drops"></div>
         <div style="display:flex;gap:8px;">
-          <input class="inp" type="number" id="w-inp" placeholder="Litros (ej: 0.5)" step="0.25" min="0" max="5" inputmode="decimal" style="flex:1">
-          <button class="btn btn-ghost" onclick="addWater()">+ Añadir</button>
+          <input class="inp" type="number" id="w-inp" placeholder="Litres (e.g. 0.5)" step="0.25" min="0" max="5" inputmode="decimal" style="flex:1">
+          <button class="btn btn-ghost" onclick="addWater()">+ Add</button>
         </div>
       </div>
 
       <!-- Food search -->
       <div class="food-search-card card" style="margin:10px 14px 0;padding:14px;">
-        <div class="card-title">🔍 Buscar alimento</div>
+        <div class="card-title">🔍 Find a food</div>
         <div class="food-search-wrap">
-          <input class="food-search-inp" type="text" id="food-search" placeholder="Ej: pollo, arroz, huevo..." autocomplete="off" oninput="searchFood(this.value)">
+          <input class="food-search-inp" type="text" id="food-search" placeholder="e.g. chicken, rice, egg..." autocomplete="off" oninput="searchFood(this.value)">
           <span class="food-search-ico">🔍</span>
         </div>
         <div class="food-results" id="food-results"></div>
@@ -187,22 +196,22 @@
 
       <!-- Add meal -->
       <div class="add-meal-card card" style="margin:10px 14px 0;padding:14px;">
-        <div class="card-title">🍽 Añadir comida</div>
+        <div class="card-title">🍽 Add a meal</div>
         <div class="f-stack">
-          <input class="inp" type="text" id="mn" placeholder="Nombre del plato o alimento">
+          <input class="inp" type="text" id="mn" placeholder="Meal or food name">
           <div class="f-3">
             <input class="inp" type="number" id="mk" placeholder="Kcal" min="0" inputmode="decimal">
-            <input class="inp" type="number" id="mp" placeholder="Prot g" min="0" step="0.5" inputmode="decimal">
-            <input class="inp" type="number" id="mf" placeholder="Grasa g" min="0" step="0.5" inputmode="decimal">
+            <input class="inp" type="number" id="mp" placeholder="Protein g" min="0" step="0.5" inputmode="decimal">
+            <input class="inp" type="number" id="mf" placeholder="Fat g" min="0" step="0.5" inputmode="decimal">
           </div>
-          <input class="inp" type="number" id="mc-inp" placeholder="Carbos g (opcional)" min="0" step="0.5" inputmode="decimal">
-          <button class="btn btn-primary btn-full" onclick="addMeal()">GUARDAR COMIDA</button>
+          <input class="inp" type="number" id="mc-inp" placeholder="Carbs g (optional)" min="0" step="0.5" inputmode="decimal">
+          <button class="btn btn-primary btn-full" onclick="addMeal()">SAVE MEAL</button>
         </div>
       </div>
 
       <!-- Meal log -->
       <div class="meal-log-card card">
-        <div class="card-title">📋 Diario de hoy</div>
+        <div class="card-title">📋 Today's log</div>
         <div id="meal-log"></div>
       </div>
 
@@ -216,7 +225,7 @@
     <div class="scroll" style="padding:0 14px 24px;">
 
       <div class="sec-hero" data-letter="P" style="margin:0 -14px 14px;padding:16px 14px 12px;">
-        <div class="sec-hero-t">PROGRESO</div>
+        <div class="sec-hero-t">PROGRESS</div>
         <div class="sec-hero-s" id="prog-month"></div>
       </div>
 
@@ -224,18 +233,18 @@
       <div class="streak-banner">
         <div class="sb-num" id="sb-streak">0</div>
         <div class="sb-info">
-          <div class="sb-label">RACHA ACTIVA</div>
-          <div class="sb-sub">días consecutivos entrenando 🔥</div>
-          <div style="margin-top:6px;font-family:var(--FM);font-size:10px;color:var(--muted)" id="streak-best">Mejor racha: 0 días</div>
+          <div class="sb-label">CURRENT STREAK</div>
+          <div class="sb-sub">days in a row 🔥</div>
+          <div style="margin-top:6px;font-family:var(--FM);font-size:10px;color:var(--muted)" id="streak-best">Best streak: 0 days</div>
         </div>
       </div>
 
       <!-- Stats -->
       <div class="stats-grid">
-        <div class="stat-box" data-icon="✅"><div class="stat-n" style="color:var(--lime)" id="p-done">0</div><div class="stat-l">Completados</div><div class="stat-d" id="p-done-d"></div></div>
-        <div class="stat-box" data-icon="📊"><div class="stat-n" style="font-size:36px;color:var(--cyan)" id="p-adh">0%</div><div class="stat-l">Adherencia</div></div>
-        <div class="stat-box" data-icon="⚡"><div class="stat-n" style="font-size:30px;color:var(--orange)" id="p-vol">—</div><div class="stat-l">Volumen kg</div></div>
-        <div class="stat-box" data-icon="⏱"><div class="stat-n" style="font-size:30px;color:var(--purple)" id="p-time">—</div><div class="stat-l">Tiempo total</div></div>
+        <div class="stat-box" data-icon="✅"><div class="stat-n" style="color:var(--lime)" id="p-done">0</div><div class="stat-l">Completed</div><div class="stat-d" id="p-done-d"></div></div>
+        <div class="stat-box" data-icon="📊"><div class="stat-n" style="font-size:36px;color:var(--cyan)" id="p-adh">0%</div><div class="stat-l">Adherence</div></div>
+        <div class="stat-box" data-icon="⚡"><div class="stat-n" style="font-size:30px;color:var(--orange)" id="p-vol">—</div><div class="stat-l">Volume kg</div></div>
+        <div class="stat-box" data-icon="⏱"><div class="stat-n" style="font-size:30px;color:var(--purple)" id="p-time">—</div><div class="stat-l">Total time</div></div>
       </div>
 
       <!-- Calendar -->
@@ -248,63 +257,60 @@
           </div>
         </div>
         <div class="cal-days-header">
-          <div class="cal-day-lbl">L</div><div class="cal-day-lbl">M</div>
-          <div class="cal-day-lbl">X</div><div class="cal-day-lbl">J</div>
-          <div class="cal-day-lbl">V</div><div class="cal-day-lbl">S</div>
-          <div class="cal-day-lbl">D</div>
+          <div class="cal-day-lbl">Mo</div><div class="cal-day-lbl">Tu</div><div class="cal-day-lbl">We</div><div class="cal-day-lbl">Th</div><div class="cal-day-lbl">Fr</div><div class="cal-day-lbl">Sa</div><div class="cal-day-lbl">Su</div>
         </div>
         <div class="cal-grid" id="cal-grid"></div>
       </div>
 
       <!-- Adherence -->
       <div class="prog-card card">
-        <div class="card-title">Adherencia semanal</div>
+        <div class="card-title">Weekly adherence</div>
         <div style="margin-bottom:8px;">
           <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
-            <span style="font-family:var(--FM);font-size:10px;color:var(--muted)">Esta semana</span>
+            <span style="font-family:var(--FM);font-size:10px;color:var(--muted)">This week</span>
             <span style="font-family:var(--F);font-size:16px;color:var(--lime)" id="adh-pct">0%</span>
           </div>
           <div class="adh-track"><div class="adh-fill" id="adh-fill" style="width:0"></div></div>
         </div>
         <div class="bchart" id="bchart">
-          <div class="bchart-empty"><div class="empty-state" style="padding:0"><span class="es-em">📊</span>Completa días para ver el historial</div></div>
+          <div class="bchart-empty"><div class="empty-state" style="padding:0"><span class="es-em">📊</span>Complete workouts to see history</div></div>
         </div>
       </div>
 
       <!-- Strength -->
       <div class="prog-card card">
-        <div class="card-title">Fuerza · 1RM estimado</div>
+        <div class="card-title">Strength · estimated 1RM</div>
         <div class="str-table" id="str-list">
-          <div class="empty-state"><span class="es-em">💪</span>Registra pesos para ver tu progreso</div>
+          <div class="empty-state"><span class="es-em">💪</span>Log weights to see your progress</div>
         </div>
       </div>
 
       <!-- Body weight -->
       <div class="prog-card card">
-        <div class="card-title">Peso corporal</div>
+        <div class="card-title">Body weight</div>
         <div class="no-data-chart" id="bw-chart-wrap">
-          <div class="empty-state" style="padding:0"><span class="es-em">⚖️</span>Registra tu peso diariamente</div>
+          <div class="empty-state" style="padding:0"><span class="es-em">⚖️</span>Log your weight daily</div>
         </div>
         <div class="bw-row">
-          <input class="inp" type="number" id="bw-inp" placeholder="Peso hoy (kg)" step="0.1" min="30" max="300" inputmode="decimal" style="flex:1">
-          <button class="btn btn-ghost" onclick="logBodyWeight()">+ Guardar</button>
+          <input class="inp" type="number" id="bw-inp" placeholder="Today's weight (kg)" step="0.1" min="30" max="300" inputmode="decimal" style="flex:1">
+          <button class="btn btn-ghost" onclick="logBodyWeight()">+ Save</button>
         </div>
       </div>
 
       <!-- Achievements -->
       <div class="prog-card card">
-        <div class="card-title">Logros desbloqueados</div>
+        <div class="card-title">Achievements</div>
         <div class="achievements-wrap" id="achievements-wrap"></div>
       </div>
 
       <!-- Nutrition weekly -->
       <div class="prog-card card">
-        <div class="card-title">Nutrición semanal</div>
+        <div class="card-title">Weekly nutrition</div>
         <div class="nutr-week-grid">
-          <div class="nwb"><div class="nwn" style="color:var(--orange)" id="nw-k">—</div><div class="nwl">Kcal/día</div></div>
-          <div class="nwb"><div class="nwn" style="color:var(--cyan)" id="nw-p">—</div><div class="nwl">Prot/día</div></div>
-          <div class="nwb"><div class="nwn" style="color:var(--info)" id="nw-w">—</div><div class="nwl">Agua/día</div></div>
-          <div class="nwb"><div class="nwn" style="color:var(--muted)" id="nw-d">0</div><div class="nwl">Días reg.</div></div>
+          <div class="nwb"><div class="nwn" style="color:var(--orange)" id="nw-k">—</div><div class="nwl">Kcal/day</div></div>
+          <div class="nwb"><div class="nwn" style="color:var(--cyan)" id="nw-p">—</div><div class="nwl">Protein/day</div></div>
+          <div class="nwb"><div class="nwn" style="color:var(--info)" id="nw-w">—</div><div class="nwl">Water/day</div></div>
+          <div class="nwb"><div class="nwn" style="color:var(--muted)" id="nw-d">0</div><div class="nwl">Days logged</div></div>
         </div>
       </div>
 
@@ -319,14 +325,14 @@
   <div class="modal-card">
     <div class="modal-drag"></div>
     <div class="modal-hdr">
-      <div class="modal-ttl" id="m-ttl">Ejercicio</div>
+      <div class="modal-ttl" id="m-ttl">Exercise</div>
       <button class="modal-x" onclick="closeModal()">✕</button>
     </div>
     <div class="gif-view" id="gif-view">
       <img id="m-img" src="" alt="" onerror="window.gifErr&&gifErr()" onload="window.gifOk&&gifOk()">
       <div class="gif-placeholder" id="gif-ph">
         <div class="big-em">🏋️</div>
-        <p>GIF no disponible<br>Coloca el archivo en<br><code>assets/gifs/</code></p>
+        <p>No animation yet<br>for this exercise</p>
       </div>
     </div>
     <div class="modal-body">
@@ -335,10 +341,10 @@
       <div class="timer-box" id="timer-box">
         <div class="t-display">
           <div class="t-num" id="t-num">00:40</div>
-          <div class="t-lbl">TIEMPO</div>
+          <div class="t-lbl">TIME</div>
         </div>
         <div class="t-btns">
-          <button class="t-btn go" id="t-go" onclick="toggleTimer()">▶ Iniciar</button>
+          <button class="t-btn go" id="t-go" onclick="toggleTimer()">▶ Start</button>
           <button class="t-btn" onclick="resetTimer()">↺ Reset</button>
         </div>
       </div>
@@ -354,7 +360,7 @@
   <div class="chat-hdr">
     <div class="chat-hdr-info">
       <div class="chat-title">Gym App AI</div>
-      <div class="chat-subtitle">Nutrición · Entrenamiento · Análisis</div>
+      <div class="chat-subtitle">Nutrition · Training · Analysis</div>
     </div>
     <div class="chat-status" id="chat-status">
       <div class="chat-status-dot"></div>
@@ -362,26 +368,28 @@
     </div>
     <button class="modal-x" onclick="toggleChat()">✕</button>
   </div>
+  <label class="coach-row"><input type="checkbox" id="coach-on"> <span>Coach mode: send my routine, lifts and goals to the AI (Google Gemini)</span></label>
   <div class="chat-messages" id="chat-messages">
     <div class="msg ai">
       <div class="msg-avatar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5z"/></svg></div>
       <div>
-        <div class="msg-bubble">¡Hola! Soy tu asistente de fitness. Puedo analizar fotos de comida, estimar calorías, responder sobre nutrición y entrenamiento. ¿En qué te ayudo? 💪</div>
-        <div class="msg-time">Ahora</div>
+        <div class="msg-bubble">Hi! I'm your fitness assistant. I can analyse food photos, estimate calories and answer questions about food and training. How can I help? 💪</div>
+        <div class="msg-time">Now</div>
       </div>
     </div>
   </div>
   <div class="chat-suggestions" id="chat-sugs">
-    <button class="chat-sug" onclick="quickMsg('¿Cuántas calorías tiene un pollo con arroz?')">🍗 Calorías pollo+arroz</button>
-    <button class="chat-sug" onclick="quickMsg('¿Qué músculo trabaja el facepull?')">💪 Músculos facepull</button>
-    <button class="chat-sug" onclick="quickMsg('¿Cuánto descanso entre series para ganar masa?')">⏱ Descanso entre series</button>
-    <button class="chat-sug" onclick="quickMsg('Dame una dieta de 2100 kcal con 165g de proteína')">🥗 Dieta personalizada</button>
-    <button class="chat-sug" onclick="quickMsg('¿Cómo mejorar mi press banca?')">📈 Mejorar fuerza</button>
+    <button class="chat-sug" onclick="weeklyReview()">📊 Review my week</button>
+    <button class="chat-sug" onclick="quickMsg('How many calories are in chicken with rice?')">🍗 Chicken + rice</button>
+    <button class="chat-sug" onclick="quickMsg('Which muscles does the face pull work?')">💪 Face pull muscles</button>
+    <button class="chat-sug" onclick="quickMsg('How long should I rest between sets to build muscle?')">⏱ Rest between sets</button>
+    <button class="chat-sug" onclick="quickMsg('Give me a 2100 kcal meal plan with 165g protein')">🥗 Meal plan</button>
+    <button class="chat-sug" onclick="quickMsg('How can I improve my bench press?')">📈 Get stronger</button>
   </div>
   <div class="chat-input-row">
     <button class="chat-photo-btn" onclick="document.getElementById('chat-photo-input').click()">📸</button>
     <input type="file" id="chat-photo-input" accept="image/*" capture="environment">
-    <textarea class="chat-inp" id="chat-inp" placeholder="Pregunta sobre nutrición, entreno..." rows="1" onkeydown="chatKeydown(event)" oninput="autoResize(this)"></textarea>
+    <textarea class="chat-inp" id="chat-inp" placeholder="Ask about food or training..." rows="1" onkeydown="chatKeydown(event)" oninput="autoResize(this)"></textarea>
     <button class="chat-send" onclick="sendChat()">➤</button>
   </div>
 </div>
@@ -391,40 +399,40 @@
   <div class="sheet">
     <div class="sheet-drag"></div>
     <div class="sheet-hdr">
-      <div class="sheet-ttl">AJUSTES</div>
+      <div class="sheet-ttl">SETTINGS</div>
       <button class="modal-x" onclick="closeSettings()">✕</button>
     </div>
     <div class="sheet-scroll">
 
       <!-- Profile -->
       <div class="sf">
-        <div class="sf-lbl">Perfil</div>
+        <div class="sf-lbl">Profile</div>
         <div class="profile-card">
           <div class="profile-avatar" id="profile-av">G</div>
           <div class="profile-info">
-            <div class="profile-name" id="profile-name">USUARIO</div>
+            <div class="profile-name" id="profile-name">USER</div>
             <div class="profile-stats">
-              <span>Racha: <span class="ps" id="ps-streak">0</span>🔥</span>
-              <span>Semana: <span class="ps" id="ps-adh">0%</span></span>
+              <span>Streak: <span class="ps" id="ps-streak">0</span>🔥</span>
+              <span>Week: <span class="ps" id="ps-adh">0%</span></span>
             </div>
           </div>
         </div>
-        <input class="inp" type="text" id="s-name" placeholder="Tu nombre" maxlength="20">
+        <input class="inp" type="text" id="s-name" placeholder="Your name" maxlength="20">
       </div>
 
       <div class="divider"></div>
 
       <!-- Body stats -->
       <div class="sf">
-        <div class="sf-lbl">Datos corporales</div>
+        <div class="sf-lbl">Body data</div>
         <div class="sf-row-2">
           <input class="sf-inp" type="number" id="s-weight" placeholder="75" min="30" max="300" inputmode="decimal">
           <input class="sf-inp" type="number" id="s-height" placeholder="175" min="100" max="250" inputmode="decimal">
         </div>
-        <div class="sf-hint sf-row-2"><span>Peso (kg)</span><span>Altura (cm)</span></div>
+        <div class="sf-hint sf-row-2"><span>Weight (kg)</span><span>Height (cm)</span></div>
         <div class="tdee-card" id="tdee-card" style="display:none">
-          <div class="tdee-row"><span class="tdee-label">TDEE estimado</span><span class="tdee-val" id="tdee-val">—</span></div>
-          <div class="tdee-hint">Calorías de mantenimiento diario</div>
+          <div class="tdee-row"><span class="tdee-label">Estimated TDEE</span><span class="tdee-val" id="tdee-val">—</span></div>
+          <div class="tdee-hint">Daily maintenance calories</div>
         </div>
       </div>
 
@@ -432,16 +440,24 @@
 
       <!-- Goals -->
       <div class="sf">
-        <div class="sf-lbl">Metas diarias</div>
+        <div class="sf-lbl">Daily goals</div>
         <div class="sf-row">
           <input class="sf-inp" type="number" id="g-k" placeholder="2100" inputmode="decimal">
           <input class="sf-inp" type="number" id="g-p" placeholder="165"  inputmode="decimal">
           <input class="sf-inp" type="number" id="g-w" placeholder="3"    inputmode="decimal" step="0.5">
         </div>
         <div class="sf-hint sf-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;text-align:center">
-          <span>kcal</span><span>proteína g</span><span>agua L</span>
+          <span>kcal</span><span>protein g</span><span>water L</span>
         </div>
-        <button class="btn btn-primary btn-full" onclick="saveGoals()">GUARDAR METAS</button>
+        <button class="btn btn-primary btn-full" onclick="saveGoals()">SAVE GOALS</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Language -->
+      <div class="sf">
+        <div class="sf-lbl">Language</div>
+        <select class="inp" id="lang-sel" onchange="setLang(this.value)"><option value="en">English</option><option value="es">Español</option></select>
       </div>
 
       <div class="divider"></div>
@@ -460,12 +476,12 @@
 
       <!-- Install iPhone -->
       <div class="sf">
-        <div class="sf-lbl">📱 Instalar en iPhone</div>
+        <div class="sf-lbl">📱 Install on iPhone</div>
         <div class="install-card">
-          <div class="install-step"><div class="install-num">1</div><span>Abre este archivo en <strong>Safari</strong></span></div>
-          <div class="install-step"><div class="install-num">2</div><span>Pulsa el botón <strong>Compartir ↑</strong></span></div>
-          <div class="install-step"><div class="install-num">3</div><span>Selecciona <strong>"Añadir a pantalla de inicio"</strong></span></div>
-          <div class="install-step"><div class="install-num">4</div><span>✅ App instalada — datos permanentes</span></div>
+          <div class="install-step"><div class="install-num">1</div><span>Open this page in <strong>Safari</strong></span></div>
+          <div class="install-step"><div class="install-num">2</div><span>Tap <strong>Share ↑</strong></span></div>
+          <div class="install-step"><div class="install-num">3</div><span>Choose <strong>"Add to Home Screen"</strong></span></div>
+          <div class="install-step"><div class="install-num">4</div><span>✅ Installed — your data stays on the device</span></div>
         </div>
       </div>
 
@@ -473,10 +489,10 @@
 
       <!-- Backup -->
       <div class="sf">
-        <div class="sf-lbl">💾 Backup de datos</div>
+        <div class="sf-lbl">💾 Data backup</div>
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-ghost btn-full" onclick="exportData()">📤 Exportar JSON</button>
-          <button class="btn btn-ghost btn-full" onclick="document.getElementById('import-file').click()">📥 Importar</button>
+          <button class="btn btn-ghost btn-full" onclick="exportData()">📤 Export JSON</button>
+          <button class="btn btn-ghost btn-full" onclick="document.getElementById('import-file').click()">📥 Import</button>
         </div>
         <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
       </div>
@@ -485,11 +501,19 @@
 
       <!-- Danger zone -->
       <div class="sf">
-        <div class="sf-lbl" style="color:var(--err)">⚠️ Zona peligrosa</div>
-        <button class="btn btn-danger btn-full" onclick="clearData()">Borrar todos los datos</button>
+        <div class="sf-lbl" style="color:var(--err)">⚠️ Danger zone</div>
+        <button class="btn btn-danger btn-full" onclick="clearData()">Delete all data</button>
       </div>
 
     </div>
+  </div>
+</div>
+
+<!-- ═══ TOOL SHEET (library, editor, scanner) ═══ -->
+<div class="sheet-bg" id="tool-bg" onclick="if(event.target===this)closeTool()">
+  <div class="sheet">
+    <div class="sheet-hdr"><div class="sheet-ttl" id="tool-title"></div><button class="modal-x" onclick="closeTool()" aria-label="Close">✕</button></div>
+    <div class="sheet-scroll" id="tool-body"></div>
   </div>
 </div>
 
@@ -497,11 +521,16 @@
 <div class="toast" id="toast"></div>
 
 <script src="js/data.js"></script>
+<script src="data/library.js"></script>
 <script src="js/core.js"></script>
+<script src="js/routine.js"></script>
 <script src="js/training.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/backup.js"></script>
+<script src="js/scanner.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

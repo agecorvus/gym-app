@@ -69,7 +69,7 @@ async function sendChat() {
   try {
     const goals = DB.goals();
     const nutr = DB.gday();
-    const systemPrompt = `Eres Gym App AI, asistente experto en fitness y nutrición. El usuario tiene estas metas: ${goals.k} kcal/día, ${goals.p}g proteína/día, ${goals.w}L agua. Hoy lleva: ${nutr.k} kcal, ${nutr.p}g proteína, ${nutr.w}L agua. Responde en el idioma del usuario, de forma concisa y motivadora. Si analizas comida, devuelve JSON: {"food_analysis":true,"name":"...","kcal":número,"prot":número,"fat":número,"carb":número}. Si no es análisis de comida, responde en texto normal.`;
+    const systemPrompt = `You are Gym App AI, a fitness and nutrition assistant. Daily goals: ${goals.k} kcal, ${goals.p}g protein, ${goals.w}L water. Today so far: ${nutr.k} kcal, ${nutr.p}g protein, ${nutr.w}L water. Reply in the language the user writes in, briefly and encouragingly. If asked to log a food, return only JSON: {"food_analysis":true,"name":"...","kcal":number,"prot":number,"fat":number,"carb":number}. Otherwise reply in plain text.` + coachContext();
 
     const text = await askAI({system: systemPrompt, messages: chatHistory.slice(-12), maxTokens: 600});
     chatHistory.push({role:'assistant', content: text});
@@ -112,7 +112,7 @@ function resizeImage(file, maxSide = 1280) {
 
 async function sendPhotoToChat(file) {
   if (!file) return;
-  appendMsg('📸 Foto enviada para análisis...', 'user');
+  appendMsg('📸 Photo sent for analysis...', 'user');
   showTyping();
 
   try {
@@ -120,18 +120,23 @@ async function sendPhotoToChat(file) {
     const image = await resizeImage(file);
     const text = (await askAI({
       image, json: true, maxTokens: 400,
-      messages: [{role:'user', content:`Analiza esta foto de comida. El usuario tiene meta de ${goals.p}g proteína y ${goals.k} kcal/día. Devuelve SOLO JSON: {"food_analysis":true,"name":"nombre del plato","kcal":número,"prot":número,"fat":número,"carb":número,"desc":"descripción breve"}`}]
+      messages: [{role:'user', content:`Analyse this food photo. My daily goals are ${goals.p}g protein and ${goals.k} kcal. Return ONLY JSON: {"food_analysis":true,"name":"dish name","kcal":number,"prot":number,"fat":number,"carb":number,"desc":"short description in English"}`}]
     })).replace(/```json|```/g,'').trim();
     hideTyping();
     const json = JSON.parse(text);
     if (json.food_analysis) showFoodAnalysis(json);
+    else appendMsg("❌ I couldn’t find food in that photo.", 'ai');
   } catch(e) {
     hideTyping();
-    appendMsg(e instanceof SyntaxError || e.message === 'bad image' ? '❌ No pude analizar la foto. Intenta con mejor iluminación.' : aiErrorMsg(e), 'ai');
+    appendMsg(e instanceof SyntaxError || e.message === 'bad image' ? '❌ I couldn’t analyse that photo. Try better lighting.' : aiErrorMsg(e), 'ai');
   }
 }
 
 function showFoodAnalysis(data) {
+  // Model output is untrusted: force numbers and strip markup characters
+  const num = v => Math.max(0, Math.min(10000, Math.round(Number(v) || 0)));
+  data = {name: clean(data.name) || 'Meal', desc: clean(data.desc, 160), kcal: num(data.kcal),
+    prot: num(data.prot ?? data.p), fat: num(data.fat ?? data.f), carb: num(data.carb ?? data.c)};
   const container = document.getElementById('chat-messages');
   const wrap = document.createElement('div');
   wrap.className = 'msg ai';
@@ -145,15 +150,15 @@ function showFoodAnalysis(data) {
         <div class="fa-macros">
           <span class="fa-m k">⚡ ${data.kcal} kcal</span>
           <span class="fa-m p">💪 ${data.prot||data.p||0}g prot</span>
-          <span class="fa-m" style="color:var(--orange)">🧈 ${data.fat||data.f||0}g grasa</span>
+          <span class="fa-m" style="color:var(--orange)">🧈 ${data.fat||data.f||0}g fat</span>
           <span class="fa-m" style="color:var(--purple)">🌾 ${data.carb||data.c||0}g carb</span>
         </div>
         <div class="fa-actions">
-          <button class="fa-add" onclick="addFromAI('${data.name.replace(/'/g,"\\'")}',${data.kcal},${data.prot||data.p||0},${data.fat||data.f||0},${data.carb||data.c||0},this)">✓ AÑADIR AL DIARIO</button>
-          <button class="fa-no" onclick="this.closest('.food-analysis-card').style.opacity='.4'">✗ No añadir</button>
+          <button class="fa-add" onclick="addFromAI('${data.name.replace(/'/g,"\\'")}',${data.kcal},${data.prot||data.p||0},${data.fat||data.f||0},${data.carb||data.c||0},this)">✓ ADD TO LOG</button>
+          <button class="fa-no" onclick="this.closest('.food-analysis-card').style.opacity='.4'">✗ Don't add</button>
         </div>
       </div>
-      <div class="msg-time">Análisis IA</div>
+      <div class="msg-time">AI analysis</div>
     </div>`;
   container.appendChild(wrap);
   scrollChat();
@@ -162,15 +167,15 @@ function showFoodAnalysis(data) {
 function addFromAI(name, k, p, f, c, btn) {
   DB.addM(k, p, f, c, name);
   refreshNutr();
-  btn.textContent = '✓ AÑADIDO';
+  btn.textContent = '✓ ADDED';
   btn.style.background = 'var(--ok)';
   btn.disabled = true;
-  toast('✓ '+name+' añadido al diario', 'l');
+  toast('✓ '+name+' added to your log', 'l');
 }
 
 function appendMsg(text, who) {
   const container = document.getElementById('chat-messages');
-  const time = new Date().toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'});
+  const time = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
   const el = document.createElement('div');
   el.className = `msg ${who}`;
   if (who === 'ai') {
