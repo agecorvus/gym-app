@@ -1,3 +1,4 @@
+const AI_ICON = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5z"/></svg>';
 /* ══════════════════════════════════════════════════════════════
    AI CHAT
 ══════════════════════════════════════════════════════════════ */
@@ -136,7 +137,7 @@ function showFoodAnalysis(data) {
   wrap.className = 'msg ai';
   wrap.style.maxWidth = '94%';
   wrap.innerHTML = `
-    <div class="msg-avatar">🤖</div>
+    <div class="msg-avatar">${AI_ICON}</div>
     <div>
       <div class="food-analysis-card">
         <div class="fa-title">🍽 ${esc(data.name)}</div>
@@ -173,7 +174,7 @@ function appendMsg(text, who) {
   const el = document.createElement('div');
   el.className = `msg ${who}`;
   if (who === 'ai') {
-    el.innerHTML = `<div class="msg-avatar">🤖</div><div><div class="msg-bubble">${esc(text).replace(/\n/g,'<br>')}</div><div class="msg-time">${time}</div></div>`;
+    el.innerHTML = `<div class="msg-avatar">${AI_ICON}</div><div><div class="msg-bubble">${esc(text).replace(/\n/g,'<br>')}</div><div class="msg-time">${time}</div></div>`;
   } else {
     el.innerHTML = `<div class="msg-avatar user">👤</div><div><div class="msg-bubble">${esc(text)}</div><div class="msg-time">${time}</div></div>`;
   }
@@ -185,7 +186,7 @@ function showTyping() {
   const container = document.getElementById('chat-messages');
   const el = document.createElement('div');
   el.className = 'msg ai'; el.id = 'typing-msg';
-  el.innerHTML = `<div class="msg-avatar">🤖</div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  el.innerHTML = `<div class="msg-avatar">${AI_ICON}</div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
   container.appendChild(el);
   scrollChat();
 }

@@ -15,13 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('theme-btn').textContent = savedTheme === 'light' ? '☀️' : '🌙';
   }
 
-  // Restore color
-  const savedColor = DB.get('colorTheme');
-  if (savedColor && COLOR_VARS[savedColor]) {
-    const chip = document.querySelector(`.color-chip[data-color="${savedColor}"]`);
-    if (chip) setColor(savedColor, chip);
-  }
-
   // Header date
   document.getElementById('nutr-date').textContent =
     new Date().toLocaleDateString('es', {weekday:'long', day:'numeric', month:'long'});

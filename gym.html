@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <link rel="icon" href="assets/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -41,17 +41,24 @@
     </div>
   </header>
 
+  <!-- ═══ TABS ═══ -->
+  <nav class="nav">
+    <button class="nb on" data-p="train"><span class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg></span>Entrena<div class="nb-badge" id="nb-badge-train"></div></button>
+    <button class="nb"    data-p="nutr" ><span class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg></span>Nutrición<div class="nb-badge" id="nb-badge-nutr"></div></button>
+    <button class="nb"    data-p="prog" ><span class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span>Progreso</button>
+  </nav>
+
   <!-- ═══════════════════════════════════════
        PAGE: ENTRENAMIENTO
   ═══════════════════════════════════════ -->
   <div class="page on" id="pg-train">
 
     <div class="day-strip" id="day-strip">
-      <button class="dp" data-day="LUNES"   style="--dac:var(--lun)" onclick="switchDay('LUNES')">LUNES<span class="today-dot"></span></button>
-      <button class="dp" data-day="MARTES"  style="--dac:var(--mar)" onclick="switchDay('MARTES')">MARTES<span class="today-dot"></span></button>
-      <button class="dp" data-day="JUEVES"  style="--dac:var(--jue)" onclick="switchDay('JUEVES')">JUEVES<span class="today-dot"></span></button>
-      <button class="dp" data-day="VIERNES" style="--dac:var(--vie)" onclick="switchDay('VIERNES')">VIERNES<span class="today-dot"></span></button>
-      <button class="dp" data-day="DOMINGO" style="--dac:var(--dom)" onclick="switchDay('DOMINGO')">DOMINGO<span class="today-dot"></span></button>
+      <button class="dp" data-day="LUNES"   style="--dac:var(--lun)" onclick="switchDay('LUNES')">LUN<span class="today-dot"></span></button>
+      <button class="dp" data-day="MARTES"  style="--dac:var(--mar)" onclick="switchDay('MARTES')">MAR<span class="today-dot"></span></button>
+      <button class="dp" data-day="JUEVES"  style="--dac:var(--jue)" onclick="switchDay('JUEVES')">JUE<span class="today-dot"></span></button>
+      <button class="dp" data-day="VIERNES" style="--dac:var(--vie)" onclick="switchDay('VIERNES')">VIE<span class="today-dot"></span></button>
+      <button class="dp" data-day="DOMINGO" style="--dac:var(--dom)" onclick="switchDay('DOMINGO')">DOM<span class="today-dot"></span></button>
     </div>
 
     <div class="day-info-bar">
@@ -304,12 +311,6 @@
     </div>
   </div>
 
-  <!-- ═══ BOTTOM NAV ═══ -->
-  <nav class="nav">
-    <button class="nb on" data-p="train"><span class="ni">🏋️</span>Entrena<div class="nb-badge" id="nb-badge-train"></div></button>
-    <button class="nb"    data-p="nutr" ><span class="ni">🥗</span>Nutrición<div class="nb-badge" id="nb-badge-nutr"></div></button>
-    <button class="nb"    data-p="prog" ><span class="ni">📊</span>Progreso</button>
-  </nav>
 
 </div><!-- /app -->
 
@@ -346,7 +347,7 @@
 </div>
 
 <!-- ═══ AI FAB + CHAT PANEL ═══ -->
-<button class="ai-fab" id="ai-fab" onclick="toggleChat()">🤖<div class="ai-fab-badge" id="ai-badge"></div></button>
+<button class="ai-fab" id="ai-fab" onclick="toggleChat()" aria-label="AI assistant"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5z"/></svg><div class="ai-fab-badge" id="ai-badge"></div></button>
 
 <div class="chat-panel" id="chat-panel">
   <div class="chat-drag"></div>
@@ -363,7 +364,7 @@
   </div>
   <div class="chat-messages" id="chat-messages">
     <div class="msg ai">
-      <div class="msg-avatar">🤖</div>
+      <div class="msg-avatar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5z"/></svg></div>
       <div>
         <div class="msg-bubble">¡Hola! Soy tu asistente de fitness. Puedo analizar fotos de comida, estimar calorías, responder sobre nutrición y entrenamiento. ¿En qué te ayudo? 💪</div>
         <div class="msg-time">Ahora</div>
@@ -445,24 +446,9 @@
 
       <div class="divider"></div>
 
-      <!-- Theme -->
-      <div class="sf">
-        <div class="sf-lbl">Tema de color</div>
-        <div class="color-row" id="color-row">
-          <div class="color-chip on" style="background:#d4ff3c" data-color="lime" onclick="setColor('lime',this)"></div>
-          <div class="color-chip" style="background:#00e5ff" data-color="cyan" onclick="setColor('cyan',this)"></div>
-          <div class="color-chip" style="background:#ff6b2b" data-color="orange" onclick="setColor('orange',this)"></div>
-          <div class="color-chip" style="background:#b060ff" data-color="purple" onclick="setColor('purple',this)"></div>
-          <div class="color-chip" style="background:#ff2d9a" data-color="pink" onclick="setColor('pink',this)"></div>
-          <div class="color-chip" style="background:#44ff88" data-color="green" onclick="setColor('green',this)"></div>
-        </div>
-      </div>
-
-      <div class="divider"></div>
-
       <!-- AI assistant -->
       <div class="sf">
-        <div class="sf-lbl">🤖 AI assistant</div>
+        <div class="sf-lbl">AI assistant</div>
         <div class="api-status">
           <div class="api-dot" id="api-dot"></div>
           <span id="api-st">Checking…</span>

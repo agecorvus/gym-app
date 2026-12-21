@@ -42,15 +42,6 @@ document.querySelectorAll('.nb').forEach(b => b.addEventListener('click', () => 
 /* ══════════════════════════════════════════════════════════════
    THEME
 ══════════════════════════════════════════════════════════════ */
-const COLOR_VARS = {
-  lime:   ['#d4ff3c', '#b8e020'],
-  cyan:   ['#00e5ff', '#00b8cc'],
-  orange: ['#ff6b2b', '#e05020'],
-  purple: ['#b060ff', '#8840dd'],
-  pink:   ['#ff2d9a', '#dd1880'],
-  green:  ['#44ff88', '#22dd66'],
-};
-
 function toggleTheme() {
   const html = document.documentElement;
   const isDark = html.dataset.theme !== 'light';
@@ -59,15 +50,4 @@ function toggleTheme() {
   DB.set('theme', isDark ? 'light' : 'dark');
 }
 
-function setColor(name, chip) {
-  document.querySelectorAll('.color-chip').forEach(c => c.classList.remove('on'));
-  chip.classList.add('on');
-  const [c1, c2] = COLOR_VARS[name] || COLOR_VARS.lime;
-  document.documentElement.style.setProperty('--lime', c1);
-  document.documentElement.style.setProperty('--lime2', c2);
-  document.documentElement.style.setProperty('--ac', c1);
-  document.documentElement.style.setProperty('--lime3', `color-mix(in srgb,${c1} 10%, transparent)`);
-  DB.set('colorTheme', name);
-  toast('🎨 Tema actualizado', 'l');
-}
 
