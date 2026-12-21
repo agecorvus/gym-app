@@ -226,9 +226,7 @@ function openSettings() {
   document.getElementById('s-height').value = p.height || '';
   document.getElementById('profile-name').textContent = p.name;
   document.getElementById('profile-av').textContent = (p.name||'G')[0].toUpperCase();
-  const key = DB.apiKey();
-  document.getElementById('api-key-inp').value = key ? '••••••••' : '';
-  updateApiStatus(!!key);
+  updateApiStatus();
   document.getElementById('ps-streak').textContent = DB.streak().cur;
   document.getElementById('ps-adh').textContent = DB.adh(DB.wkId()).p+'%';
   calcTDEE();
@@ -274,20 +272,17 @@ function saveGoals() {
   closeSettings(); refreshNutr();
 }
 
-function updateApiStatus(has) {
-  document.getElementById('api-dot').className = 'api-dot' + (has ? ' ok' : '');
-  document.getElementById('api-st').textContent = has ? '✅ API key activa — IA habilitada' : 'Sin API key — IA desactivada';
-  document.getElementById('chat-status').className = 'chat-status' + (has ? '' : ' offline');
-  document.getElementById('chat-status').innerHTML = has
-    ? '<div class="chat-status-dot"></div><span>Online</span>'
-    : '<div class="chat-status-dot"></div><span>Sin API key</span>';
-}
-
-function saveApiKey() {
-  const v = document.getElementById('api-key-inp').value.trim();
-  if (!v || v.includes('•')) { toast('Introduce tu API key real', 'r'); return; }
-  DB.set('apiKey', v);
-  updateApiStatus(true);
-  toast('✓ API key guardada', 'l');
+/* AI status: the key lives in the Worker, so we just ask it whether AI is configured */
+async function updateApiStatus() {
+  let ok = false;
+  try { const r = await fetch('/api/health', {cache:'no-store'}); ok = r.ok && (await r.json()).ai; } catch (e) {}
+  const dot = document.getElementById('api-dot'), st = document.getElementById('api-st');
+  if (dot) dot.className = 'api-dot' + (ok ? ' ok' : '');
+  if (st) st.textContent = ok ? '✅ AI assistant ready (Gemini)' : '⚠️ AI unavailable right now';
+  const cs = document.getElementById('chat-status');
+  if (cs) {
+    cs.className = 'chat-status' + (ok ? '' : ' offline');
+    cs.innerHTML = ok ? '<div class="chat-status-dot"></div><span>Online</span>' : '<div class="chat-status-dot"></div><span>Offline</span>';
+  }
 }
 

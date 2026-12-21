@@ -38,6 +38,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return; // do not intercept POST/PUT/etc.
   const url = new URL(req.url);
+  if (url.pathname.startsWith('/api/')) return; // AI/API calls always go straight to the network
   if (url.origin !== self.location.origin) return; // fonts, APIs, etc. go straight to the network
 
   event.respondWith(

@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('streak-num').textContent = s.cur;
 
   // API status
-  updateApiStatus(!!DB.apiKey());
+  updateApiStatus();
 
   // Body weight chart
   renderBWChart();

@@ -25,6 +25,36 @@ function autoResize(el) {
   el.style.height = Math.min(el.scrollHeight, 100) + 'px';
 }
 
+/* Anonymous per-device id (used only for the daily AI quota; no personal data) */
+function clientId() {
+  try {
+    let id = localStorage.getItem('gymapp_cid');
+    if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)); localStorage.setItem('gymapp_cid', id); }
+    return id;
+  } catch (e) { return 'anon'; }
+}
+
+/* Calls the Worker (/api/ai). The Gemini key never reaches the browser. */
+async function askAI({system, messages, image, maxTokens, json}) {
+  const resp = await fetch('/api/ai', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-Client-Id': clientId()},
+    body: JSON.stringify({system, messages, image, maxTokens, json})
+  });
+  let data = {};
+  try { data = await resp.json(); } catch (e) {}
+  if (!resp.ok) { const err = new Error(data.error || 'AI error'); err.code = data.code; throw err; }
+  return data.text;
+}
+
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function aiErrorMsg(e) {
+  if (e && e.code === 'quota') return '⏳ You reached today\'s AI limit. Try again tomorrow.';
+  if (e && /not configured/i.test(e.message)) return '🛠 The AI is not set up yet.';
+  return '❌ Could not reach the AI. Check your connection and try again.';
+}
+
 async function sendChat() {
   const inp = document.getElementById('chat-inp');
   const msg = inp.value.trim();
@@ -35,30 +65,12 @@ async function sendChat() {
   chatHistory.push({role:'user', content: msg});
   showTyping();
 
-  const key = DB.apiKey();
-  if (!key) {
-    hideTyping();
-    appendMsg('⚠️ Necesito una API key de Anthropic para funcionar. Ve a ⚙️ Ajustes → API Key.', 'ai');
-    return;
-  }
-
   try {
     const goals = DB.goals();
     const nutr = DB.gday();
-    const systemPrompt = `Eres GymPRO AI, asistente experto en fitness y nutrición. El usuario tiene estas metas: ${goals.k} kcal/día, ${goals.p}g proteína/día, ${goals.w}L agua. Hoy lleva: ${nutr.k} kcal, ${nutr.p}g proteína, ${nutr.w}L agua. Responde en español, de forma concisa y motivadora. Si analizas comida, devuelve JSON: {"food_analysis":true,"name":"...","kcal":número,"prot":número,"fat":número,"carb":número}. Si no es análisis de comida, responde en texto normal.`;
+    const systemPrompt = `Eres Gym App AI, asistente experto en fitness y nutrición. El usuario tiene estas metas: ${goals.k} kcal/día, ${goals.p}g proteína/día, ${goals.w}L agua. Hoy lleva: ${nutr.k} kcal, ${nutr.p}g proteína, ${nutr.w}L agua. Responde en el idioma del usuario, de forma concisa y motivadora. Si analizas comida, devuelve JSON: {"food_analysis":true,"name":"...","kcal":número,"prot":número,"fat":número,"carb":número}. Si no es análisis de comida, responde en texto normal.`;
 
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514', max_tokens: 600,
-        system: systemPrompt,
-        messages: chatHistory
-      })
-    });
-
-    const data = await resp.json();
-    const text = (data.content||[]).map(c=>c.text||'').join('').trim();
+    const text = await askAI({system: systemPrompt, messages: chatHistory.slice(-12), maxTokens: 600});
     chatHistory.push({role:'assistant', content: text});
     hideTyping();
 
@@ -75,46 +87,46 @@ async function sendChat() {
     appendMsg(text, 'ai');
   } catch(e) {
     hideTyping();
-    appendMsg('❌ Error de conexión. Verifica tu API key y conexión a internet.', 'ai');
+    chatHistory.pop(); // drop the unanswered user message
+    appendMsg(aiErrorMsg(e), 'ai');
   }
+}
+
+/* Downscale photos before upload (keeps requests small and fast on mobile) */
+function resizeImage(file, maxSide = 1280) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res({mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.82).split(',')[1]});
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    img.src = url;
+  });
 }
 
 async function sendPhotoToChat(file) {
   if (!file) return;
-  const key = DB.apiKey();
-  if (!key) { toast('API key necesaria en ⚙️', 'o'); return; }
-
-  const b64 = await new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(r.result.split(',')[1]);
-    r.onerror = rej;
-    r.readAsDataURL(file);
-  });
-
   appendMsg('📸 Foto enviada para análisis...', 'user');
   showTyping();
 
   try {
     const goals = DB.goals();
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514', max_tokens: 400,
-        messages: [{role:'user', content:[
-          {type:'image', source:{type:'base64', media_type:file.type, data:b64}},
-          {type:'text', text:`Analiza esta foto de comida. El usuario tiene meta de ${goals.p}g proteína y ${goals.k} kcal/día. Devuelve SOLO JSON sin backticks: {"food_analysis":true,"name":"nombre del plato","kcal":número,"prot":número,"fat":número,"carb":número,"desc":"descripción breve"}`}
-        ]}]
-      })
-    });
-    const data = await resp.json();
-    const text = (data.content||[]).map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    const image = await resizeImage(file);
+    const text = (await askAI({
+      image, json: true, maxTokens: 400,
+      messages: [{role:'user', content:`Analiza esta foto de comida. El usuario tiene meta de ${goals.p}g proteína y ${goals.k} kcal/día. Devuelve SOLO JSON: {"food_analysis":true,"name":"nombre del plato","kcal":número,"prot":número,"fat":número,"carb":número,"desc":"descripción breve"}`}]
+    })).replace(/```json|```/g,'').trim();
     hideTyping();
     const json = JSON.parse(text);
     if (json.food_analysis) showFoodAnalysis(json);
   } catch(e) {
     hideTyping();
-    appendMsg('❌ No pude analizar la foto. Intenta con mejor iluminación.', 'ai');
+    appendMsg(e instanceof SyntaxError || e.message === 'bad image' ? '❌ No pude analizar la foto. Intenta con mejor iluminación.' : aiErrorMsg(e), 'ai');
   }
 }
 
@@ -127,8 +139,8 @@ function showFoodAnalysis(data) {
     <div class="msg-avatar">🤖</div>
     <div>
       <div class="food-analysis-card">
-        <div class="fa-title">🍽 ${data.name}</div>
-        ${data.desc ? `<div style="font-size:11px;color:var(--muted);font-family:var(--FM)">${data.desc}</div>` : ''}
+        <div class="fa-title">🍽 ${esc(data.name)}</div>
+        ${data.desc ? `<div style="font-size:11px;color:var(--muted);font-family:var(--FM)">${esc(data.desc)}</div>` : ''}
         <div class="fa-macros">
           <span class="fa-m k">⚡ ${data.kcal} kcal</span>
           <span class="fa-m p">💪 ${data.prot||data.p||0}g prot</span>
@@ -161,9 +173,9 @@ function appendMsg(text, who) {
   const el = document.createElement('div');
   el.className = `msg ${who}`;
   if (who === 'ai') {
-    el.innerHTML = `<div class="msg-avatar">🤖</div><div><div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div><div class="msg-time">${time}</div></div>`;
+    el.innerHTML = `<div class="msg-avatar">🤖</div><div><div class="msg-bubble">${esc(text).replace(/\n/g,'<br>')}</div><div class="msg-time">${time}</div></div>`;
   } else {
-    el.innerHTML = `<div class="msg-avatar user">👤</div><div><div class="msg-bubble">${text}</div><div class="msg-time">${time}</div></div>`;
+    el.innerHTML = `<div class="msg-avatar user">👤</div><div><div class="msg-bubble">${esc(text)}</div><div class="msg-time">${time}</div></div>`;
   }
   container.appendChild(el);
   scrollChat();
