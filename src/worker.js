@@ -14,7 +14,8 @@
  * best-effort in-memory), size limits, fixed model, and origin check.
  */
 
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+// Tried in order; moves to the next one when Google answers 404 (model retired / not available to this key)
+const MODEL_FALLBACKS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
 const MAX_BODY_BYTES = 6 * 1024 * 1024;     // incl. one base64 image
 const MAX_MESSAGES = 20;
 const MAX_CHARS = 8000;
@@ -92,7 +93,7 @@ async function handleAI(request, env) {
   const quota = await checkQuota(env, `${cid}:${ip}`);
   if (!quota.ok) return json({ error: 'Daily AI limit reached. Try again tomorrow.', code: 'quota' }, 429);
 
-  const model = env.GEMINI_MODEL || DEFAULT_MODEL;
+  const models = [env.GEMINI_MODEL, ...MODEL_FALLBACKS].filter(Boolean);
   const payload = {
     contents,
     generationConfig: {
@@ -106,14 +107,17 @@ async function handleAI(request, env) {
   }
 
   let resp;
-  try {
-    resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify(payload),
-    });
-  } catch {
-    return json({ error: 'AI service unreachable' }, 502);
+  for (const model of models) {
+    try {
+      resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      return json({ error: 'AI service unreachable' }, 502);
+    }
+    if (resp.status !== 404) break; // 404 = this model is not available, try the next one
   }
   if (!resp.ok) {
     // Small, safe diagnostic (HTTP status + Google's error status/message; never the key or request)
