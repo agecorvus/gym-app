@@ -1,0 +1,292 @@
+/* ══════════════════════════════════════════════════════════════
+   PROGRESO
+══════════════════════════════════════════════════════════════ */
+const KEY_EX = [
+  {id:'pi',  n:'Press Inclinado', r:10},
+  {id:'rb',  n:'Remo Barra',      r:8},
+  {id:'pm',  n:'Press Militar',   r:10},
+  {id:'sm',  n:'Sentadilla',      r:10},
+  {id:'pmr', n:'P.Muerto Rom.',   r:10},
+  {id:'ht',  n:'Hip Thrust',      r:12},
+  {id:'cbb', n:'Curl Bíceps',     r:12},
+  {id:'et',  n:'Ext.Tríceps',     r:12},
+];
+
+let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
+
+function refreshProg() {
+  const wid = DB.wkId();
+  const adh = DB.adh(wid);
+  const week = DB.gw(wid);
+  const streak = DB.streak();
+
+  document.getElementById('sb-streak').textContent = streak.cur;
+  document.getElementById('streak-best').textContent = 'Mejor racha: '+streak.best+' días';
+  document.getElementById('streak-num').textContent = streak.cur;
+  document.getElementById('ps-streak').textContent = streak.cur;
+  document.getElementById('prog-week').textContent = wid;
+
+  document.getElementById('p-done').textContent = adh.d;
+  document.getElementById('p-adh').textContent = adh.p+'%';
+  document.getElementById('adh-pct').textContent = adh.p+'%';
+  document.getElementById('adh-fill').style.width = Math.min(100, adh.p)+'%';
+  document.getElementById('ps-adh').textContent = adh.p+'%';
+
+  // Volume total
+  let totalVol = 0;
+  DB.allW().forEach(w => {
+    Object.entries(w.ex||{}).forEach(([eid, sv]) => {
+      const ex = findEx(eid);
+      if (ex && sv.weight && ex.r) totalVol += sv.weight * ex.r * ex.s;
+    });
+  });
+  document.getElementById('p-vol').textContent = totalVol > 999 ? Math.round(totalVol/1000)+'t' : Math.round(totalVol)+'kg';
+
+  // Time
+  const totalDays = DB.allW().reduce((s, w) => s + Object.values(w.ex||{}).filter(e=>e.done).length, 0);
+  document.getElementById('p-time').textContent = totalDays > 0 ? Math.round(totalDays*0.8)+'h' : '—';
+  document.getElementById('p-done-d').textContent = totalDays > 1 ? `+${totalDays} total` : '';
+
+  // Nutr weekly
+  if (week && week.nutr) {
+    const days = Object.values(week.nutr).filter(d => d.k > 0);
+    if (days.length) {
+      const ak = Math.round(days.reduce((s,d) => s+d.k, 0)/days.length);
+      const ap = Math.round(days.reduce((s,d) => s+d.p, 0)/days.length);
+      const aw = (days.reduce((s,d) => s+(d.w||0), 0)/days.length).toFixed(1);
+      document.getElementById('nw-k').textContent = ak;
+      document.getElementById('nw-p').textContent = ap;
+      document.getElementById('nw-w').textContent = aw;
+      document.getElementById('nw-d').textContent = days.length;
+    }
+  }
+
+  // Bar chart
+  const weeks = DB.allW().slice(-8);
+  const chart = document.getElementById('bchart');
+  if (!weeks.length) {
+    chart.innerHTML = '<div class="bchart-empty"><div class="empty-state" style="padding:0"><span class="es-em">📊</span>Completa días para ver historial</div></div>';
+  } else {
+    const curId = DB.wkId();
+    chart.innerHTML = weeks.map(w => {
+      const a = DB.adh(w.id), short = w.id.replace(/\d{4}-/,''), isCur = w.id === curId;
+      return `<div class="bcol"><div class="bwrap"><div class="bbar${isCur?' cur':a.p===0?' zero':''}" style="height:${Math.max(3,a.p)}%"><span class="bval">${a.p}%</span></div></div><div class="blbl">${short}</div></div>`;
+    }).join('');
+  }
+
+  // Strength
+  const hist = {};
+  DB.allW().forEach(w => {
+    KEY_EX.forEach(ex => {
+      if (w.ex && w.ex[ex.id] && w.ex[ex.id].weight) {
+        (hist[ex.id] = hist[ex.id] || []).push({w:w.ex[ex.id].weight, rm:DB.rm(w.ex[ex.id].weight, ex.r), wkid:w.id});
+      }
+    });
+  });
+  const sl = document.getElementById('str-list');
+  const items = KEY_EX.map((ex, idx) => {
+    const d = hist[ex.id]||[]; if (!d.length) return '';
+    const last = d[d.length-1], prev = d.length > 1 ? d[d.length-2] : null;
+    const diff = prev ? last.rm - prev.rm : 0;
+    const tr = diff > 0 ? `<span class="si-tr up">↑+${diff}</span>` : diff < 0 ? `<span class="si-tr dn">↓${Math.abs(diff)}</span>` : d.length > 1 ? `<span class="si-tr eq">→</span>` : '';
+    return `<div class="si"><div class="si-rank">${idx+1}</div><div class="si-n">${ex.n}</div><span class="si-w">${last.w}kg</span><span class="si-rm">~${last.rm}kg</span>${tr}</div>`;
+  }).join('');
+  sl.innerHTML = items || '<div class="empty-state"><span class="es-em">💪</span>Registra pesos para ver tu progreso</div>';
+
+  // Calendar
+  renderCalendar();
+
+  // Achievements
+  checkAchievements();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CALENDAR
+══════════════════════════════════════════════════════════════ */
+function renderCalendar() {
+  const monthNames = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+  document.getElementById('cal-month').textContent = monthNames[calMonth]+' '+calYear;
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const today = new Date();
+  const todayStr = today.toISOString().split('T')[0];
+
+  // Get trained days from all weeks
+  const trainedDays = new Set();
+  DB.allW().forEach(w => {
+    if (w.ex) {
+      Object.values(w.ex).forEach(sv => {
+        if (sv.done && sv.at) trainedDays.add(new Date(sv.at).toISOString().split('T')[0]);
+      });
+    }
+    if (w.nutr) Object.keys(w.nutr).forEach(k => { if (w.nutr[k].k > 0) trainedDays.add(k); });
+  });
+
+  // Build grid
+  const offset = (firstDay === 0 ? 6 : firstDay - 1);
+  let html = '';
+  for (let i = 0; i < offset; i++) html += '<div class="cal-cell rest"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dateStr === todayStr;
+    const isTrained = trainedDays.has(dateStr);
+    const cls = isToday ? 'today' : isTrained ? 'trained' : new Date(dateStr) < today ? 'has-data' : '';
+    html += `<div class="cal-cell ${cls}">${d}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+}
+
+function calPrev() { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); }
+function calNext() { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); }
+
+/* ══════════════════════════════════════════════════════════════
+   BODY WEIGHT
+══════════════════════════════════════════════════════════════ */
+function logBodyWeight() {
+  const v = parseFloat(document.getElementById('bw-inp').value);
+  if (!v || v < 30 || v > 300) { toast('Peso inválido', 'r'); return; }
+  DB.logBW(v);
+  document.getElementById('bw-inp').value = '';
+  renderBWChart();
+  toast(`⚖️ ${v}kg guardado`, 'l');
+}
+
+function renderBWChart() {
+  const bw = DB.getBW();
+  const entries = Object.entries(bw).sort((a,b) => a[0].localeCompare(b[0])).slice(-14);
+  const wrap = document.getElementById('bw-chart-wrap');
+  if (!entries.length) {
+    wrap.innerHTML = '<div class="empty-state" style="padding:0"><span class="es-em">⚖️</span>Registra tu peso diariamente</div>';
+    return;
+  }
+  const vals = entries.map(([,v]) => v);
+  const mn = Math.min(...vals) - 1, mx = Math.max(...vals) + 1;
+  const w = 340, h = 100;
+  const pts = entries.map(([,v], i) => {
+    const x = 10 + (i/(entries.length-1||1))*(w-20);
+    const y = h - 10 - ((v-mn)/(mx-mn||1))*(h-20);
+    return `${x},${y}`;
+  }).join(' ');
+  wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px">
+    <polyline points="${pts}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linejoin="round"/>
+    ${entries.map(([,v],i) => {
+      const x = 10+(i/(entries.length-1||1))*(w-20), y = h-10-((v-mn)/(mx-mn||1))*(h-20);
+      return `<circle cx="${x}" cy="${y}" r="3" fill="var(--ac)"/><text x="${x}" y="${y-7}" text-anchor="middle" fill="var(--muted)" font-size="8" font-family="JetBrains Mono">${v}</text>`;
+    }).join('')}
+  </svg>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ACHIEVEMENTS
+══════════════════════════════════════════════════════════════ */
+function checkAchievements() {
+  const unlocked = DB.get('achievements') || [];
+  const streak = DB.streak();
+  const allW = DB.allW();
+  const totalCompleted = allW.reduce((s, w) => s + Object.values(w.ex||{}).filter(e=>e.done).length, 0);
+  let totalVol = 0;
+  allW.forEach(w => Object.entries(w.ex||{}).forEach(([eid,sv]) => { const ex=findEx(eid); if(ex&&sv.weight&&ex.r) totalVol+=sv.weight*ex.r*ex.s; }));
+  const nutrDays = allW.reduce((s,w) => s+Object.values(w.nutr||{}).filter(d=>d.p>0).length, 0);
+  const g = DB.goals();
+  let protDays = 0, waterDays = 0;
+  allW.forEach(w => { Object.values(w.nutr||{}).forEach(d => { if(d.p>=g.p)protDays++; if(d.w>=g.w)waterDays++; }); });
+  const prs = KEY_EX.filter(ex => DB.getPR(ex.id) > 0).length;
+  const perfectWeeks = allW.filter(w => DB.adh(w.id).p === 100).length;
+
+  const ctx = {totalCompleted, streak: streak.cur, protDays, waterDays, prs, totalVol, perfectWeeks};
+  const newUnlocks = [];
+  ACHS.forEach(a => {
+    if (!unlocked.includes(a.id) && a.cond(ctx)) { unlocked.push(a.id); newUnlocks.push(a); }
+  });
+  if (newUnlocks.length) {
+    DB.set('achievements', unlocked);
+    newUnlocks.forEach(a => toast(`🏆 Logro: ${a.n}!`, 'w'));
+  }
+
+  // Render
+  const wrap = document.getElementById('achievements-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = ACHS.map(a => {
+    const on = unlocked.includes(a.id);
+    return `<div class="ach${on?' unlocked':' locked'}" title="${a.desc}"><div class="ach-em">${a.em}</div><div class="ach-name">${a.n}</div></div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SETTINGS
+══════════════════════════════════════════════════════════════ */
+function openSettings() {
+  const g = DB.goals(), p = DB.profile();
+  document.getElementById('g-k').value = g.k;
+  document.getElementById('g-p').value = g.p;
+  document.getElementById('g-w').value = g.w;
+  document.getElementById('s-name').value = p.name !== 'USUARIO' ? p.name : '';
+  document.getElementById('s-weight').value = p.weight || '';
+  document.getElementById('s-height').value = p.height || '';
+  document.getElementById('profile-name').textContent = p.name;
+  document.getElementById('profile-av').textContent = (p.name||'G')[0].toUpperCase();
+  const key = DB.apiKey();
+  document.getElementById('api-key-inp').value = key ? '••••••••' : '';
+  updateApiStatus(!!key);
+  document.getElementById('ps-streak').textContent = DB.streak().cur;
+  document.getElementById('ps-adh').textContent = DB.adh(DB.wkId()).p+'%';
+  calcTDEE();
+  document.getElementById('sheet-bg').classList.add('open');
+}
+
+function closeSettings() {
+  // Save name + body
+  const name = document.getElementById('s-name').value.trim();
+  const w = parseFloat(document.getElementById('s-weight').value);
+  const h = parseFloat(document.getElementById('s-height').value);
+  if (name || w || h) {
+    const p = DB.profile();
+    if (name) p.name = name.toUpperCase();
+    if (w) p.weight = w;
+    if (h) p.height = h;
+    DB.set('profile', p);
+    document.getElementById('profile-name').textContent = p.name;
+    document.getElementById('profile-av').textContent = p.name[0];
+  }
+  document.getElementById('sheet-bg').classList.remove('open');
+}
+
+function calcTDEE() {
+  const w = parseFloat(document.getElementById('s-weight').value);
+  const h = parseFloat(document.getElementById('s-height').value);
+  if (!w || !h) return;
+  const bmr = 88.36 + (13.4 * w) + (4.8 * h) - (5.7 * 30); // 30 assumed age
+  const tdee = Math.round(bmr * 1.55); // moderately active
+  document.getElementById('tdee-card').style.display = 'block';
+  document.getElementById('tdee-val').textContent = tdee + ' kcal';
+}
+document.getElementById('s-weight')?.addEventListener('input', calcTDEE);
+document.getElementById('s-height')?.addEventListener('input', calcTDEE);
+
+function saveGoals() {
+  const k = parseInt(document.getElementById('g-k').value) || 2100;
+  const p = parseInt(document.getElementById('g-p').value) || 165;
+  const w = parseFloat(document.getElementById('g-w').value) || 3;
+  DB.set('goals', {k, p, w});
+  toast('✓ Metas guardadas', 'l');
+  closeSettings(); refreshNutr();
+}
+
+function updateApiStatus(has) {
+  document.getElementById('api-dot').className = 'api-dot' + (has ? ' ok' : '');
+  document.getElementById('api-st').textContent = has ? '✅ API key activa — IA habilitada' : 'Sin API key — IA desactivada';
+  document.getElementById('chat-status').className = 'chat-status' + (has ? '' : ' offline');
+  document.getElementById('chat-status').innerHTML = has
+    ? '<div class="chat-status-dot"></div><span>Online</span>'
+    : '<div class="chat-status-dot"></div><span>Sin API key</span>';
+}
+
+function saveApiKey() {
+  const v = document.getElementById('api-key-inp').value.trim();
+  if (!v || v.includes('•')) { toast('Introduce tu API key real', 'r'); return; }
+  DB.set('apiKey', v);
+  updateApiStatus(true);
+  toast('✓ API key guardada', 'l');
+}
+

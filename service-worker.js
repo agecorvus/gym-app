@@ -1,9 +1,18 @@
 // service-worker.js — GymPro PWA (offline básico, bien cerrado)
-const CACHE_NAME = 'gympro-cache-v1';
+const CACHE_NAME = 'gymapp-cache-v2';
 const OFFLINE_ASSETS = [
   './',
   './gym.html',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './css/styles.css',
+  './js/sw-register.js',
+  './js/data.js',
+  './js/core.js',
+  './js/training.js',
+  './js/ai.js',
+  './js/progress.js',
+  './js/backup.js',
+  './js/app.js'
 ];
 
 // Install: precache básico
@@ -24,26 +33,22 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: cache-first con fallback a red y recache de assets/html
+// Fetch: network-first for app code (always fresh after a deploy), cache fallback offline
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return; // no interceptar POST/PUT/etc.
+  if (req.method !== 'GET') return; // do not intercept POST/PUT/etc.
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // fonts, APIs, etc. go straight to the network
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-
-      return fetch(req)
-        .then((res) => {
-          // cachea copias de assets y html
-          const url = new URL(req.url);
-          if (url.pathname.startsWith('/assets/') || url.pathname.endsWith('.html')) {
-            const resClone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
-          }
-          return res;
-        })
-        .catch(() => caches.match('./gym.html')); // fallback offline
-    })
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
+          const resClone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((cached) => cached || caches.match('./gym.html')))
   );
 });
