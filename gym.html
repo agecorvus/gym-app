@@ -94,6 +94,7 @@
     <div class="train-actions">
       <button class="btn btn-primary btn-sm" onclick="openScanner()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Scan a machine</span></button>
       <button class="btn btn-ghost btn-sm" onclick="openLibrary()">+ Add exercise</button>
+      <button class="btn btn-ghost btn-sm" onclick="openWeek()">My week</button>
     </div>
 
     <div class="train-scroll" id="train-scroll">
@@ -199,6 +200,8 @@
       <div class="add-meal-card card" style="margin:10px 14px 0;padding:14px;">
         <div class="card-title">Add a meal</div>
         <div class="f-stack">
+          <select class="inp" id="m-type" aria-label="Meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select>
+          <div class="recent-foods" id="recent-foods"></div>
           <input class="inp" type="text" id="mn" placeholder="Meal or food name">
           <div class="f-3">
             <input class="inp" type="number" id="mk" placeholder="Kcal" min="0" inputmode="decimal">

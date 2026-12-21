@@ -374,3 +374,15 @@ input::placeholder, textarea::placeholder { color:var(--muted2); font-weight:400
 }
 .chat-status.offline .chat-status-dot { background:var(--muted2); }
 #tool-body .inp + .inp { margin-top:8px; }
+
+/* Week overview and meal groups */
+.week-row .lib-n { display:block; font-size:16px; }
+.week-row em { font-style:normal; font-size:12px; color:var(--ac); margin-left:6px; }
+.week-n { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.recent-foods { display:flex; gap:8px; overflow-x:auto; }
+.recent-foods:empty { display:none; }
+.meal-group { display:flex; justify-content:space-between; font-size:13px; font-weight:600; color:var(--muted); padding-top:10px; }
+.train-actions { flex-wrap:wrap; }
+.train-actions .btn:first-child { flex:1 0 100%; }
+@media (min-width:700px) { .train-actions .btn:first-child { flex:1; } }
+@media (min-width:1000px) { .train-actions .btn:first-child { flex:0 0 200px; } }

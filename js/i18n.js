@@ -2,6 +2,14 @@
    LANGUAGE — English is the source; Spanish is an optional overlay
 ══════════════════════════════════════════════════════════════ */
 const ES = {
+ "My week": "Mi semana",
+ "Breakfast": "Desayuno",
+ "Lunch": "Comida",
+ "Dinner": "Cena",
+ "Snack": "Merienda",
+ "Other": "Otros",
+ "Recovery: easy cardio + core": "Recuperación: cardio suave + core",
+ "Full body, light": "Cuerpo completo, suave",
  "Save meal": "Guardar comida",
  "Save goals": "Guardar objetivos",
  "Current streak": "Racha actual",

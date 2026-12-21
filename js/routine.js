@@ -4,9 +4,26 @@
 const WEEK = ['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO','DOMINGO']; // storage keys
 const DAY_NAME = {LUNES:'Monday',MARTES:'Tuesday',MIERCOLES:'Wednesday',JUEVES:'Thursday',VIERNES:'Friday',SABADO:'Saturday',DOMINGO:'Sunday'};
 
+/* Default workouts for the two days the original plan left empty (library keys) */
+const EXTRA_DAYS = {
+  MIERCOLES: {n:'Recovery: easy cardio + core', keys:['bike','ellip','pl','crunch','rt','bridge']},
+  SABADO:    {n:'Full body, light',             keys:['goblet','pushup','jp','spm','dbcurl','pf','mc']},
+};
+
+function defaultDay(d) {
+  const extra = EXTRA_DAYS[d];
+  const ex = extra.keys.map(key => LIBRARY.find(e => e.key === key)).filter(Boolean).map(e => {
+    const x = {id:`${e.key}_${d.slice(0,3).toLowerCase()}`, n:e.n, s:e.s, r:e.r, t:e.t, g:e.g, kcal:e.kcal || 12};
+    if (e.tip) x.nota = e.tip;
+    return x;
+  });
+  return {n:extra.n, c:'var(--ac)', ex};
+}
+
 (function loadRoutine() {
   const saved = DB.get('routine') || {};
   WEEK.forEach(d => {
+    if (!R[d] && EXTRA_DAYS[d]) R[d] = defaultDay(d);
     if (!R[d]) R[d] = {n:'Free day — add your own exercises', c:'var(--ac)', ex:[]};
     if (Array.isArray(saved[d])) R[d].ex = saved[d];
     R[d].kcal_est = R[d].ex.reduce((s,e) => s + (e.kcal || 10), 0);
@@ -46,6 +63,19 @@ function openTool(title, html) {
   document.getElementById('tool-bg').classList.add('open');
 }
 function closeTool() { document.getElementById('tool-bg').classList.remove('open'); }
+
+/* ── Whole week at a glance ── */
+function openWeek() {
+  const today = WEEK[(new Date().getDay() + 6) % 7];
+  openTool('My week', `<div class="lib-list">` + WEEK.map(d => {
+    const day = R[d], done = day.ex.filter(e => DB.gex(e.id).done).length;
+    const groups = [...new Set(day.ex.map(e => e.g.replace(/\p{Extended_Pictographic}/gu, '').trim()))].slice(0, 4).join(', ');
+    return `<button class="lib-row week-row" onclick="switchDay('${d}');closeTool()">
+      <span><span class="lib-n">${DAY_NAME[d]}${d === today ? ' <em>Today</em>' : ''}</span>
+      <small>${groups || 'Rest'}</small></span>
+      <span class="week-n">${done}/${day.ex.length}</span></button>`;
+  }).join('') + `</div>`);
+}
 
 /* ── Library ── */
 function openLibrary() {

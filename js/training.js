@@ -351,6 +351,7 @@ function launchConfetti() {
    NUTRICIÓN
 ══════════════════════════════════════════════════════════════ */
 function refreshNutr() {
+  drawRecent();
   const d = DB.gday(), g = DB.goals();
   const kpct = Math.min(100, d.k / g.k * 100);
   const ppct = Math.min(100, Math.round(d.p / g.p * 100));
@@ -407,19 +408,48 @@ function renderMeals(meals) {
     el.innerHTML = '<div class="empty-state"><span class="es-em">🍽</span>No meals yet<br>Add one above or ask the AI</div>';
     return;
   }
-  el.innerHTML = meals.map((m, i) => `
+  const row = (m, i) => `
     <div class="meal-item">
-      <div class="mi-dot"></div>
       <div class="mi-body">
-        <div class="mi-name">${m.n}</div>
+        <div class="mi-name">${clean(m.n)}</div>
         <div class="mi-t">${m.t}${m.f?` · ${m.f}g fat`:''}${m.c?` · ${m.c}g carbs`:''}</div>
       </div>
       <div class="mi-stats">
         <div class="mi-k">${m.k} kcal</div>
         <div class="mi-p">${m.p}g prot</div>
       </div>
-      <button class="mi-del" onclick="delMeal(${i})">×</button>
-    </div>`).join('');
+      <button class="mi-del" onclick="delMeal(${i})" aria-label="Delete">×</button>
+    </div>`;
+  el.innerHTML = ['Breakfast','Lunch','Dinner','Snack',''].map(type => {
+    const items = meals.map((m, i) => [m, i]).filter(([m]) => (m.type || '') === type);
+    if (!items.length) return '';
+    const total = Math.round(items.reduce((sum, [m]) => sum + m.k, 0));
+    return `<div class="meal-group"><span>${type || 'Other'}</span><span>${total} kcal</span></div>` + items.map(([m, i]) => row(m, i)).join('');
+  }).join('');
+}
+
+/* Tags the meal that was just added with Breakfast, Lunch... */
+function setMealType(type) {
+  const d = DB.gday(), m = d.m[d.m.length - 1];
+  if (m) { m.type = type; DB.sday(d); }
+}
+
+/* One tap to log something you ate before */
+function recentFoods() {
+  const seen = new Map();
+  DB.allW().forEach(w => Object.keys(w.nutr || {}).sort().forEach(day => (w.nutr[day].m || []).forEach(m => { seen.delete(m.n); seen.set(m.n, m); })));
+  return [...seen.values()].reverse().slice(0, 6);
+}
+function drawRecent() {
+  const el = document.getElementById('recent-foods');
+  if (!el) return;
+  el.innerHTML = recentFoods().map((m, i) => `<button class="chat-sug" onclick="addRecent(${i})">+ ${clean(m.n, 24)}</button>`).join('');
+}
+function addRecent(i) {
+  const m = recentFoods()[i]; if (!m) return;
+  DB.addM(m.k, m.p, m.f, m.c, m.n);
+  setMealType(document.getElementById('m-type').value);
+  refreshNutr(); toast(m.n + ' added', 'l'); checkAchievements();
 }
 
 function addDrop() { const w = DB.addW(0.25); refreshNutr(); toast(`💧 ${w.toFixed(1)}L total`, 'g'); }
@@ -436,6 +466,7 @@ function addMeal() {
   const k = Math.min(raw[0], 5000), p = Math.min(raw[1], 500), f = Math.min(raw[2], 500), c = Math.min(raw[3], 1000);
   if (!k && !p) { toast('Enter calories or protein', 'r'); return; }
   DB.addM(k, p, f, c, n);
+  setMealType(document.getElementById('m-type').value);
   ['mn','mk','mp','mf','mc-inp'].forEach(id => document.getElementById(id).value = '');
   refreshNutr(); toast('✓ '+n+' added', 'l');
   checkAchievements();

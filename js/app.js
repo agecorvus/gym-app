@@ -71,3 +71,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   console.log('Gym App loaded');
 });
+
+/* Preselect the meal that matches the time of day */
+document.getElementById('m-type').selectedIndex = (h => h < 11 ? 0 : h < 16 ? 1 : h < 23 && h >= 19 ? 2 : 3)(new Date().getHours());
