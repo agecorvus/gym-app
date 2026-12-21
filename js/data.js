@@ -20,6 +20,14 @@ const DB = {
 
   /* Exercise logging */
   logEx(eid, data) {
+    // Sanitize numeric fields: never store negative, NaN or absurd values
+    const LIMITS = {weight:[0,1000], reps:[0,1000], time:[0,86400]};
+    data = {...data};
+    for (const k in LIMITS) if (k in data) {
+      const v = Number(data[k]);
+      if (!isFinite(v) || v < LIMITS[k][0]) data[k] = 0;
+      else data[k] = Math.min(v, LIMITS[k][1]);
+    }
     const id = this.wkId(), w = this.iw(id);
     w.ex[eid] = {...(w.ex[eid]||{}), ...data};
     this.sw(id, w);
@@ -87,7 +95,7 @@ const DB = {
 
   /* Stats */
   adh(id)  { const w = this.gw(id); if (!w) return {d:0, t:0, p:0}; const ex = Object.values(w.ex), d = ex.filter(e=>e.done).length; return {d, t:ex.length, p: ex.length ? Math.round(d/ex.length*100) : 0}; },
-  rm(kg,r) { if (!kg || !r || r <= 1) return kg||0; return Math.round(kg * (1 + r/30)); },
+  rm(kg,r) { kg = Number(kg); r = Number(r); if (!isFinite(kg) || kg <= 0) return 0; if (!r || r <= 1) return Math.round(kg); return Math.round(kg * (1 + r/30)); },
   goals()  { return this.get('goals') || {k:2100, p:165, w:3}; },
   profile(){ return this.get('profile') || {name:'USUARIO', weight:75, height:175}; },
   apiKey() { return this.get('apiKey') || ''; },

@@ -322,7 +322,7 @@
       <button class="modal-x" onclick="closeModal()">✕</button>
     </div>
     <div class="gif-view" id="gif-view">
-      <img id="m-img" src="" alt="" onerror="gifErr()" onload="gifOk()">
+      <img id="m-img" src="" alt="" onerror="window.gifErr&&gifErr()" onload="window.gifOk&&gifOk()">
       <div class="gif-placeholder" id="gif-ph">
         <div class="big-em">🏋️</div>
         <p>GIF no disponible<br>Coloca el archivo en<br><code>assets/gifs/</code></p>
@@ -417,8 +417,8 @@
       <div class="sf">
         <div class="sf-lbl">Datos corporales</div>
         <div class="sf-row-2">
-          <input class="sf-inp" type="number" id="s-weight" placeholder="75" inputmode="decimal">
-          <input class="sf-inp" type="number" id="s-height" placeholder="175" inputmode="decimal">
+          <input class="sf-inp" type="number" id="s-weight" placeholder="75" min="30" max="300" inputmode="decimal">
+          <input class="sf-inp" type="number" id="s-height" placeholder="175" min="100" max="250" inputmode="decimal">
         </div>
         <div class="sf-hint sf-row-2"><span>Peso (kg)</span><span>Altura (cm)</span></div>
         <div class="tdee-card" id="tdee-card" style="display:none">

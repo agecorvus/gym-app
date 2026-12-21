@@ -21,6 +21,14 @@ function fmtTime(s) {
 /* ══════════════════════════════════════════════════════════════
    NAVIGATION
 ══════════════════════════════════════════════════════════════ */
+/* Read a number from an input, clamped to [min,max]; returns null if empty/invalid */
+function readNum(id, min, max) {
+  const el = document.getElementById(id);
+  const v = parseFloat(el && el.value);
+  if (!isFinite(v)) return null;
+  return Math.min(max, Math.max(min, v));
+}
+
 function goPage(pg) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
   document.querySelectorAll('.nb').forEach(b => b.classList.remove('on'));

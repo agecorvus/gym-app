@@ -34,8 +34,11 @@ function buildSheets() {
     el.querySelectorAll('.ec-inp').forEach(inp => {
       inp.addEventListener('input', function() {
         const eid = this.dataset.eid, tipo = this.dataset.tipo;
-        const v = parseFloat(this.value);
-        if (isNaN(v) || v < 0) return;
+        let v = parseFloat(this.value);
+        if (isNaN(v)) return;
+        if (v < 0) { v = 0; this.value = ''; }
+        const maxV = tipo === 'tiempo' ? 86400 : 1000;
+        if (v > maxV) { v = maxV; this.value = maxV; }
         const field = tipo === 'peso' ? 'weight' : tipo === 'tiempo' ? 'time' : 'reps';
         DB.logEx(eid, {[field]: v});
 
@@ -132,7 +135,7 @@ function buildCard(ex, dc) {
     <div class="ec-bot">
       <input class="ec-inp inp-mono" type="number" placeholder="${ph}" value="${val}"
         data-eid="${ex.id}" data-tipo="${ex.t}"
-        min="0" step="${ex.t==='peso'?'0.5':'1'}" inputmode="decimal"
+        min="0" max="${ex.t==='peso'?'1000':ex.t==='tiempo'?'86400':'1000'}" step="${ex.t==='peso'?'0.5':'1'}" inputmode="decimal"
         style="background:var(--bg);border:1.5px solid var(--border2);border-radius:10px;width:90px;padding:7px 8px;font-family:var(--F);font-size:24px;font-weight:700;text-align:center;color:var(--text);">
       <span class="ec-unit">${unit}</span>
       ${rmStr}
@@ -440,17 +443,16 @@ function renderMeals(meals) {
 
 function addDrop() { const w = DB.addW(0.25); refreshNutr(); toast(`💧 ${w.toFixed(1)}L total`, 'g'); }
 function addWater() {
-  const v = parseFloat(document.getElementById('w-inp').value || 0);
-  if (!v || v <= 0) { toast('Introduce los litros', 'r'); return; }
+  const v = readNum('w-inp', 0, 5);
+  if (!v || v <= 0) { toast('Introduce los litros (0.05 – 5)', 'r'); return; }
   DB.addW(v); document.getElementById('w-inp').value = '';
   refreshNutr(); toast(`💧 +${v}L añadido`, 'g');
 }
 function addMeal() {
   const n = document.getElementById('mn').value.trim() || 'Comida';
-  const k = parseFloat(document.getElementById('mk').value || 0);
-  const p = parseFloat(document.getElementById('mp').value || 0);
-  const f = parseFloat(document.getElementById('mf').value || 0);
-  const c = parseFloat(document.getElementById('mc-inp').value || 0);
+  const raw = ['mk','mp','mf','mc-inp'].map(id => parseFloat(document.getElementById(id).value || 0) || 0);
+  if (raw.some(v => v < 0)) { toast('Los valores no pueden ser negativos', 'r'); return; }
+  const k = Math.min(raw[0], 5000), p = Math.min(raw[1], 500), f = Math.min(raw[2], 500), c = Math.min(raw[3], 1000);
   if (!k && !p) { toast('Introduce calorías o proteína', 'r'); return; }
   DB.addM(k, p, f, c, n);
   ['mn','mk','mp','mf','mc-inp'].forEach(id => document.getElementById(id).value = '');

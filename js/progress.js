@@ -78,7 +78,7 @@ function refreshProg() {
   const hist = {};
   DB.allW().forEach(w => {
     KEY_EX.forEach(ex => {
-      if (w.ex && w.ex[ex.id] && w.ex[ex.id].weight) {
+      if (w.ex && w.ex[ex.id] && w.ex[ex.id].weight > 0) {
         (hist[ex.id] = hist[ex.id] || []).push({w:w.ex[ex.id].weight, rm:DB.rm(w.ex[ex.id].weight, ex.r), wkid:w.id});
       }
     });
@@ -243,8 +243,8 @@ function closeSettings() {
   if (name || w || h) {
     const p = DB.profile();
     if (name) p.name = name.toUpperCase();
-    if (w) p.weight = w;
-    if (h) p.height = h;
+    if (w >= 30 && w <= 300) p.weight = w;
+    if (h >= 100 && h <= 250) p.height = h;
     DB.set('profile', p);
     document.getElementById('profile-name').textContent = p.name;
     document.getElementById('profile-av').textContent = p.name[0];
@@ -255,7 +255,7 @@ function closeSettings() {
 function calcTDEE() {
   const w = parseFloat(document.getElementById('s-weight').value);
   const h = parseFloat(document.getElementById('s-height').value);
-  if (!w || !h) return;
+  if (!w || !h || w < 30 || w > 300 || h < 100 || h > 250) return;
   const bmr = 88.36 + (13.4 * w) + (4.8 * h) - (5.7 * 30); // 30 assumed age
   const tdee = Math.round(bmr * 1.55); // moderately active
   document.getElementById('tdee-card').style.display = 'block';
@@ -265,9 +265,10 @@ document.getElementById('s-weight')?.addEventListener('input', calcTDEE);
 document.getElementById('s-height')?.addEventListener('input', calcTDEE);
 
 function saveGoals() {
-  const k = parseInt(document.getElementById('g-k').value) || 2100;
-  const p = parseInt(document.getElementById('g-p').value) || 165;
-  const w = parseFloat(document.getElementById('g-w').value) || 3;
+  const clamp = (v, lo, hi, d) => (isFinite(v) && v >= lo) ? Math.min(v, hi) : d;
+  const k = clamp(parseInt(document.getElementById('g-k').value), 500, 10000, 2100);
+  const p = clamp(parseInt(document.getElementById('g-p').value), 10, 500, 165);
+  const w = clamp(parseFloat(document.getElementById('g-w').value), 0.5, 10, 3);
   DB.set('goals', {k, p, w});
   toast('✓ Metas guardadas', 'l');
   closeSettings(); refreshNutr();
