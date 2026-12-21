@@ -116,8 +116,11 @@ async function handleAI(request, env) {
     return json({ error: 'AI service unreachable' }, 502);
   }
   if (!resp.ok) {
-    // Never leak upstream details (could include request metadata)
-    return json({ error: resp.status === 429 ? 'AI is busy, try again in a minute' : 'AI service error' }, resp.status === 429 ? 429 : 502);
+    // Small, safe diagnostic (HTTP status + Google's error status/message; never the key or request)
+    let info = {};
+    try { const e = (await resp.json()).error || {}; info = { upstream: resp.status, reason: e.status || '', message: String(e.message || '').slice(0, 160) }; } catch { info = { upstream: resp.status }; }
+    console.log('gemini_error', JSON.stringify(info));
+    return json({ error: resp.status === 429 ? 'AI is busy, try again in a minute' : 'AI service error', ...info }, resp.status === 429 ? 429 : 502);
   }
   const data = await resp.json();
   const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
