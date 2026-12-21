@@ -2,6 +2,21 @@
    LANGUAGE — English is the source; Spanish is an optional overlay
 ══════════════════════════════════════════════════════════════ */
 const ES = {
+ "Save meal": "Guardar comida",
+ "Save goals": "Guardar objetivos",
+ "Current streak": "Racha actual",
+ "Rest": "Descanso",
+ "Previous": "Anterior",
+ "Water": "Agua",
+ "Find a food": "Buscar alimento",
+ "Add a meal": "Añadir comida",
+ "Today's log": "Registro de hoy",
+ "Daily hydration": "Hidratación diaria",
+ "Data backup": "Copia de seguridad",
+ "Danger zone": "Zona de peligro",
+ "Install on iPhone": "Instalar en iPhone",
+ "Export JSON": "Exportar JSON",
+ "Import": "Importar",
  "Set": "Serie",
  "More": "Más",
  "WARM-UP": "CALENTAMIENTO",

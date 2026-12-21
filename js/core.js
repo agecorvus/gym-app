@@ -3,6 +3,7 @@
 ══════════════════════════════════════════════════════════════ */
 let _tt;
 function toast(msg, type = '') {
+  msg = String(msg).replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim();
   const el = document.getElementById('toast');
   el.textContent = msg; el.className = 'toast on ' + type;
   clearTimeout(_tt); _tt = setTimeout(() => el.className = 'toast', 2600);

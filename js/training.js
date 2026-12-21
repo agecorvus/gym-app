@@ -84,6 +84,7 @@ function buildCard(ex, dc) {
   const rmVal = (weighted && sv.weight) ? DB.rm(sv.weight, ex.r || 10) : 0;
   const isPR = rmVal > 0 && rmVal >= DB.getPR(ex.id);
   const prev = weighted ? lastWeight(ex.id) : '';
+  const prevTxt = prev ? prev + ' kg' : '–';
 
   const input = (field, i, value, ph) =>
     `<input class="set-inp" type="number" inputmode="decimal" min="0" step="${field === 'weight' ? '0.5' : '1'}"
@@ -94,7 +95,7 @@ function buildCard(ex, dc) {
     const cells = weighted
       ? input('weight', i, sv.w ? sv.w[i] : sv.weight, prev || '–') + input('reps', i, sv.rp?.[i], ex.r || '–')
       : input(timed ? 'time' : 'reps', i, (timed ? sv.tm : sv.rp)?.[i], ex.r || '–');
-    rows += `<div class="set-row${weighted ? '' : ' one'}"><span class="set-n">${i+1}</span>${cells}
+    rows += `<div class="set-row${weighted ? '' : ' one'}"><span class="set-n">${i+1}</span><span class="set-prev">${prevTxt}</span>${cells}
       <button class="sd${sv.s && sv.s[i] ? ' hit' : ''}" onclick="dotTap('${ex.id}',${i},this)" aria-label="Set done">✓</button></div>`;
   }
 
@@ -107,16 +108,16 @@ function buildCard(ex, dc) {
     <div class="ec-top">
       <button class="ec-gifbtn" onclick="openModal('${ex.id}')" aria-label="Details"><span class="em">${(ex.n[0] || '?').toUpperCase()}</span></button>
       <div class="ec-info">
-        <div class="ec-name">${ex.n}</div>
+        <div class="ec-name" onclick="openModal('${ex.id}')">${ex.n}</div>
         <div class="ec-meta">
-          <span class="ec-badge">${ex.s} × ${ex.r||'max'}</span>
+          <span>${ex.s} × ${ex.r||'max'}</span>
           ${ex.nota?`<span class="ec-nota">${ex.nota}</span>`:''}
         </div>
       </div>
       <button class="ec-chk" onclick="chkEx('${ex.id}')" aria-label="Exercise done">${done?'✓':''}</button>
     </div>
     <div class="set-table">
-      <div class="set-row set-head${weighted ? '' : ' one'}"><span>Set</span>${weighted ? '<span>KG</span><span>Reps</span>' : `<span>${timed ? 'SEC' : 'Reps'}</span>`}<span></span></div>
+      <div class="set-row set-head${weighted ? '' : ' one'}"><span>Set</span><span class="set-prev">Previous</span>${weighted ? '<span>KG</span><span>Reps</span>' : `<span>${timed ? 'SEC' : 'Reps'}</span>`}<span></span></div>
       ${rows}
     </div>
     <div class="ec-foot">

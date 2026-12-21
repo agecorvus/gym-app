@@ -19,7 +19,7 @@
 <script src="js/sw-register.js"></script>
 <!-- Splash Screen -->
 <div id="splash">
-  <div class="splash-logo">GYM APP</div>
+  <div class="splash-logo">Gym App</div>
   <div style="font-family:var(--FM);font-size:10px;color:var(--muted);letter-spacing:3px">LOADING...</div>
   <div class="splash-bar"><div class="splash-fill"></div></div>
 </div>
@@ -32,10 +32,11 @@
   <!-- ═══ HEADER ═══ -->
   <header class="hdr">
     <div class="logo-wrap">
-      <div class="logo">GYM <span>APP</span></div>
+      <div class="logo">Gym App</div>
     </div>
     <div class="hdr-right">
       <div class="streak-chip" id="streak-chip">🔥 <span id="streak-num">0</span></div>
+      <button class="ai-fab" id="ai-fab" onclick="toggleChat()" aria-label="AI assistant"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5z"/></svg><div class="ai-fab-badge" id="ai-badge"></div></button>
       <button class="hdr-btn" id="theme-btn" onclick="toggleTheme()" title="Change theme"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
       <button class="hdr-btn" onclick="openSettings()" title="Settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
     </div>
@@ -70,7 +71,7 @@
       </div>
       <div class="day-stats">
         <div class="day-stat">Vol: <span id="day-vol">0kg</span></div>
-        <div class="day-stat" id="day-dur">⏱ 00:00</div>
+        <div class="day-stat" id="day-dur">00:00</div>
       </div>
     </div>
 
@@ -84,7 +85,7 @@
 
     <!-- Rest timer bar -->
     <div class="rest-bar" id="rest-bar">
-      <div class="rest-label">REST</div>
+      <div class="rest-label">Rest</div>
       <div class="rest-count" id="rest-count">60</div>
       <div class="rest-track"><div class="rest-fill" id="rest-fill" style="width:100%"></div></div>
       <button class="rest-skip" onclick="skipRest()">skip →</button>
@@ -113,7 +114,7 @@
     <div class="scroll">
 
       <div class="sec-hero" data-letter="N">
-        <div class="sec-hero-t">NUTRITION</div>
+        <div class="sec-hero-t">Nutrition</div>
         <div class="sec-hero-s" id="nutr-date">Today</div>
       </div>
 
@@ -140,13 +141,13 @@
       <!-- Macros -->
       <div class="macro-row">
         <div class="mc prot">
-          <div class="mc-lbl">💪 Protein</div>
+          <div class="mc-lbl">Protein</div>
           <div class="mc-val"><span id="pt-v">0</span><span class="mc-u"> g</span></div>
           <div class="mc-goal">Meta: <span id="pt-g">165</span> g</div>
           <div class="mc-bar"><div class="mc-fill" id="pt-fill" style="width:0"></div></div>
         </div>
         <div class="mc water">
-          <div class="mc-lbl">💧 Water</div>
+          <div class="mc-lbl">Water</div>
           <div class="mc-val"><span id="wt-v">0.0</span><span class="mc-u"> L</span></div>
           <div class="mc-goal">Meta: <span id="wt-g">3</span> L</div>
           <div class="mc-bar"><div class="mc-fill" id="wt-fill" style="width:0"></div></div>
@@ -176,7 +177,7 @@
 
       <!-- Water -->
       <div class="water-card card" style="margin:10px 14px 0;padding:14px;">
-        <div class="card-title">💧 Daily hydration</div>
+        <div class="card-title">Daily hydration</div>
         <div class="drops-grid" id="drops"></div>
         <div style="display:flex;gap:8px;">
           <input class="inp" type="number" id="w-inp" placeholder="Litres (e.g. 0.5)" step="0.25" min="0" max="5" inputmode="decimal" style="flex:1">
@@ -186,7 +187,7 @@
 
       <!-- Food search -->
       <div class="food-search-card card" style="margin:10px 14px 0;padding:14px;">
-        <div class="card-title">🔍 Find a food</div>
+        <div class="card-title">Find a food</div>
         <div class="food-search-wrap">
           <input class="food-search-inp" type="text" id="food-search" placeholder="e.g. chicken, rice, egg..." autocomplete="off" oninput="searchFood(this.value)">
           <span class="food-search-ico">🔍</span>
@@ -196,7 +197,7 @@
 
       <!-- Add meal -->
       <div class="add-meal-card card" style="margin:10px 14px 0;padding:14px;">
-        <div class="card-title">🍽 Add a meal</div>
+        <div class="card-title">Add a meal</div>
         <div class="f-stack">
           <input class="inp" type="text" id="mn" placeholder="Meal or food name">
           <div class="f-3">
@@ -205,13 +206,13 @@
             <input class="inp" type="number" id="mf" placeholder="Fat g" min="0" step="0.5" inputmode="decimal">
           </div>
           <input class="inp" type="number" id="mc-inp" placeholder="Carbs g (optional)" min="0" step="0.5" inputmode="decimal">
-          <button class="btn btn-primary btn-full" onclick="addMeal()">SAVE MEAL</button>
+          <button class="btn btn-primary btn-full" onclick="addMeal()">Save meal</button>
         </div>
       </div>
 
       <!-- Meal log -->
       <div class="meal-log-card card">
-        <div class="card-title">📋 Today's log</div>
+        <div class="card-title">Today's log</div>
         <div id="meal-log"></div>
       </div>
 
@@ -225,7 +226,7 @@
     <div class="scroll" style="padding:0 14px 24px;">
 
       <div class="sec-hero" data-letter="P" style="margin:0 -14px 14px;padding:16px 14px 12px;">
-        <div class="sec-hero-t">PROGRESS</div>
+        <div class="sec-hero-t">Progress</div>
         <div class="sec-hero-s" id="prog-month"></div>
       </div>
 
@@ -233,8 +234,8 @@
       <div class="streak-banner">
         <div class="sb-num" id="sb-streak">0</div>
         <div class="sb-info">
-          <div class="sb-label">CURRENT STREAK</div>
-          <div class="sb-sub">days in a row 🔥</div>
+          <div class="sb-label">Current streak</div>
+          <div class="sb-sub">days in a row</div>
           <div style="margin-top:6px;font-family:var(--FM);font-size:10px;color:var(--muted)" id="streak-best">Best streak: 0 days</div>
         </div>
       </div>
@@ -353,7 +354,7 @@
 </div>
 
 <!-- ═══ AI FAB + CHAT PANEL ═══ -->
-<button class="ai-fab" id="ai-fab" onclick="toggleChat()" aria-label="AI assistant"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5z"/></svg><div class="ai-fab-badge" id="ai-badge"></div></button>
+
 
 <div class="chat-panel" id="chat-panel">
   <div class="chat-drag"></div>
@@ -379,15 +380,15 @@
     </div>
   </div>
   <div class="chat-suggestions" id="chat-sugs">
-    <button class="chat-sug" onclick="weeklyReview()">📊 Review my week</button>
-    <button class="chat-sug" onclick="quickMsg('How many calories are in chicken with rice?')">🍗 Chicken + rice</button>
-    <button class="chat-sug" onclick="quickMsg('Which muscles does the face pull work?')">💪 Face pull muscles</button>
-    <button class="chat-sug" onclick="quickMsg('How long should I rest between sets to build muscle?')">⏱ Rest between sets</button>
-    <button class="chat-sug" onclick="quickMsg('Give me a 2100 kcal meal plan with 165g protein')">🥗 Meal plan</button>
-    <button class="chat-sug" onclick="quickMsg('How can I improve my bench press?')">📈 Get stronger</button>
+    <button class="chat-sug" onclick="weeklyReview()">Review my week</button>
+    <button class="chat-sug" onclick="quickMsg('How many calories are in chicken with rice?')">Chicken + rice</button>
+    <button class="chat-sug" onclick="quickMsg('Which muscles does the face pull work?')">Face pull muscles</button>
+    <button class="chat-sug" onclick="quickMsg('How long should I rest between sets to build muscle?')">Rest between sets</button>
+    <button class="chat-sug" onclick="quickMsg('Give me a 2100 kcal meal plan with 165g protein')">Meal plan</button>
+    <button class="chat-sug" onclick="quickMsg('How can I improve my bench press?')">Get stronger</button>
   </div>
   <div class="chat-input-row">
-    <button class="chat-photo-btn" onclick="document.getElementById('chat-photo-input').click()">📸</button>
+    <button class="chat-photo-btn" onclick="document.getElementById('chat-photo-input').click()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-label="Photo"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <input type="file" id="chat-photo-input" accept="image/*" capture="environment">
     <textarea class="chat-inp" id="chat-inp" placeholder="Ask about food or training..." rows="1" onkeydown="chatKeydown(event)" oninput="autoResize(this)"></textarea>
     <button class="chat-send" onclick="sendChat()">➤</button>
@@ -399,7 +400,7 @@
   <div class="sheet">
     <div class="sheet-drag"></div>
     <div class="sheet-hdr">
-      <div class="sheet-ttl">SETTINGS</div>
+      <div class="sheet-ttl">Settings</div>
       <button class="modal-x" onclick="closeSettings()">✕</button>
     </div>
     <div class="sheet-scroll">
@@ -449,7 +450,7 @@
         <div class="sf-hint sf-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;text-align:center">
           <span>kcal</span><span>protein g</span><span>water L</span>
         </div>
-        <button class="btn btn-primary btn-full" onclick="saveGoals()">SAVE GOALS</button>
+        <button class="btn btn-primary btn-full" onclick="saveGoals()">Save goals</button>
       </div>
 
       <div class="divider"></div>
@@ -476,12 +477,12 @@
 
       <!-- Install iPhone -->
       <div class="sf">
-        <div class="sf-lbl">📱 Install on iPhone</div>
+        <div class="sf-lbl">Install on iPhone</div>
         <div class="install-card">
           <div class="install-step"><div class="install-num">1</div><span>Open this page in <strong>Safari</strong></span></div>
           <div class="install-step"><div class="install-num">2</div><span>Tap <strong>Share ↑</strong></span></div>
           <div class="install-step"><div class="install-num">3</div><span>Choose <strong>"Add to Home Screen"</strong></span></div>
-          <div class="install-step"><div class="install-num">4</div><span>✅ Installed — your data stays on the device</span></div>
+          <div class="install-step"><div class="install-num">4</div><span>Installed — your data stays on the device</span></div>
         </div>
       </div>
 
@@ -489,10 +490,10 @@
 
       <!-- Backup -->
       <div class="sf">
-        <div class="sf-lbl">💾 Data backup</div>
+        <div class="sf-lbl">Data backup</div>
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-ghost btn-full" onclick="exportData()">📤 Export JSON</button>
-          <button class="btn btn-ghost btn-full" onclick="document.getElementById('import-file').click()">📥 Import</button>
+          <button class="btn btn-ghost btn-full" onclick="exportData()">Export JSON</button>
+          <button class="btn btn-ghost btn-full" onclick="document.getElementById('import-file').click()">Import</button>
         </div>
         <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
       </div>
@@ -501,7 +502,7 @@
 
       <!-- Danger zone -->
       <div class="sf">
-        <div class="sf-lbl" style="color:var(--err)">⚠️ Danger zone</div>
+        <div class="sf-lbl" style="color:var(--err)">Danger zone</div>
         <button class="btn btn-danger btn-full" onclick="clearData()">Delete all data</button>
       </div>
 
