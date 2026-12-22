@@ -405,10 +405,42 @@ const ES = {
  "📊 Review my week": "📊 Repasa mi semana"
 };
 const LANGS = {en:'English', es:'Español', fr:'Français', de:'Deutsch', it:'Italiano', pt:'Português'};
-const LANG = Object.hasOwn(LANGS, DB.get('lang')) ? DB.get('lang') : 'en';
-const DICT = LANG === 'es' ? ES : (typeof EXTRA_LANGS !== 'undefined' && EXTRA_LANGS[LANG]) || null;
+const CUSTOM = DB.get('langCustom');   // {name, dict}: any other language, translated by the AI once and kept on this device
+const LANG = DB.get('lang') === 'custom' && CUSTOM && CUSTOM.dict ? 'custom' : (Object.hasOwn(LANGS, DB.get('lang')) ? DB.get('lang') : 'en');
+const DICT = LANG === 'custom' ? CUSTOM.dict : LANG === 'es' ? ES : (typeof EXTRA_LANGS !== 'undefined' && EXTRA_LANGS[LANG]) || null;
 
-function setLang(l) { DB.set('lang', l); location.reload(); }
+function setLang(l) {
+  if (l === 'other') { translateToOther(); return; }
+  DB.set('lang', l); location.reload();
+}
+
+/* Any other language: the AI translates the short UI texts once, the result is kept on this device. Long texts stay in English. */
+async function translateToOther() {
+  const sel = document.getElementById('lang-sel');
+  const name = (prompt('Which language? (for example: Polish, Japanese, Swahili)') || '').trim().slice(0, 40);
+  if (!/^[\p{L}\p{M} ()'-]{2,40}$/u.test(name)) { sel.value = LANG === 'custom' ? 'other' : LANG; return; }
+  const keys = Object.keys(ES).filter(k => k.length <= 40 && !/[`'${}\[\]]/.test(k) && !/^[a-z>]/.test(k));
+  const dict = {};
+  try {
+    toast('🌐 Translating…', 'l');
+    const parts = [];
+    for (let i = 0; i < keys.length; i += 60) parts.push(keys.slice(i, i + 60));
+    await Promise.all(parts.map(async part => {
+      const text = await askAI({
+        json: true, maxTokens: 1500,
+        messages: [{role: 'user', content: 'Translate these short app UI texts from English into ' + name + '. Keep emoji, numbers and symbols. Return ONLY a JSON object that maps each English text, copied exactly, to its translation. Texts: ' + JSON.stringify(part)}]
+      });
+      let obj = {};
+      try { obj = JSON.parse(text.replace(/```json|```/g, '').trim()); } catch (e) {}
+      part.forEach(k => { const v = obj[k]; if (typeof v === 'string' && v.trim() && v.length < 200) dict[k] = v.trim(); });
+    }));
+    if (Object.keys(dict).length < 20) throw new Error('empty');
+    DB.set('langCustom', {name, dict}); DB.set('lang', 'custom'); location.reload();
+  } catch (e) {
+    toast('❌ Could not translate. Try again later.', 'r');
+    sel.value = LANG === 'custom' ? 'other' : LANG;
+  }
+}
 
 function translateNode(node) {
   if (node.nodeType === 3) {
@@ -420,9 +452,9 @@ function translateNode(node) {
   }
 }
 
-document.getElementById('lang-sel').value = LANG;
+document.getElementById('lang-sel').value = LANG === 'custom' ? 'other' : LANG;
 if (DICT) {
-  document.documentElement.lang = LANG;
+  if (LANG !== 'custom') document.documentElement.lang = LANG;
   translateNode(document.body);
   new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? translateNode(m.target) : m.addedNodes.forEach(translateNode)))
     .observe(document.body, {childList: true, subtree: true, characterData: true});
