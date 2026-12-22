@@ -123,6 +123,7 @@ function buildCard(ex, dc) {
     <div class="ec-foot">
       <button class="ec-edit" onclick="openEdit('${ex.id}')">Edit · Swap</button>
       <button class="ec-edit ec-del" onclick="delExCard('${ex.id}')" aria-label="Remove exercise">Remove</button>
+      <button class="ec-edit ec-mv" onclick="moveEx('${ex.id}',-1)" aria-label="Move up">↑</button><button class="ec-edit ec-mv" onclick="moveEx('${ex.id}',1)" aria-label="Move down">↓</button>
       <span class="ec-rm${isPR?' pr-val':''}" id="rm_${ex.id}">${rmVal ? (isPR?'PR ':'1RM ~')+rmVal+'kg' : ''}</span>
     </div>
     <details class="ec-more"${note || rpe ? ' open' : ''}>

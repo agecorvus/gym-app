@@ -138,3 +138,10 @@ function delExCard(eid) {
   const ex = R[activeDay].ex.find(e => e.id === eid); if (!ex) return;
   if (confirm('Remove "' + ex.n + '" from ' + DAY_NAME[activeDay] + '?')) removeEx(eid);
 }
+
+function moveEx(eid, dir) {
+  const list = R[activeDay].ex, i = list.findIndex(e => e.id === eid), j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  saveRoutine(activeDay);
+}

@@ -429,3 +429,6 @@ input::placeholder, textarea::placeholder { color:var(--muted2); font-weight:400
 .acct-name { font-weight:700; font-size:16px; }
 
 .vid-btn { margin-top:10px; text-decoration:none; }
+.ec-mv { min-width:36px; font-size:16px; }
+.ec-del { margin-right:0; }
+.ec-foot .ec-mv:first-of-type { margin-left:auto; }
