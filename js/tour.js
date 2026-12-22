@@ -40,28 +40,55 @@ function startTour() {
   tourStep = 0; showStep();
 }
 
+// Tight box around what is actually visible: a row's buttons or a name's text, not the full-width container
+function tourRect(el) {
+  let rects = [...el.children].map(c => c.getBoundingClientRect());
+  if (el.matches('.ec-name')) { const g = document.createRange(); g.selectNodeContents(el); rects = [...g.getClientRects()]; }
+  else if (!el.matches('.day-strip, .train-actions')) rects = [el.getBoundingClientRect()];
+  rects = rects.filter(r => r.width && r.height);
+  if (!rects.length) return null;
+  const left = Math.min(...rects.map(r => r.left)), top = Math.min(...rects.map(r => r.top));
+  const width = Math.max(...rects.map(r => r.right)) - left, height = Math.max(...rects.map(r => r.bottom)) - top;
+  return {left, top, width, height: Math.min(height, innerHeight * .45)};
+}
+
+// Put the card next to the highlighted element, with an arrow pointing at it
+function placeCard(card, r) {
+  card.removeAttribute('style'); delete card.dataset.side;
+  if (!r) { card.style.top = '35%'; return; }
+  const w = card.offsetWidth, h = card.offsetHeight, gap = 18, pad = 12;
+  const clamp = (v, max) => Math.max(pad, Math.min(v, max - pad));
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let side, x, y;
+  if (r.left < 260 && innerWidth >= 1000) { side = 'right'; x = r.left + r.width + gap; y = clamp(cy - 40, innerHeight - h); }
+  else {
+    side = r.top + r.height + gap + h < innerHeight ? 'below' : 'above';
+    y = side === 'below' ? r.top + r.height + gap : r.top - gap - h;
+    x = clamp(cx - w / 2, innerWidth - w);
+  }
+  card.dataset.side = side;
+  Object.assign(card.style, {left: x + 'px', top: y + 'px', right: 'auto', margin: '0'});
+  card.style.setProperty('--arrow', Math.max(18, Math.min(side === 'right' ? cy - y : cx - x, (side === 'right' ? h : w) - 18)) + 'px');
+}
+
 function showStep() {
   const [sel, title, text] = TOUR[tourStep];
   const box = tourBox(), hole = box.querySelector('.tour-hole'), card = box.querySelector('.tour-card');
   const target = document.querySelector(sel);
   target?.scrollIntoView({block: 'nearest'});
-  const r = target?.getBoundingClientRect();
-  if (r && r.width) {
+  const r = target && tourRect(target);
+  if (r) {
     hole.classList.remove('none');
-    const h = Math.min(r.height, innerHeight * .45);
-    Object.assign(hole.style, {top: (r.top - 4) + 'px', left: (r.left - 4) + 'px', width: (r.width + 8) + 'px', height: (h + 8) + 'px'});
-    const below = r.top + h / 2 < innerHeight / 2;
-    card.style.top = below ? (r.top + h + 16) + 'px' : 'auto';
-    card.style.bottom = below ? 'auto' : (innerHeight - r.top + 16) + 'px';
+    Object.assign(hole.style, {top: (r.top - 6) + 'px', left: (r.left - 6) + 'px', width: (r.width + 12) + 'px', height: (r.height + 12) + 'px'});
   } else {
     hole.classList.add('none'); hole.removeAttribute('style');
-    card.style.top = '35%'; card.style.bottom = 'auto';
   }
   const last = tourStep === TOUR.length - 1;
   card.innerHTML = `<h3>${title}</h3><p>${text}</p>
     <div class="tour-foot"><span class="tour-n">${tourStep + 1} / ${TOUR.length}</span>
       <button class="btn btn-ghost" onclick="endTour()">${last ? 'Close' : 'Skip'}</button>
       <button class="btn btn-primary" onclick="${last ? 'endTour()' : 'tourStep++;showStep()'}">${last ? 'Done' : 'Next'}</button></div>`;
+  placeCard(card, r);
 }
 
 window.addEventListener('load', () => { if (!DB.get('tour-seen')) setTimeout(offerTour, 700); });
