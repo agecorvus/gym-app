@@ -21,7 +21,7 @@ function refreshProg() {
   const streak = DB.streak();
 
   document.getElementById('sb-streak').textContent = streak.cur;
-  document.getElementById('streak-best').textContent = 'Best streak: '+streak.best+' days';
+  document.getElementById('streak-best').innerHTML = `<span>Best streak:</span> ${Number(streak.best) || 0} <span>days</span>`;
   document.getElementById('streak-num').textContent = streak.cur;
   document.getElementById('ps-streak').textContent = streak.cur;
   document.getElementById('prog-month').textContent =

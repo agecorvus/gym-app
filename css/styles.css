@@ -384,6 +384,7 @@ input::placeholder, textarea::placeholder { color:var(--muted2); font-weight:400
 
 /* ── First-run tour ── */
 .tour { position:fixed; inset:0; z-index:2000; }
+.tour.wait > * { visibility:hidden; }
 .tour-hole { position:fixed; border-radius:12px; box-shadow:0 0 0 3px var(--ac), 0 0 0 4000px rgba(0,0,0,.72); transition:all .25s ease; pointer-events:none; }
 .tour-hole.none { top:50%; left:50%; width:0; height:0; box-shadow:0 0 0 4000px rgba(0,0,0,.72); }
 .tour-card { position:fixed; left:16px; right:16px; width:min(340px, calc(100vw - 32px)); margin:0 auto; padding:16px; border-radius:16px; background:var(--card2); box-shadow:0 10px 30px rgba(0,0,0,.35); }

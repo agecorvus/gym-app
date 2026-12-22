@@ -7,13 +7,24 @@ const TOUR = [
   ['.train-actions .btn-primary', 'Scan a machine', 'Take a photo of a machine and the AI tells you how to use it.'],
   ['.train-actions', 'Make it yours', 'Add exercises from the library or see your whole week.'],
   ['#ai-fab', 'AI assistant', 'Ask about training or food.'],
+  [".kcal-hero", "Calories", "Your goal, what you have eaten and what is left today.", 'nutr'],
+  [".macro-row", "Protein and water", "How close you are to your protein and water goals.", 'nutr'],
+  [".macro-donut-wrap", "Macro split", "Protein, fat and carbs from what you logged today.", 'nutr'],
   ['#food-search', 'Find a food', 'Type a food and tap it to log it. Nutrition values are filled in for you.', 'nutr'],
   ['#m-type', 'Add a meal', 'Pick the meal, write what you ate and the calories, then tap Save meal.', 'nutr'],
   ['#drops', 'Water', 'Tap the drops or type litres to log what you drink.', 'nutr'],
+  [".meal-log-card", "Today's log", "Everything you ate today appears here.", 'nutr'],
+  [".streak-banner", "Your streak", "Days in a row you have trained, and your best run.", 'prog'],
+  [".stats-grid", "Your numbers", "Workouts completed, how often you stick to the plan, kilos moved and time.", 'prog'],
   ['.calendar-card', 'Your calendar', 'Days you trained are marked. Tap a day to see what you did.', 'prog'],
   ['#bw-inp', 'Body weight', 'Write your weight each day and the chart shows how it changes.', 'prog'],
   ['#achievements-wrap', 'Achievements', 'Unlock badges as you keep training.', 'prog'],
-  ['.hdr-btn[onclick="openSettings()"]', 'Settings', 'Your goals, language and backup. You can replay this tour here.', 'train'],
+  ['.hdr-btn[onclick="openSettings()"]', 'Settings', 'Your goals, language and backup are in here. Let us look inside.', 'train'],
+  ["#acct-box", "Account", "Optional. Log in to keep your data and open it on another device.", 'set'],
+  ["#sec-body", "Body data", "Add your weight and height to estimate your daily calories.", 'set'],
+  ["#sec-goals", "Daily goals", "Set your calories, protein and water, then tap Save goals.", 'set'],
+  ["#sec-lang", "Language", "Change the language of the whole app here.", 'set'],
+  ["#sec-backup", "Data backup", "Export your data to a file, or import it again.", 'set'],
 ];
 let tourStep = 0;
 
@@ -27,13 +38,19 @@ function tourBox() {
   return el;
 }
 
-function endTour() { DB.set('tour-seen', true); document.getElementById('tour')?.remove(); }
+function closeTourSheet() { document.getElementById('sheet-bg')?.classList.remove('open'); }
+
+function endTour() {
+  DB.set('tour-seen', true);
+  if (tourStep && TOUR[tourStep][3] === 'set') closeTourSheet();
+  tourStep = 0; document.getElementById('tour')?.remove();
+}
 
 function offerTour() {
   if (document.querySelector('#auth-bg.on, #start-bg.on')) return;   // the log in card goes first
   const card = tourBox().querySelector('.tour-card');
   card.style.top = '35%'; card.style.bottom = 'auto';
-  card.innerHTML = `<h3>Welcome to Gym App</h3><p>Want a quick tour of where everything is? It takes about 30 seconds.</p>
+  card.innerHTML = `<h3>Welcome to Gym App</h3><p>Want a quick tour of where everything is? It takes about a minute.</p>
     <div class="tour-foot"><span class="tour-n"></span>
       <button class="btn btn-ghost" onclick="endTour()">Skip</button>
       <button class="btn btn-primary" onclick="startTour()">Show me</button></div>`;
@@ -72,6 +89,7 @@ function placeCard(card, r) {
     y = side === 'below' ? r.top + r.height + gap : r.top - gap - h;
     x = clamp(cx - w / 2, innerWidth - w);
   }
+  y = clamp(y, innerHeight - h);
   card.dataset.side = side;
   Object.assign(card.style, {left: x + 'px', top: y + 'px', right: 'auto', margin: '0'});
   card.style.setProperty('--arrow', Math.max(18, Math.min(side === 'right' ? cy - y : cx - x, (side === 'right' ? h : w) - 18)) + 'px');
@@ -79,10 +97,16 @@ function placeCard(card, r) {
 
 function showStep() {
   const [sel, title, text, page] = TOUR[tourStep];
-  if (page) goPage(page);
+  const sheet = document.getElementById('sheet-bg');
+  if (page === 'set') {
+    if (!sheet.classList.contains('open')) {   // wait for the panel to slide in before measuring
+      openSettings(); document.getElementById('tour')?.classList.add('wait'); setTimeout(showStep, 450); return;
+    }
+  } else { closeTourSheet(); if (page) goPage(page); }
+  document.getElementById('tour')?.classList.remove('wait');
   const box = tourBox(), hole = box.querySelector('.tour-hole'), card = box.querySelector('.tour-card');
   const target = document.querySelector(sel);
-  target?.scrollIntoView({block: 'nearest'});
+  target?.scrollIntoView({block: page === 'set' || page === 'nutr' || page === 'prog' ? 'center' : 'nearest', behavior: 'instant'});
   const r = target && tourRect(target);
   if (r) {
     hole.classList.remove('none');

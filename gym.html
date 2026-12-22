@@ -79,7 +79,7 @@
         <div class="day-desc" id="day-desc">Your weekly routine</div>
       </div>
       <div class="day-stats">
-        <div class="day-stat">Vol: <span id="day-vol">0kg</span></div>
+        <div class="day-stat"><span>Vol:</span> <span id="day-vol">0kg</span></div>
         <div class="day-stat" id="day-dur">00:00</div>
       </div>
     </div>
@@ -452,7 +452,7 @@
       <div class="divider"></div>
 
       <!-- Body stats -->
-      <div class="sf">
+      <div class="sf" id="sec-body">
         <div class="sf-lbl">Body data</div>
         <div class="sf-row-2">
           <input class="sf-inp" type="number" id="s-weight" placeholder="75" min="30" max="300" inputmode="decimal">
@@ -468,7 +468,7 @@
       <div class="divider"></div>
 
       <!-- Goals -->
-      <div class="sf">
+      <div class="sf" id="sec-goals">
         <div class="sf-lbl">Daily goals</div>
         <div class="sf-row">
           <input class="sf-inp" type="number" id="g-k" placeholder="2100" inputmode="decimal">
@@ -492,7 +492,7 @@
       <div class="divider"></div>
 
       <!-- Language -->
-      <div class="sf">
+      <div class="sf" id="sec-lang">
         <div class="sf-lbl">Language</div>
         <select class="inp" id="lang-sel" onchange="setLang(this.value)"></select>
       </div>
@@ -525,7 +525,7 @@
       <div class="divider"></div>
 
       <!-- Backup -->
-      <div class="sf">
+      <div class="sf" id="sec-backup">
         <div class="sf-lbl">Data backup</div>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-ghost btn-full" onclick="exportData()">Export JSON</button>

@@ -199,7 +199,7 @@ function updateProg(day) {
   const pct = tot ? Math.round(done/tot*100) : 0;
   document.getElementById('prog-fill').style.width = pct+'%';
   document.getElementById('prog-pct').textContent = pct+'%';
-  document.getElementById('prog-txt').textContent = `${done} / ${tot} exercises · ${R[day].kcal_est} kcal est.`;
+  document.getElementById('prog-txt').innerHTML = `${done} / ${tot} <span>exercises</span> · ${Number(R[day].kcal_est) || 0} <span>kcal est.</span>`;
 }
 
 function updateDayVol(day) {
