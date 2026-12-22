@@ -106,7 +106,7 @@ function buildCard(ex, dc) {
 
   return `<div class="ec${done?' done':''}" id="ec_${ex.id}">
     <div class="ec-top">
-      <button class="ec-gifbtn" onclick="openModal('${ex.id}')" aria-label="Details"><span class="em">${(ex.n[0] || '?').toUpperCase()}</span></button>
+      <button class="ec-gifbtn" onclick="openModal('${ex.id}')" aria-label="Details">${thumb(ex.n)}</button>
       <div class="ec-info">
         <div class="ec-name" onclick="openModal('${ex.id}')">${ex.n}</div>
         <div class="ec-meta">
@@ -268,17 +268,14 @@ let _ts = 0, _ti = 0, _tr = false, _tInt = null;
 
 function openModal(eid) {
   const ex = findEx(eid); if (!ex) return;
-  const img = document.getElementById('m-img'), ph = document.getElementById('gif-ph');
   document.getElementById('m-ttl').textContent = ex.n;
-  img.style.display = 'none'; ph.style.display = 'flex';
 
-  // Try GIF_URLS first, then local
-  const gifUrl = GIF_URLS[ex.gif];
-  if (gifUrl) { img.src = gifUrl; }
-  else if (ex.gif) {
-    const base = location.href.replace(/\/[^\/]*$/, '/');
-    img.src = base + 'assets/gifs/' + ex.gif;
-  }
+  // Drawing: the two positions alternate to show the movement
+  const id = artId(ex.n);
+  document.getElementById('gif-view').innerHTML = id
+    ? `<img class="art-a" src="assets/art/${id}-r.svg" alt="Start position"><img class="art-b" src="assets/art/${id}-t.svg" alt="End position">
+       <a class="art-credit" href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic · CC BY-SA 4.0</a>`
+    : '';
 
   // Tags
   const tags = `<span class="m-tag ac">${ex.s} sets</span>
@@ -300,8 +297,6 @@ function openModal(eid) {
   document.getElementById('modal-bg').classList.add('open');
 }
 
-function gifOk() { document.getElementById('m-img').style.display = 'block'; document.getElementById('gif-ph').style.display = 'none'; }
-function gifErr() { document.getElementById('m-img').style.display = 'none'; document.getElementById('gif-ph').style.display = 'flex'; }
 function closeModal() { document.getElementById('modal-bg').classList.remove('open'); stopTimer(); }
 
 function initTimer(s) { stopTimer(); _ts = s; _ti = s; renderTimer(); document.getElementById('t-go').textContent = '▶ Start'; }

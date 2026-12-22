@@ -98,7 +98,7 @@ function openLibrary() {
 }
 function libItem(key) { return LIBRARY.find(e => e.key === key); }
 function libRow(e, action, label) {
-  return `<div class="lib-row"><div><div class="lib-n">${e.n}</div><div class="lib-s">${e.g}${e.sec ? ' · ' + e.sec : ''} · ${e.eq}</div><div class="lib-tip">${e.tip}</div></div>
+  return `<div class="lib-row"><span class="thumb">${thumb(e.n)}</span><div class="lib-txt"><div class="lib-n">${e.n}</div><div class="lib-s">${e.g}${e.sec ? ' · ' + e.sec : ''} · ${e.eq}</div><div class="lib-tip">${e.tip}</div></div>
     <button class="btn btn-ghost btn-sm" onclick="${action}">${label}</button></div>`;
 }
 

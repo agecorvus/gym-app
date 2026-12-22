@@ -143,17 +143,6 @@ const CUES = {
   ht:   ["Feet shoulder-width apart","Push through your heels","Fully extend the hips","Squeeze glutes at the top"],
 };
 
-const GIF_URLS = {
-  'press-inclinado.gif':      'https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif',
-  'press-militar.gif':        'https://media.giphy.com/media/3o7TKP9ln2Dr6ze6f6/giphy.gif',
-  'sentadilla-maquina.gif':   'https://media.giphy.com/media/xT9IgG50Lg7rusKZMI/giphy.gif',
-  'peso-muerto-rumano.gif':   'https://media.giphy.com/media/3o7TKwmnDgye5b7MaA/giphy.gif',
-  'remo-barra.gif':           'https://media.giphy.com/media/l0HlNQ03J5JxX6lva/giphy.gif',
-  'hip-thrust.gif':           'https://media.giphy.com/media/3o7TKtnuHOHHUjR38Y/giphy.gif',
-  'plancha.gif':              'https://media.giphy.com/media/3o7TKF1fSIs1R19B8k/giphy.gif',
-  'dominadas.gif':            'https://media.giphy.com/media/26gs78HRO8sOuhTkQ/giphy.gif',
-};
-
 const R = {
   LUNES:{n:"Upper body push + forearms + abs",c:"var(--lun)",kcal_est:320,ex:[
     {id:"pi",n:"Incline dumbbell press",s:3,r:10,t:"peso",g:"Chest",gif:"press-inclinado.gif",kcal:22,alt:"Floor press"},

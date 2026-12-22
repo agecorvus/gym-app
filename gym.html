@@ -332,13 +332,7 @@
       <div class="modal-ttl" id="m-ttl">Exercise</div>
       <button class="modal-x" onclick="closeModal()">✕</button>
     </div>
-    <div class="gif-view" id="gif-view">
-      <img id="m-img" src="" alt="" onerror="window.gifErr&&gifErr()" onload="window.gifOk&&gifOk()">
-      <div class="gif-placeholder" id="gif-ph">
-        <div class="big-em">🏋️</div>
-        <p>No animation yet<br>for this exercise</p>
-      </div>
-    </div>
+    <div class="gif-view" id="gif-view"></div>
     <div class="modal-body">
       <div class="modal-tags" id="m-tags"></div>
       <div class="cue-list" id="m-cues"></div>
@@ -458,6 +452,8 @@
 
       <div class="divider"></div>
 
+      <p class="sf-hint">Exercise drawings: Everkinetic (CC BY-SA 4.0).</p>
+
       <!-- Tutorial -->
       <button class="btn btn-ghost btn-full" onclick="startTour()">Show the app tour</button>
 
@@ -531,6 +527,7 @@
 
 <script src="js/data.js"></script>
 <script src="data/library.js"></script>
+<script src="data/art.js"></script>
 <script src="js/core.js"></script>
 <script src="js/routine.js"></script>
 <script src="js/training.js"></script>

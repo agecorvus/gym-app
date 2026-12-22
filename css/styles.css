@@ -270,11 +270,6 @@ input::placeholder, textarea::placeholder { color:var(--muted2); font-weight:400
 .install-card { display:flex; flex-direction:column; gap:8px; }
 .install-step { display:flex; gap:10px; align-items:center; font-size:14px; }
 .install-num { width:22px; height:22px; border-radius:50%; background:var(--card2); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
-.gif-view { display:none; }
-.gif-view:has(img.ok) { display:block; height:240px; }
-.gif-view img { width:100%; height:100%; object-fit:contain; display:none; }
-.gif-view img.ok { display:block; }
-.gif-placeholder { display:none; }
 .modal-body { display:flex; flex-direction:column; gap:12px; padding:14px 16px calc(var(--safe-b) + 18px); overflow-y:auto; }
 .modal-tags { display:flex; flex-wrap:wrap; gap:6px; }
 .m-tag { font-size:12px; padding:4px 10px; border-radius:6px; background:var(--card2); color:var(--muted); }
@@ -397,3 +392,19 @@ input::placeholder, textarea::placeholder { color:var(--muted2); font-weight:400
 .tour-foot { display:flex; align-items:center; gap:8px; margin-top:14px; }
 .tour-n { flex:1; font-size:12px; color:var(--muted); }
 .tour-foot .btn { min-height:38px; padding:0 14px; font-size:14px; }
+
+/* ── Exercise drawings (black line art on a white chip in both themes) ── */
+.ec-gifbtn, .thumb { display:flex; align-items:center; justify-content:center; width:48px; height:48px; flex-shrink:0; border-radius:50%; background:#fff; overflow:hidden; }
+.ec-gifbtn img, .thumb img { width:40px; height:40px; object-fit:contain; }
+.ec-gifbtn .em, .thumb .em { font-size:17px; font-weight:700; color:#55555c; }
+.thumb { width:44px; height:44px; }
+.thumb img { width:36px; height:36px; }
+.lib-txt { flex:1; min-width:0; }
+.gif-view { position:relative; height:230px; flex-shrink:0; background:#fff; }
+.gif-view:empty { display:none; }
+.gif-view img { position:absolute; inset:12px 12px 22px; width:calc(100% - 24px); height:calc(100% - 34px); object-fit:contain; }
+.gif-view .art-b { opacity:0; background:#fff; animation:artSwap 2.4s steps(1) infinite; }
+@keyframes artSwap { 50% { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .gif-view .art-b { animation-duration:6s; } }
+.art-credit { position:absolute; right:10px; bottom:6px; font-size:10px; color:#77777d; }
+.timer-box:not(.show) { display:none; }
