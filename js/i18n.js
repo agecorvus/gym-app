@@ -475,7 +475,7 @@ function parsePairs(text, part) {
 
 async function translateChunk(name, part) {
   const text = await askAI({
-    json: true, maxTokens: 1500,
+    json: true, maxTokens: 1500, cache: true,
     messages: [{role: 'user', content: 'Translate these fitness app interface texts from English into ' + name + '. Keep emoji, numbers, units and symbols. Return ONLY a JSON object with the same keys and the translations as values. Texts: ' + JSON.stringify(Object.assign({}, part))}]
   });
   return parsePairs(text, part);

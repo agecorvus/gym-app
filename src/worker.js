@@ -141,6 +141,28 @@ async function handleAccount(request, env, path) {
   return json({ error: 'Not found' }, 404);
 }
 
+/* Translations of the app's own interface texts are shared: the first person who picks a
+   language pays the AI call, everyone after gets it at once. The key is a hash of the whole
+   prompt and only the Worker writes the reply, so a client cannot plant a fake translation. */
+async function translationCache(env, prompt) {
+  if (!env.DB) return null;
+  const key = hex(await crypto.subtle.digest('SHA-256', enc.encode(prompt)));
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS ai_cache (key TEXT PRIMARY KEY, text TEXT NOT NULL, created INTEGER NOT NULL)').run();
+    const row = await env.DB.prepare('SELECT text FROM ai_cache WHERE key = ?').bind(key).first();
+    return { key, text: row ? row.text : null };
+  } catch { return null; }
+}
+
+// Only complete replies are stored, so a cut or empty one is never served again
+function isComplete(prompt, reply) {
+  try {
+    const asked = Object.keys(JSON.parse(prompt.slice(prompt.indexOf('Texts: ') + 7)));
+    const got = JSON.parse(reply);
+    return asked.length > 0 && asked.every(k => typeof got[k] === 'string' && got[k].trim());
+  } catch { return false; }
+}
+
 async function handleAI(request, env) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (!env.GEMINI_API_KEY) return json({ error: 'AI is not configured yet' }, 503);
@@ -178,6 +200,10 @@ async function handleAI(request, env) {
   }
   if (!contents.length) return json({ error: 'No content' }, 400);
   if (contents[0].role !== 'user') contents.unshift({ role: 'user', parts: [{ text: '.' }] });
+
+  const prompt = body.cache && body.json && !body.image && !body.system && contents.length === 1 ? contents[0].parts[0].text : '';
+  const cache = prompt.startsWith('Translate these fitness app interface texts') ? await translationCache(env, prompt) : null;
+  if (cache && cache.text) return json({ text: cache.text, cached: true });
 
   // Quota (per client: anonymous id from the app + IP)
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -222,6 +248,9 @@ async function handleAI(request, env) {
   const data = await resp.json();
   const text = (data.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
   if (!text) return json({ error: 'Empty AI response' }, 502);
+  if (cache && isComplete(prompt, text)) {
+    try { await env.DB.prepare('INSERT OR REPLACE INTO ai_cache (key, text, created) VALUES (?, ?, ?)').bind(cache.key, text, Date.now()).run(); } catch {}
+  }
   return json({ text, remaining: quota.remaining });
 }
 

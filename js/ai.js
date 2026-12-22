@@ -36,11 +36,11 @@ function clientId() {
 }
 
 /* Calls the Worker (/api/ai). The Gemini key never reaches the browser. */
-async function askAI({system, messages, image, maxTokens, json}) {
+async function askAI({system, messages, image, maxTokens, json, cache}) {
   const resp = await fetch('/api/ai', {
     method: 'POST',
     headers: {'Content-Type': 'application/json', 'X-Client-Id': clientId()},
-    body: JSON.stringify({system, messages, image, maxTokens, json})
+    body: JSON.stringify({system, messages, image, maxTokens, json, cache})
   });
   let data = {};
   try { data = await resp.json(); } catch (e) {}
