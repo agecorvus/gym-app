@@ -404,23 +404,25 @@ const ES = {
  "Sunday": "Domingo",
  "📊 Review my week": "📊 Repasa mi semana"
 };
-const LANG = DB.get('lang') === 'es' ? 'es' : 'en';
+const LANGS = {en:'English', es:'Español', fr:'Français', de:'Deutsch', it:'Italiano', pt:'Português'};
+const LANG = Object.hasOwn(LANGS, DB.get('lang')) ? DB.get('lang') : 'en';
+const DICT = LANG === 'es' ? ES : (typeof EXTRA_LANGS !== 'undefined' && EXTRA_LANGS[LANG]) || null;
 
 function setLang(l) { DB.set('lang', l); location.reload(); }
 
 function translateNode(node) {
   if (node.nodeType === 3) {
     const key = node.nodeValue.trim();
-    if (key && Object.hasOwn(ES, key)) node.nodeValue = node.nodeValue.replace(key, ES[key]);
+    if (key && Object.hasOwn(DICT, key) && DICT[key] !== key) node.nodeValue = node.nodeValue.replace(key, DICT[key]);
   } else if (node.nodeType === 1 && !node.closest('.msg')) {
-    ['placeholder', 'title'].forEach(a => { const v = node.getAttribute(a); if (v && Object.hasOwn(ES, v)) node.setAttribute(a, ES[v]); });
+    ['placeholder', 'title'].forEach(a => { const v = node.getAttribute(a); if (v && Object.hasOwn(DICT, v) && DICT[v] !== v) node.setAttribute(a, DICT[v]); });
     node.childNodes.forEach(translateNode);
   }
 }
 
 document.getElementById('lang-sel').value = LANG;
-if (LANG === 'es') {
-  document.documentElement.lang = 'es';
+if (DICT) {
+  document.documentElement.lang = LANG;
   translateNode(document.body);
   new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? translateNode(m.target) : m.addedNodes.forEach(translateNode)))
     .observe(document.body, {childList: true, subtree: true, characterData: true});
