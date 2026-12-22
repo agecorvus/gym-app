@@ -429,6 +429,7 @@ const ES = {
  "Choose": "Elige",
  "\"Add to Home Screen\"": "\"Añadir a pantalla de inicio\"",
  "Installed — your data stays on the device": "Instalada: tus datos se quedan en el dispositivo",
+ "Goal:": "Meta:",
  "📊 Review my week": "📊 Repasa mi semana"
 };
 // Built-in, hand-checked dictionaries. Every other language in LANGUAGES is translated by the AI on first use.

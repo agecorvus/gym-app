@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Header date
   document.getElementById('nutr-date').textContent =
-    new Date().toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
+    new Date().toLocaleDateString(LANG_CODE && LANG_CODE !== 'en' ? LANG_CODE : 'en-GB', {weekday:'long', day:'numeric', month:'long'});
 
   // Build all sheets
   buildSheets();

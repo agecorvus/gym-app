@@ -25,7 +25,7 @@ function refreshProg() {
   document.getElementById('streak-num').textContent = streak.cur;
   document.getElementById('ps-streak').textContent = streak.cur;
   document.getElementById('prog-month').textContent =
-    new Date().toLocaleDateString('en-GB', {month:'long', year:'numeric'});
+    new Date().toLocaleDateString(LANG_CODE && LANG_CODE !== 'en' ? LANG_CODE : 'en-GB', {month:'long', year:'numeric'});
 
   document.getElementById('p-done').textContent = adh.d;
   document.getElementById('p-adh').textContent = adh.p+'%';
