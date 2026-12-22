@@ -438,7 +438,7 @@ Object.assign(ES, {"exercises": "ejercicios", "kcal est.": "kcal est.", "Best st
 
 // Built-in, hand-checked dictionaries. Every other language in LANGUAGES is translated by the AI on first use.
 // Hand-made translation files in data/packs/, loaded only when chosen. They switch at once, without the AI.
-const PACKS = {ar:'العربية', ht:'Kreyòl ayisyen', hi:'हिन्दी', zh:'中文', ru:'Русский', ja:'日本語', id:'Bahasa Indonesia', tr:'Türkçe'};
+const PACKS = {ar:'العربية', ht:'Kreyòl ayisyen', hi:'हिन्दी', zh:'中文', ru:'Русский', ja:'日本語', id:'Bahasa Indonesia', tr:'Türkçe', ko:'한국어', nl:'Nederlands'};
 const LANGS = {en:'English', es:'Español', fr:'Français', de:'Deutsch', it:'Italiano', pt:'Português', ...PACKS};
 const CUSTOM = DB.get('langCustom');   // {code, name, dict}: the AI translation kept on this device
 const LANG = DB.get('lang') === 'custom' && CUSTOM && CUSTOM.dict
