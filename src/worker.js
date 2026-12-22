@@ -33,10 +33,10 @@ function json(body, status = 200, extra = {}) {
   });
 }
 
-async function checkQuota(env, clientId) {
+async function checkQuota(env, clientId, max) {
   const day = new Date().toISOString().slice(0, 10);
   const key = `q:${day}:${clientId}`;
-  const limit = Number(env.DAILY_LIMIT) || DAILY_LIMIT;
+  const limit = max || Number(env.DAILY_LIMIT) || DAILY_LIMIT;
   let used = 0;
   if (env.LIMITS) {
     used = parseInt((await env.LIMITS.get(key)) || '0', 10);
@@ -49,6 +49,96 @@ async function checkQuota(env, clientId) {
     if (memory.size > 5000) memory.clear();
   }
   return { ok: true, remaining: limit - used - 1, limit };
+}
+
+
+/* ── Accounts (Cloudflare D1) ───────────────────────────────────────────
+   POST /api/register {username,password}  -> {token,username}
+   POST /api/login    {username,password}  -> {token,username}
+   GET  /api/sync     (Bearer token)       -> {data}   (saved app data or null)
+   PUT  /api/sync     (Bearer token)       {data}      saves app data
+   POST /api/logout   (Bearer token)
+   Passwords are stored only as salted PBKDF2-SHA256 hashes. Sessions are random tokens in D1. */
+const MAX_SYNC_BYTES = 1024 * 1024;
+const SESSION_MS = 30 * 24 * 3600 * 1000;
+const enc = new TextEncoder();
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const rand = n => hex(crypto.getRandomValues(new Uint8Array(n)));
+
+async function hashPw(password, salt) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 100000 }, key, 256));
+}
+function sameHex(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
+
+async function newSession(env, userId) {
+  const token = rand(32);
+  await env.DB.prepare('INSERT INTO sessions (token, user_id, expires) VALUES (?, ?, ?)').bind(token, userId, Date.now() + SESSION_MS).run();
+  return token;
+}
+async function authUser(request, env) {
+  const m = /^Bearer ([a-f0-9]{64})$/.exec(request.headers.get('Authorization') || '');
+  if (!m) return null;
+  const row = await env.DB.prepare('SELECT user_id FROM sessions WHERE token = ? AND expires > ?').bind(m[1], Date.now()).first();
+  return row ? row.user_id : null;
+}
+
+async function handleAccount(request, env, path) {
+  if (!env.DB) return json({ error: 'Accounts are not configured yet' }, 503);
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== new URL(request.url).origin) return json({ error: 'Forbidden' }, 403);
+
+  if (path === '/api/register' || path === '/api/login') {
+    if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+    let b; try { b = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
+    const username = String(b.username || '').trim();
+    const password = String(b.password || '');
+    if (!/^[A-Za-z0-9._@+-]{3,40}$/.test(username)) return json({ error: 'Username: 3-40 letters, numbers or . _ - @ +' }, 400);
+    if (password.length < 4 || password.length > 100) return json({ error: 'Password must be 4-100 characters' }, 400);
+
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const quota = await checkQuota(env, `auth:${ip}`, 30);
+    if (!quota.ok) return json({ error: 'Too many attempts today. Try again later.' }, 429);
+
+    if (path === '/api/register') {
+      const salt = rand(16);
+      const hash = await hashPw(password, salt);
+      try {
+        const r = await env.DB.prepare('INSERT INTO users (username, salt, hash, created) VALUES (?, ?, ?, ?)').bind(username, salt, hash, Date.now()).run();
+        const token = await newSession(env, r.meta.last_row_id);
+        return json({ token, username });
+      } catch { return json({ error: 'That username is taken' }, 409); }
+    }
+    const u = await env.DB.prepare('SELECT id, username, salt, hash FROM users WHERE username = ?').bind(username).first();
+    const ok = u ? sameHex(await hashPw(password, u.salt), u.hash) : (await hashPw(password, 'x'), false);
+    if (!ok) return json({ error: 'Wrong username or password' }, 401);
+    return json({ token: await newSession(env, u.id), username: u.username });
+  }
+
+  const uid = await authUser(request, env);
+  if (!uid) return json({ error: 'Not signed in' }, 401);
+
+  if (path === '/api/logout') {
+    const t = (request.headers.get('Authorization') || '').slice(7);
+    await env.DB.prepare('DELETE FROM sessions WHERE token = ?').bind(t).run();
+    return json({ ok: true });
+  }
+  if (path === '/api/sync') {
+    if (request.method === 'GET') {
+      const row = await env.DB.prepare('SELECT blob, updated FROM userdata WHERE user_id = ?').bind(uid).first();
+      return json({ data: row ? JSON.parse(row.blob) : null, updated: row ? row.updated : 0 });
+    }
+    if (request.method === 'PUT') {
+      const text = await request.text();
+      if (text.length > MAX_SYNC_BYTES) return json({ error: 'Data too large' }, 413);
+      let b; try { b = JSON.parse(text); } catch { return json({ error: 'Invalid JSON' }, 400); }
+      if (!b || typeof b.data !== 'object' || b.data === null || Array.isArray(b.data)) return json({ error: 'Invalid data' }, 400);
+      const now = Date.now();
+      await env.DB.prepare('INSERT INTO userdata (user_id, blob, updated) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET blob = excluded.blob, updated = excluded.updated').bind(uid, JSON.stringify(b.data), now).run();
+      return json({ ok: true, updated: now });
+    }
+  }
+  return json({ error: 'Not found' }, 404);
 }
 
 async function handleAI(request, env) {
@@ -138,7 +228,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/ai') return handleAI(request, env);
-    if (url.pathname === '/api/health') return json({ ok: true, ai: !!env.GEMINI_API_KEY });
+    if (['/api/register', '/api/login', '/api/logout', '/api/sync'].includes(url.pathname)) return handleAccount(request, env, url.pathname);
+    if (url.pathname === '/api/health') return json({ ok: true, ai: !!env.GEMINI_API_KEY, accounts: !!env.DB });
     if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
     return env.ASSETS.fetch(request);
   },

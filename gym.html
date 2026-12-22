@@ -393,6 +393,21 @@
 </div>
 
 <!-- ═══ SETTINGS SHEET ═══ -->
+
+<!-- Log in / Sign up -->
+<div class="auth-bg" id="auth-bg">
+  <form class="auth-card" onsubmit="submitAuth(event)">
+    <h2 id="auth-ttl">Log in</h2>
+    <p class="sf-hint">Save your training in an account and open it on any device.</p>
+    <input id="auth-user" type="text" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
+    <input id="auth-pass" type="password" placeholder="Password" autocomplete="current-password" maxlength="100" required>
+    <div class="auth-err" id="auth-err" role="alert"></div>
+    <button class="btn btn-primary btn-full" id="auth-go" type="submit">Log in</button>
+    <div class="auth-switch" id="auth-switch"></div>
+    <button class="btn btn-ghost btn-full" type="button" onclick="closeAuth()">Continue without an account</button>
+  </form>
+</div>
+
 <div class="sheet-bg" id="sheet-bg" onclick="if(event.target===this)closeSettings()">
   <div class="sheet">
     <div class="sheet-drag"></div>
@@ -401,6 +416,12 @@
       <button class="modal-x" onclick="closeSettings()">✕</button>
     </div>
     <div class="sheet-scroll">
+
+      <!-- Account -->
+      <div class="sf">
+        <div class="sf-lbl">Account</div>
+        <div id="acct-box"></div>
+      </div>
 
       <!-- Profile -->
       <div class="sf">
@@ -537,6 +558,7 @@
 <script src="js/scanner.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/tour.js"></script>
+<script src="js/account.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/app.js"></script>
 </body>
