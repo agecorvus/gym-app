@@ -14,7 +14,7 @@
  * best-effort in-memory), size limits, fixed model, and origin check.
  */
 
-// Tried in order; moves to the next one when Google answers 404 (model retired / not available to this key)
+// Tried in order; moves to the next one when Google answers 404 (model not available to this key), 429 or 503 (busy)
 const MODEL_FALLBACKS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
 const MAX_BODY_BYTES = 6 * 1024 * 1024;     // incl. one base64 image
 const MAX_MESSAGES = 20;
@@ -209,7 +209,8 @@ async function handleAI(request, env) {
     } catch {
       return json({ error: 'AI service unreachable' }, 502);
     }
-    if (resp.status !== 404) break; // 404 = this model is not available, try the next one
+    // 404 = model not available, 429/503 = model busy: try the next one
+    if (![404, 429, 503].includes(resp.status)) break;
   }
   if (!resp.ok) {
     // Small, safe diagnostic (HTTP status + Google's error status/message; never the key or request)

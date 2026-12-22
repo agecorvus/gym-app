@@ -457,46 +457,65 @@ function chunkTexts(texts, max) {
   return out;
 }
 
+/* Texts go out numbered, so a missing item or a cut-off reply only loses those items */
+function parsePairs(text, part) {
+  const found = {};
+  for (const m of String(text).matchAll(/"(\d+)"\s*:\s*("(?:[^"\\\n]|\\.)*")/g)) {
+    const key = part[+m[1]];
+    let v;
+    try { v = JSON.parse(m[2]).trim(); } catch (e) { continue; }
+    if (key !== undefined && v && v.length < 400) found[key] = v;
+  }
+  return found;
+}
+
 async function translateChunk(name, part) {
   const text = await askAI({
     json: true, maxTokens: 1500,
-    messages: [{role: 'user', content: 'Translate these fitness app interface texts from English into ' + name + '. Keep emoji, numbers, units and symbols. Return ONLY a JSON array with exactly ' + part.length + ' strings, the translations in the same order. Texts: ' + JSON.stringify(part)}]
+    messages: [{role: 'user', content: 'Translate these fitness app interface texts from English into ' + name + '. Keep emoji, numbers, units and symbols. Return ONLY a JSON object with the same keys and the translations as values. Texts: ' + JSON.stringify(Object.assign({}, part))}]
   });
-  const arr = JSON.parse(text.replace(/```json|```/g, '').trim());
-  if (!Array.isArray(arr) || arr.length !== part.length) throw new Error('bad translation');
-  return arr;
+  return parsePairs(text, part);
 }
 
-/* The AI translates the interface texts once and the result is kept on this device */
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+/* The AI translates the interface texts once and the result is kept on this device.
+   Whatever is already translated is saved, so a failed attempt resumes where it stopped. */
 async function translateTo(code) {
   const sel = document.getElementById('lang-sel');
   const entry = LANGUAGES.find(l => l[0] === code);
   if (!entry) return;
   const [, native, english] = entry;
-  const dict = {}, parts = chunkTexts(UI_TEXTS, 1000);
+  const saved = DB.get('langPartial', null);
+  const dict = saved && saved.code === code ? saved.dict : {};
+  const missing = () => UI_TEXTS.filter(k => !Object.hasOwn(dict, k));
+  const progress = () => toast('🌐 ' + native + ' ' + Math.round((1 - missing().length / UI_TEXTS.length) * 100) + '%', 'l');
+  let quota = null, lastError = '';
   sel.disabled = true;
   try {
-    let next = 0, done = 0, quota = null;
-    const worker = async () => {
-      while (next < parts.length && !quota) {
-        const part = parts[next++];
-        for (let attempt = 0; attempt < 2; attempt++) {
-          try {
-            const arr = await translateChunk(english, part);
-            part.forEach((k, i) => { if (typeof arr[i] === 'string' && arr[i].trim() && arr[i].length < 400) dict[k] = arr[i].trim(); });
-            break;
-          } catch (e) { if (e.code === 'quota') { quota = e; break; } }
-        }
-        toast('🌐 ' + native + ' ' + Math.round(++done / parts.length * 100) + '%', 'l');
-      }
-    };
     toast('🌐 ' + native + '…', 'l');
-    await Promise.all([worker(), worker()]);
-    if (quota) throw quota;
-    if (Object.keys(dict).length < UI_TEXTS.length * 0.8) throw new Error('incomplete');
-    DB.set('langCustom', {code, name: native, dict}); DB.set('lang', 'custom'); location.reload();
+    let fails = 0;
+    for (let round = 0; round < 3 && !quota && missing().length > UI_TEXTS.length * 0.02; round++) {
+      for (const part of chunkTexts(missing(), 900)) {
+        try {
+          Object.assign(dict, await translateChunk(english, part));
+          DB.set('langPartial', {code, dict});
+          fails = 0;
+        } catch (e) {
+          if (e.code === 'quota') { quota = e; break; }
+          lastError = e.message;
+          if (++fails >= 4) break;
+          await pause(fails * 8000);   // the AI is often only busy for a moment
+        }
+        progress();
+      }
+      if (fails >= 4) break;
+    }
+    if (missing().length > UI_TEXTS.length * 0.2) throw quota || new Error(lastError || 'incomplete reply');
+    DB.set('langCustom', {code, name: native, dict}); DB.set('lang', 'custom'); DB.set('langPartial', null); location.reload();
   } catch (e) {
-    toast(e.code === 'quota' ? aiErrorMsg(e) : '❌ Could not translate to ' + english + '. Try again later.', 'r');
+    console.warn('translate', code, e.message);
+    toast(e.code === 'quota' ? aiErrorMsg(e) : '❌ Could not translate to ' + english + ' (' + e.message + '). Pick it again to continue.', 'r');
     sel.value = LANG_CODE; sel.disabled = false;
   }
 }
