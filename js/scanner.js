@@ -5,7 +5,7 @@ let scanResult = null;
 
 function openScanner() {
   openTool('Scan a machine', `
-    <p class="lib-s">Take a photo of a gym machine. The photo is sent to the AI (Google Gemini) only when you choose it. Avoid getting other people in the shot. The app does not save the photo.</p>
+    <p class="lib-s">Take a photo of a gym machine. The photo is sent to the AI (Google Gemini) only when you choose it. Avoid getting other people in the shot. The app does not store it, but Google may keep data sent to its API under its own terms.</p>
     <input type="file" id="scan-file" accept="image/*" capture="environment" hidden onchange="scanMachine(this.files[0])">
     <button class="btn btn-primary btn-full" onclick="document.getElementById('scan-file').click()">📷 Take or choose a photo</button>
     <div id="scan-out"></div>`);

@@ -29,6 +29,7 @@ const ES = {
  "Your workout": "Tu entrenamiento",
  "Not the right machine?": "¿No es esta máquina?",
  "Choose the right one…": "Elige la correcta…",
+ "Coach mode: send my routine, lifts and goals to the AI (Google Gemini)": "Modo entrenador: enviar mi rutina, marcas y objetivos a la IA (Google Gemini)",
  "Show the app tour": "Ver el tutorial",
  "Welcome to Gym App": "Bienvenido a Gym App",
  "Want a quick tour of where everything is? It takes about 30 seconds.": "¿Quieres un recorrido rápido para ver dónde está cada cosa? Son unos 30 segundos.",
