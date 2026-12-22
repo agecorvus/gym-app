@@ -437,11 +437,15 @@ Object.assign(ES, {"exercises": "ejercicios", "kcal est.": "kcal est.", "Best st
 { const t = {"Calories": "Calorías", "Your goal, what you have eaten and what is left today.": "Tu objetivo, lo que has comido y lo que te queda hoy.", "Protein and water": "Proteína y agua", "How close you are to your protein and water goals.": "Cuánto te falta para tus objetivos de proteína y agua.", "Macro split": "Reparto de macros", "Protein, fat and carbs from what you logged today.": "Proteína, grasa e hidratos de lo que has apuntado hoy.", "Today's log": "Registro de hoy", "Everything you ate today appears here.": "Aquí sale todo lo que has comido hoy.", "Your streak": "Tu racha", "Days in a row you have trained, and your best run.": "Días seguidos entrenando y tu mejor racha.", "Your numbers": "Tus números", "Workouts completed, how often you stick to the plan, kilos moved and time.": "Entrenos completados, cuánto cumples el plan, kilos movidos y tiempo.", "Account": "Cuenta", "Optional. Log in to keep your data and open it on another device.": "Opcional. Inicia sesión para guardar tus datos y abrirlos en otro dispositivo.", "Body data": "Datos corporales", "Add your weight and height to estimate your daily calories.": "Pon tu peso y altura para calcular tus calorías diarias.", "Daily goals": "Objetivos diarios", "Set your calories, protein and water, then tap Save goals.": "Elige calorías, proteína y agua y toca Guardar objetivos.", "Language": "Idioma", "Change the language of the whole app here.": "Cambia aquí el idioma de toda la app.", "Data backup": "Copia de seguridad", "Export your data to a file, or import it again.": "Exporta tus datos a un archivo o vuelve a importarlos.", "Want a quick tour of where everything is? It takes about a minute.": "¿Quieres un recorrido rápido por todo? Tarda un minuto.", "Your goals, language and backup are in here. Let us look inside.": "Aquí están tus objetivos, el idioma y la copia de seguridad. Vamos a verlo."}; for (const k in t) if (!Object.hasOwn(ES, k)) ES[k] = t[k]; }
 
 // Built-in, hand-checked dictionaries. Every other language in LANGUAGES is translated by the AI on first use.
-const LANGS = {en:'English', es:'Español', fr:'Français', de:'Deutsch', it:'Italiano', pt:'Português'};
+// Hand-made translation files in data/packs/, loaded only when chosen. They switch at once, without the AI.
+const PACKS = {ar:'العربية', ht:'Kreyòl ayisyen', hi:'हिन्दी', zh:'中文'};
+const LANGS = {en:'English', es:'Español', fr:'Français', de:'Deutsch', it:'Italiano', pt:'Português', ...PACKS};
 const CUSTOM = DB.get('langCustom');   // {code, name, dict}: the AI translation kept on this device
-const LANG = DB.get('lang') === 'custom' && CUSTOM && CUSTOM.dict ? 'custom' : (Object.hasOwn(LANGS, DB.get('lang')) ? DB.get('lang') : 'en');
+const LANG = DB.get('lang') === 'custom' && CUSTOM && CUSTOM.dict
+  ? (Object.hasOwn(PACKS, CUSTOM.code) ? CUSTOM.code : 'custom')
+  : (Object.hasOwn(LANGS, DB.get('lang')) ? DB.get('lang') : 'en');
 const LANG_CODE = LANG === 'custom' ? (CUSTOM.code || '') : LANG;
-const DICT = LANG === 'custom' ? CUSTOM.dict : LANG === 'es' ? ES : (typeof EXTRA_LANGS !== 'undefined' && EXTRA_LANGS[LANG]) || null;
+let DICT = LANG === 'custom' ? CUSTOM.dict : LANG === 'es' ? ES : (typeof EXTRA_LANGS !== 'undefined' && EXTRA_LANGS[LANG]) || null;
 
 function setLang(l) {
   if (Object.hasOwn(LANGS, l)) { DB.set('lang', l); location.reload(); return; }
@@ -548,10 +552,16 @@ function translateNode(node) {
 }
 
 fillLangSelect();
-if (DICT) {
+function applyDict() {
   if (LANG_CODE) document.documentElement.lang = LANG_CODE;
   if (RTL_LANGS.includes(LANG_CODE)) document.documentElement.dir = 'rtl';
   translateNode(document.body);
   new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? translateNode(m.target) : m.addedNodes.forEach(translateNode)))
     .observe(document.body, {childList: true, subtree: true, characterData: true});
 }
+if (Object.hasOwn(PACKS, LANG)) {
+  const pack = document.createElement('script');
+  pack.src = 'data/packs/' + LANG + '.js';
+  pack.onload = () => { DICT = EXTRA_LANGS[LANG]; applyDict(); };
+  document.head.appendChild(pack);
+} else if (DICT) applyDict();
