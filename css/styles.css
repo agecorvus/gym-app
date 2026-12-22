@@ -427,3 +427,5 @@ input::placeholder, textarea::placeholder { color:var(--muted2); font-weight:400
 .auth-switch button { background:none; color:var(--ac-text, var(--ac)); font-weight:600; font-size:14px; padding:0 2px; }
 .acct-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .acct-name { font-weight:700; font-size:16px; }
+
+.vid-btn { margin-top:10px; text-decoration:none; }

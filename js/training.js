@@ -288,7 +288,8 @@ function openModal(eid) {
 
   // Cues
   const cues = CUES[eid] || [];
-  document.getElementById('m-cues').innerHTML = cues.map(c => `<div class="cue-item">${c}</div>`).join('');
+  document.getElementById('m-cues').innerHTML = cues.map(c => `<div class="cue-item">${c}</div>`).join('') +
+    `<a class="btn btn-ghost btn-full vid-btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to do ' + ex.n + ' exercise proper form')}">▶ Watch a video of this exercise</a>`;
 
   // Timer
   const tb = document.getElementById('timer-box');

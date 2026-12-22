@@ -7,9 +7,13 @@ const TOUR = [
   ['.train-actions .btn-primary', 'Scan a machine', 'Take a photo of a machine and the AI tells you how to use it.'],
   ['.train-actions', 'Make it yours', 'Add exercises from the library or see your whole week.'],
   ['#ai-fab', 'AI assistant', 'Ask about training or food.'],
-  ['.nb[data-p="nutr"]', 'Nutrition', 'Meals, protein and water.'],
-  ['.nb[data-p="prog"]', 'Progress', 'Your calendar, volume and records.'],
-  ['.hdr-btn[onclick="openSettings()"]', 'Settings', 'Your goals, language and backup. You can replay this tour here.'],
+  ['#food-search', 'Find a food', 'Type a food and tap it to log it. Nutrition values are filled in for you.', 'nutr'],
+  ['#m-type', 'Add a meal', 'Pick the meal, write what you ate and the calories, then tap Save meal.', 'nutr'],
+  ['#drops', 'Water', 'Tap the drops or type litres to log what you drink.', 'nutr'],
+  ['.calendar-card', 'Your calendar', 'Days you trained are marked. Tap a day to see what you did.', 'prog'],
+  ['#bw-inp', 'Body weight', 'Write your weight each day and the chart shows how it changes.', 'prog'],
+  ['#achievements-wrap', 'Achievements', 'Unlock badges as you keep training.', 'prog'],
+  ['.hdr-btn[onclick="openSettings()"]', 'Settings', 'Your goals, language and backup. You can replay this tour here.', 'train'],
 ];
 let tourStep = 0;
 
@@ -74,7 +78,8 @@ function placeCard(card, r) {
 }
 
 function showStep() {
-  const [sel, title, text] = TOUR[tourStep];
+  const [sel, title, text, page] = TOUR[tourStep];
+  if (page) goPage(page);
   const box = tourBox(), hole = box.querySelector('.tour-hole'), card = box.querySelector('.tour-card');
   const target = document.querySelector(sel);
   target?.scrollIntoView({block: 'nearest'});

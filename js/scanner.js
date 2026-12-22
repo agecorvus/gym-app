@@ -47,7 +47,7 @@ async function scanMachine(file) {
         <div class="card-title">How to use it</div><ol>${x.steps.map(s => `<li>${s}</li>`).join('')}</ol>
         <div class="card-title">Common mistakes</div><ul>${x.mistakes.map(s => `<li>${s}</li>`).join('')}</ul>
         <p class="lib-s">AI can be wrong. Check the label on the machine or ask gym staff.</p>
-        <a class="lib-s" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to use ' + x.n)}">▶ Search a video</a>
+        <a class="btn btn-ghost btn-full vid-btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to use ' + x.n + ' gym machine')}">▶ Watch a video of how to use it</a>
         <div class="f-3">
           <label class="lib-s">Sets<input class="inp" type="number" id="sc-s" value="${x.s}" min="1" max="10"></label>
           <label class="lib-s">${x.t === 'tiempo' ? 'Seconds' : 'Reps'}<input class="inp" type="number" id="sc-r" value="${x.r}" min="1" max="3600"></label>
