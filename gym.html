@@ -408,6 +408,16 @@
   </form>
 </div>
 
+<!-- How to start (new accounts) -->
+<div class="auth-bg" id="start-bg">
+  <div class="auth-card">
+    <h2>How do you want to start?</h2>
+    <p class="sf-hint">You can change your exercises at any time.</p>
+    <button class="btn btn-primary btn-full" onclick="startBlankWeek()">Start with an empty week</button>
+    <button class="btn btn-ghost btn-full" onclick="closeStart()">Use the sample week</button>
+  </div>
+</div>
+
 <div class="sheet-bg" id="sheet-bg" onclick="if(event.target===this)closeSettings()">
   <div class="sheet">
     <div class="sheet-drag"></div>
@@ -477,6 +487,7 @@
 
       <!-- Tutorial -->
       <button class="btn btn-ghost btn-full" onclick="startTour()">Show the app tour</button>
+      <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="if(confirm('Replace your week with an empty one? Your logged history stays.'))startBlankWeek()">Start with an empty week</button>
 
       <div class="divider"></div>
 
@@ -558,6 +569,7 @@
 <script src="js/scanner.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/tour.js"></script>
+<script src="data/presets.js"></script>
 <script src="js/account.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/app.js"></script>

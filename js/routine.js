@@ -21,11 +21,12 @@ function defaultDay(d) {
 }
 
 (function loadRoutine() {
-  const saved = DB.get('routine') || {};
+  const saved = DB.get('routine') || {}, names = DB.get('routine_names') || {};
   WEEK.forEach(d => {
     if (!R[d] && EXTRA_DAYS[d]) R[d] = defaultDay(d);
     if (!R[d]) R[d] = {n:'Free day — add your own exercises', c:'var(--ac)', ex:[]};
     if (Array.isArray(saved[d])) R[d].ex = saved[d];
+    if (names[d]) R[d].n = clean(names[d], 60);
     R[d].kcal_est = R[d].ex.reduce((s,e) => s + (e.kcal || 10), 0);
   });
 })();
@@ -145,3 +146,14 @@ function moveEx(eid, dir) {
   [list[i], list[j]] = [list[j], list[i]];
   saveRoutine(activeDay);
 }
+
+/* New users can start from an empty week and add only what they want */
+function startBlankWeek() {
+  const routine = {}, names = {};
+  WEEK.forEach(d => { routine[d] = []; names[d] = 'Your workout'; });
+  DB.set('routine', routine); DB.set('routine_names', names);
+  location.reload();
+}
+function startSampleWeek() { DB.del('routine'); DB.del('routine_names'); location.reload(); }
+function askStart() { document.getElementById('start-bg').classList.add('on'); }
+function closeStart() { document.getElementById('start-bg').classList.remove('on'); }

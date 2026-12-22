@@ -76,8 +76,11 @@ async function submitAuth(ev) {
       location.reload();
       return;
     }
+    if (acctMode === 'login' && applyPreset(r.username)) { await acctPush(); location.reload(); return; }   // demo account: its own starting week
     await acctPush();   // new account: upload what is on this device
+    const fresh = acctMode === 'signup';
     closeAuth(); acctRender(); toast('✅ Signed in as ' + r.username, 'l');
+    if (fresh) askStart();
   } catch (e) {
     err.textContent = e.message || 'Could not connect. Check your internet.';
   } finally { acctBusy = false; btn.disabled = false; }

@@ -30,7 +30,7 @@ function tourBox() {
 function endTour() { DB.set('tour-seen', true); document.getElementById('tour')?.remove(); }
 
 function offerTour() {
-  if (document.getElementById('auth-bg')?.classList.contains('on')) return;   // the log in card goes first
+  if (document.querySelector('#auth-bg.on, #start-bg.on')) return;   // the log in card goes first
   const card = tourBox().querySelector('.tour-card');
   card.style.top = '35%'; card.style.bottom = 'auto';
   card.innerHTML = `<h3>Welcome to Gym App</h3><p>Want a quick tour of where everything is? It takes about 30 seconds.</p>
