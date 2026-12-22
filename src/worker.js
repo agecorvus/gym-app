@@ -14,6 +14,8 @@
  * best-effort in-memory), size limits, fixed model, and origin check.
  */
 
+import { handleLang, fillLanguages } from './lang-db.js';
+
 // Tried in order; moves to the next one when Google answers 404 (model not available to this key), 429 or 503 (busy)
 const MODEL_FALLBACKS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
 const MAX_BODY_BYTES = 6 * 1024 * 1024;     // incl. one base64 image
@@ -258,9 +260,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/ai') return handleAI(request, env);
+    if (url.pathname === '/api/lang') return handleLang(request, env);
     if (['/api/register', '/api/login', '/api/logout', '/api/sync'].includes(url.pathname)) return handleAccount(request, env, url.pathname);
     if (url.pathname === '/api/health') return json({ ok: true, ai: !!env.GEMINI_API_KEY, accounts: !!env.DB });
     if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
     return env.ASSETS.fetch(request);
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(fillLanguages(env));
   },
 };

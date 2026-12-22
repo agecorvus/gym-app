@@ -494,6 +494,15 @@ async function translateTo(code) {
   const entry = LANGUAGES.find(l => l[0] === code);
   if (!entry) return;
   const [, native, english] = entry;
+  sel.disabled = true;
+  // Languages already stored in the language database load in one quick request
+  try {
+    const stored = await fetch('/api/lang?code=' + encodeURIComponent(code));
+    if (stored.ok) {
+      const {dict: ready} = await stored.json();
+      DB.set('langCustom', {code, name: native, dict: ready}); DB.set('lang', 'custom'); location.reload(); return;
+    }
+  } catch (e) {}
   const saved = DB.get('langPartial', null);
   const dict = saved && saved.code === code ? saved.dict : {};
   const missing = () => UI_TEXTS.filter(k => !Object.hasOwn(dict, k));
@@ -539,6 +548,17 @@ function fillLangSelect() {
   LANGUAGES.filter(([code]) => !Object.hasOwn(LANGS, code)).forEach(([code, native, english]) => add(ai, code, native === english ? english : english + ' · ' + native));
   if (LANG === 'custom' && !CUSTOM.code) add(ai, '', CUSTOM.name);   // saved before languages had codes
   sel.value = LANG_CODE;
+  showStored(sel, ready, ai);
+}
+
+/* Languages already in the database move up to the "Ready" group */
+async function showStored(sel, ready, ai) {
+  try {
+    const {ready: codes} = await (await fetch('/api/lang')).json();
+    const stored = new Set(codes);
+    [...ai.children].filter(o => stored.has(o.value)).forEach(o => ready.appendChild(o));
+    sel.value = LANG_CODE;
+  } catch (e) {}
 }
 
 function translateNode(node) {

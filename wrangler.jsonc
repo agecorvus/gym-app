@@ -9,5 +9,6 @@
     "run_worker_first": ["/api/*"]
   },
   "d1_databases": [{ "binding": "DB", "database_name": "gym-app-db", "database_id": "eb33769b-53f4-4731-a2f1-183654be67b0" }],
+  "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true }
 }
