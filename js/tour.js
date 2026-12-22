@@ -3,6 +3,7 @@ const TOUR = [
   ['.day-strip', 'Your week', 'Every day has its own workout. Tap a day to open it.'],
   ['.dsheet.on .set-table', 'Log your sets', 'Type the weight and reps, then tap the check. A rest timer starts.'],
   ['.dsheet.on .ec-name', 'Exercise details', 'Tap an exercise name to see technique cues.'],
+  ['.dsheet.on .ec-foot', 'Edit, swap or remove', 'Change sets and reps, swap for another machine, or remove the exercise from this day. Everything on the page scrolls together.'],
   ['.train-actions .btn-primary', 'Scan a machine', 'Take a photo of a machine and the AI tells you how to use it.'],
   ['.train-actions', 'Make it yours', 'Add exercises from the library or see your whole week.'],
   ['#ai-fab', 'AI assistant', 'Ask about training or food.'],

@@ -133,3 +133,8 @@ function removeEx(eid) {
   R[activeDay].ex = R[activeDay].ex.filter(e => e.id !== eid);
   saveRoutine(activeDay); closeTool();
 }
+
+function delExCard(eid) {
+  const ex = R[activeDay].ex.find(e => e.id === eid); if (!ex) return;
+  if (confirm('Remove "' + ex.n + '" from ' + DAY_NAME[activeDay] + '?')) removeEx(eid);
+}

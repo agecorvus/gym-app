@@ -412,3 +412,6 @@ input::placeholder, textarea::placeholder { color:var(--muted2); font-weight:400
 @media (prefers-reduced-motion: reduce) { .gif-view .art-b { animation-duration:6s; } }
 .art-credit { position:absolute; right:10px; bottom:6px; font-size:10px; color:#77777d; }
 .timer-box:not(.show) { display:none; }
+
+.ec-foot { align-items:center; }
+.ec-del { color:var(--text2, #999); margin-left:12px; margin-right:auto; }

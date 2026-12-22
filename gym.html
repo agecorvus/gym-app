@@ -64,6 +64,15 @@
       <button class="dp" data-day="DOMINGO" style="--dac:var(--ac)" onclick="switchDay('DOMINGO')">SUN<span class="today-dot"></span></button>
     </div>
 
+    <!-- Rest timer bar -->
+    <div class="rest-bar" id="rest-bar">
+      <div class="rest-label">Rest</div>
+      <div class="rest-count" id="rest-count">60</div>
+      <div class="rest-track"><div class="rest-fill" id="rest-fill" style="width:100%"></div></div>
+      <button class="rest-skip" onclick="skipRest()">skip →</button>
+    </div>
+
+    <div class="train-scroll" id="train-scroll">
     <div class="day-info-bar">
       <div class="day-info-left">
         <div class="day-name" id="day-name">— PICK A DAY —</div>
@@ -83,21 +92,12 @@
       <div class="prog-txt" id="prog-txt">Pick a day to start</div>
     </div>
 
-    <!-- Rest timer bar -->
-    <div class="rest-bar" id="rest-bar">
-      <div class="rest-label">Rest</div>
-      <div class="rest-count" id="rest-count">60</div>
-      <div class="rest-track"><div class="rest-fill" id="rest-fill" style="width:100%"></div></div>
-      <button class="rest-skip" onclick="skipRest()">skip →</button>
-    </div>
-
     <div class="train-actions">
       <button class="btn btn-primary btn-sm" onclick="openScanner()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Scan a machine</span></button>
       <button class="btn btn-ghost btn-sm" onclick="openLibrary()">+ Add exercise</button>
       <button class="btn btn-ghost btn-sm" onclick="openWeek()">My week</button>
     </div>
 
-    <div class="train-scroll" id="train-scroll">
       <div class="dsheet" data-day="LUNES"></div>
       <div class="dsheet" data-day="MARTES"></div>
       <div class="dsheet" data-day="MIERCOLES"></div>
