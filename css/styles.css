@@ -1,13 +1,13 @@
 /* Gym App stylesheet: system font, neutral surfaces, one accent, flat lists */
 
 :root {
-  --bg:#000000; --bg2:#0e0e10; --bg3:#1c1c1e; --card:#141416; --card2:#222225; --card3:#2c2c30;
-  --border:#252528; --border2:#38383d; --border3:#48484e;
+  --bg:#000000; --bg2:#0d0d0d; --bg3:#1c1c1e; --card:#141414; --card2:#212121; --card3:#2d2d2d;
+  --border:#242424; --border2:#38383d; --border3:#48484e;
   --text:#f5f5f7; --text2:#d1d1d6; --muted:#98989f; --muted2:#75757c; --muted3:#3a3a3f;
-  --lime:#4c8dff; --lime2:#3a78e8; --lime3:rgba(76,141,255,.15);
+  --lime:#ff9d5c; --lime2:#f58a42; --lime3:rgba(255,157,92,.15);
   --ok:#34c759; --ok3:rgba(52,199,89,.14); --warn:#ff9f0a; --err:#ff453a;
-  --info:#d1d1d6; --cyan:#4c8dff; --orange:#ff9f0a; --purple:#98989f;
-  --ac:var(--lime); --ac3:var(--lime3); --on-ac:#fff;
+  --info:#d1d1d6; --cyan:#ff9d5c; --orange:#ff9f0a; --purple:#98989f;
+  --ac:var(--lime); --ac3:var(--lime3); --on-ac:#1c0f05;
   --lun:var(--ac); --mar:var(--ac); --jue:var(--ac); --vie:var(--ac); --dom:var(--ac);
   --F:-apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", Inter, system-ui, sans-serif;
   --FB:var(--F); --FM:var(--F);
@@ -15,12 +15,12 @@
   --R:12px;
 }
 [data-theme="light"] {
-  --bg:#f2f2f7; --bg2:#ffffff; --bg3:#e5e5ea; --card:#ffffff; --card2:#efeff4; --card3:#e5e5ea;
-  --border:#e3e3e8; --border2:#d1d1d6; --border3:#aeaeb2;
+  --bg:#f6f5f3; --bg2:#ffffff; --bg3:#e5e5ea; --card:#ffffff; --card2:#efedea; --card3:#e4e1dd;
+  --border:#e6e3df; --border2:#d1d1d6; --border3:#aeaeb2;
   --text:#111113; --text2:#3a3a3c; --muted:#6c6c72; --muted2:#8a8a90; --muted3:#c7c7cc;
-  --lime:#1463e6; --lime2:#0f54c7; --lime3:rgba(20,99,230,.10);
+  --lime:#b4530f; --lime2:#97450c; --lime3:rgba(180,83,15,.10);
   --ok:#1f8a3f; --ok3:rgba(52,199,89,.16); --warn:#b86e00; --err:#d70015;
-  --info:#3a3a3c; --cyan:#1463e6; --orange:#c96f00; --purple:#6c6c72;
+  --info:#3a3a3c; --cyan:#b4530f; --orange:#c96f00; --purple:#6c6c72;
 }
 
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
@@ -386,3 +386,14 @@ input::placeholder, textarea::placeholder { color:var(--muted2); font-weight:400
 .train-actions .btn:first-child { flex:1 0 100%; }
 @media (min-width:700px) { .train-actions .btn:first-child { flex:1; } }
 @media (min-width:1000px) { .train-actions .btn:first-child { flex:0 0 200px; } }
+
+/* ── First-run tour ── */
+.tour { position:fixed; inset:0; z-index:2000; }
+.tour-hole { position:fixed; border-radius:12px; box-shadow:0 0 0 2px var(--ac), 0 0 0 4000px rgba(0,0,0,.72); transition:all .25s ease; pointer-events:none; }
+.tour-hole.none { top:50%; left:50%; width:0; height:0; box-shadow:0 0 0 4000px rgba(0,0,0,.72); }
+.tour-card { position:fixed; left:16px; right:16px; max-width:360px; margin:0 auto; padding:16px; border-radius:16px; background:var(--card2); box-shadow:0 10px 30px rgba(0,0,0,.35); }
+.tour-card h3 { font-size:18px; margin-bottom:6px; }
+.tour-card p { font-size:14px; color:var(--text2); }
+.tour-foot { display:flex; align-items:center; gap:8px; margin-top:14px; }
+.tour-n { flex:1; font-size:12px; color:var(--muted); }
+.tour-foot .btn { min-height:38px; padding:0 14px; font-size:14px; }

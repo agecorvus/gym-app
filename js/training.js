@@ -328,7 +328,7 @@ function launchConfetti() {
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height - canvas.height,
     w: Math.random() * 8 + 4, h: Math.random() * 14 + 6,
-    color: ['#2563eb','#60a5fa','#0f172a','#94a3b8'][Math.floor(Math.random()*4)],
+    color: ['#ff9d5c','#ffc299','#ffffff','#8a8a8a'][Math.floor(Math.random()*4)],
     rot: Math.random() * 360, vx: Math.random() * 4 - 2, vy: Math.random() * 4 + 2,
     vrot: Math.random() * 6 - 3
   }));
