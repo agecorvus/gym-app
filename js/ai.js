@@ -69,7 +69,7 @@ async function sendChat() {
   try {
     const goals = DB.goals();
     const nutr = DB.gday();
-    const systemPrompt = `You are Gym App AI, a fitness and nutrition assistant. Today is ${DAY_NAME[WEEK[(new Date().getDay() + 6) % 7]]}, ${dayKey()}. Daily goals: ${goals.k} kcal, ${goals.p}g protein, ${goals.w}L water. Today so far: ${nutr.k} kcal, ${nutr.p}g protein, ${nutr.w}L water. Reply in the language the user writes in, briefly and encouragingly. If asked to log a food, return only JSON: {"food_analysis":true,"name":"...","kcal":number,"prot":number,"fat":number,"carb":number}. Otherwise reply in plain text.` + coachContext();
+    const systemPrompt = `You are Gym App AI, a fitness and nutrition assistant. Today is ${DAY_NAME[WEEK[(new Date().getDay() + 6) % 7]]}, ${dayKey()}. Daily goals: ${goals.k} kcal, ${goals.p}g protein, ${goals.w}L water. Today so far: ${nutr.k} kcal, ${nutr.p}g protein, ${nutr.w}L water. Reply in the language the user writes in, briefly and encouragingly. If asked to log a food, return only JSON: {"food_analysis":true,"name":"...","kcal":number,"prot":number,"fat":number,"carb":number}. If the user asks you to set or change their daily targets (calories, protein, water), return only JSON: {"set_goals":true,"kcal":number,"prot":number,"water":number} using the current goal for anything they did not mention. Otherwise reply in plain text.` + coachContext();
 
     const text = await askAI({system: systemPrompt, messages: chatHistory.slice(-12), maxTokens: 600});
     chatHistory.push({role:'assistant', content: text});
@@ -81,6 +81,13 @@ async function sendChat() {
       const json = JSON.parse(clean);
       if (json.food_analysis) {
         showFoodAnalysis(json);
+        return;
+      }
+      if (json.set_goals) {
+        const ok = (v, lo, hi, d) => (isFinite(+v) && +v >= lo) ? Math.min(+v, hi) : d;
+        const g = {k: Math.round(ok(json.kcal, 500, 10000, goals.k)), p: Math.round(ok(json.prot, 10, 500, goals.p)), w: ok(json.water, 0.5, 10, goals.w)};
+        DB.set('goals', g); refreshNutr();
+        appendMsg(`✓ Goals updated in Nutrition: ${g.k} kcal, ${g.p} g protein, ${g.w} L water.`, 'ai');
         return;
       }
     } catch(e) {}
