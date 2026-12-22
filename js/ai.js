@@ -69,7 +69,7 @@ async function sendChat() {
   try {
     const goals = DB.goals();
     const nutr = DB.gday();
-    const systemPrompt = `You are Gym App AI, a fitness and nutrition assistant. Daily goals: ${goals.k} kcal, ${goals.p}g protein, ${goals.w}L water. Today so far: ${nutr.k} kcal, ${nutr.p}g protein, ${nutr.w}L water. Reply in the language the user writes in, briefly and encouragingly. If asked to log a food, return only JSON: {"food_analysis":true,"name":"...","kcal":number,"prot":number,"fat":number,"carb":number}. Otherwise reply in plain text.` + coachContext();
+    const systemPrompt = `You are Gym App AI, a fitness and nutrition assistant. Today is ${DAY_NAME[WEEK[(new Date().getDay() + 6) % 7]]}, ${dayKey()}. Daily goals: ${goals.k} kcal, ${goals.p}g protein, ${goals.w}L water. Today so far: ${nutr.k} kcal, ${nutr.p}g protein, ${nutr.w}L water. Reply in the language the user writes in, briefly and encouragingly. If asked to log a food, return only JSON: {"food_analysis":true,"name":"...","kcal":number,"prot":number,"fat":number,"carb":number}. Otherwise reply in plain text.` + coachContext();
 
     const text = await askAI({system: systemPrompt, messages: chatHistory.slice(-12), maxTokens: 600});
     chatHistory.push({role:'assistant', content: text});

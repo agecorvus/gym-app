@@ -20,6 +20,8 @@ const MAX_BODY_BYTES = 6 * 1024 * 1024;     // incl. one base64 image
 const MAX_MESSAGES = 20;
 const MAX_CHARS = 8000;
 const DAILY_LIMIT = 40;                     // AI requests per client per day
+// Gemini's hidden "thinking" tokens count against maxOutputTokens, so leave room for them
+const THINKING_HEADROOM = 2048;
 const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 
 const memory = new Map(); // fallback counters (per isolate)
@@ -97,7 +99,7 @@ async function handleAI(request, env) {
   const payload = {
     contents,
     generationConfig: {
-      maxOutputTokens: Math.min(Math.max(parseInt(body.maxTokens, 10) || 700, 50), 1500),
+      maxOutputTokens: Math.min(Math.max(parseInt(body.maxTokens, 10) || 700, 50), 1500) + THINKING_HEADROOM,
       temperature: 0.7,
       ...(body.json ? { responseMimeType: 'application/json' } : {}),
     },
@@ -127,7 +129,7 @@ async function handleAI(request, env) {
     return json({ error: resp.status === 429 ? 'AI is busy, try again in a minute' : 'AI service error', ...info }, resp.status === 429 ? 429 : 502);
   }
   const data = await resp.json();
-  const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+  const text = (data.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
   if (!text) return json({ error: 'Empty AI response' }, 502);
   return json({ text, remaining: quota.remaining });
 }
