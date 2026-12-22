@@ -402,44 +402,115 @@ const ES = {
  "Friday": "Viernes",
  "Saturday": "Sábado",
  "Sunday": "Domingo",
+ "Cardio": "Cardio",
+ "Cardio 🏃": "Cardio 🏃",
+ "Sauna 🧖": "Sauna 🧖",
+ "Carbs": "Carbohidratos",
+ "Total": "Total",
+ "No meals yet": "Aún no hay comidas",
+ "Add one above or ask the AI": "Añade una arriba o pregunta a la IA",
+ "days in a row": "días seguidos",
+ "Exercise": "Ejercicio",
+ "↺ Reset": "↺ Reiniciar",
+ "Offline": "Sin conexión",
+ "Review my week": "Repasa mi semana",
+ "Chicken + rice": "Pollo + arroz",
+ "Face pull muscles": "Músculos del face pull",
+ "Rest between sets": "Descanso entre series",
+ "Meal plan": "Plan de comidas",
+ "Get stronger": "Ganar fuerza",
+ "No account yet?": "¿Aún no tienes cuenta?",
+ "Exercise drawings: Everkinetic (CC BY-SA 4.0).": "Dibujos de ejercicios: Everkinetic (CC BY-SA 4.0).",
+ "⚠️ AI unavailable right now": "⚠️ La IA no está disponible ahora",
+ "Built in, no setup needed. Powered by Google Gemini. Your messages and food photos are sent to the AI only when you use the chat.": "Incluida, sin configurar nada. Usa Google Gemini. Tus mensajes y fotos de comida se envían a la IA solo cuando usas el chat.",
+ "Open this page in": "Abre esta página en",
+ "Tap": "Toca",
+ "Share ↑": "Compartir ↑",
+ "Choose": "Elige",
+ "\"Add to Home Screen\"": "\"Añadir a pantalla de inicio\"",
+ "Installed — your data stays on the device": "Instalada: tus datos se quedan en el dispositivo",
  "📊 Review my week": "📊 Repasa mi semana"
 };
+// Built-in, hand-checked dictionaries. Every other language in LANGUAGES is translated by the AI on first use.
 const LANGS = {en:'English', es:'Español', fr:'Français', de:'Deutsch', it:'Italiano', pt:'Português'};
-const CUSTOM = DB.get('langCustom');   // {name, dict}: any other language, translated by the AI once and kept on this device
+const CUSTOM = DB.get('langCustom');   // {code, name, dict}: the AI translation kept on this device
 const LANG = DB.get('lang') === 'custom' && CUSTOM && CUSTOM.dict ? 'custom' : (Object.hasOwn(LANGS, DB.get('lang')) ? DB.get('lang') : 'en');
+const LANG_CODE = LANG === 'custom' ? (CUSTOM.code || '') : LANG;
 const DICT = LANG === 'custom' ? CUSTOM.dict : LANG === 'es' ? ES : (typeof EXTRA_LANGS !== 'undefined' && EXTRA_LANGS[LANG]) || null;
 
 function setLang(l) {
-  if (l === 'other') { translateToOther(); return; }
-  DB.set('lang', l); location.reload();
+  if (Object.hasOwn(LANGS, l)) { DB.set('lang', l); location.reload(); return; }
+  if (CUSTOM && CUSTOM.dict && CUSTOM.code === l) { DB.set('lang', 'custom'); location.reload(); return; }
+  translateTo(l);
 }
 
-/* Any other language: the AI translates the short UI texts once, the result is kept on this device. Long texts stay in English. */
-async function translateToOther() {
+// Texts worth translating: everything in the dictionary except the code fragments
+const UI_TEXTS = Object.keys(ES).filter(k => !/[`]|\$\{|'\s*\+|\+\s*'|^['"\[>}!|]|^g fat|font-family|='|':'|' : '|^SW /.test(k));
+
+function chunkTexts(texts, max) {
+  const out = [[]]; let n = 0;
+  texts.forEach(t => {
+    if (n + t.length > max && out[out.length - 1].length) { out.push([]); n = 0; }
+    out[out.length - 1].push(t); n += t.length;
+  });
+  return out;
+}
+
+async function translateChunk(name, part) {
+  const text = await askAI({
+    json: true, maxTokens: 1500,
+    messages: [{role: 'user', content: 'Translate these fitness app interface texts from English into ' + name + '. Keep emoji, numbers, units and symbols. Return ONLY a JSON array with exactly ' + part.length + ' strings, the translations in the same order. Texts: ' + JSON.stringify(part)}]
+  });
+  const arr = JSON.parse(text.replace(/```json|```/g, '').trim());
+  if (!Array.isArray(arr) || arr.length !== part.length) throw new Error('bad translation');
+  return arr;
+}
+
+/* The AI translates the interface texts once and the result is kept on this device */
+async function translateTo(code) {
   const sel = document.getElementById('lang-sel');
-  const name = (prompt('Which language? (for example: Polish, Japanese, Swahili)') || '').trim().slice(0, 40);
-  if (!/^[\p{L}\p{M} ()'-]{2,40}$/u.test(name)) { sel.value = LANG === 'custom' ? 'other' : LANG; return; }
-  const keys = Object.keys(ES).filter(k => k.length <= 40 && !/[`'${}\[\]]/.test(k) && !/^[a-z>]/.test(k));
-  const dict = {};
+  const entry = LANGUAGES.find(l => l[0] === code);
+  if (!entry) return;
+  const [, native, english] = entry;
+  const dict = {}, parts = chunkTexts(UI_TEXTS, 1000);
+  sel.disabled = true;
   try {
-    toast('🌐 Translating…', 'l');
-    const parts = [];
-    for (let i = 0; i < keys.length; i += 60) parts.push(keys.slice(i, i + 60));
-    await Promise.all(parts.map(async part => {
-      const text = await askAI({
-        json: true, maxTokens: 1500,
-        messages: [{role: 'user', content: 'Translate these short app UI texts from English into ' + name + '. Keep emoji, numbers and symbols. Return ONLY a JSON object that maps each English text, copied exactly, to its translation. Texts: ' + JSON.stringify(part)}]
-      });
-      let obj = {};
-      try { obj = JSON.parse(text.replace(/```json|```/g, '').trim()); } catch (e) {}
-      part.forEach(k => { const v = obj[k]; if (typeof v === 'string' && v.trim() && v.length < 200) dict[k] = v.trim(); });
-    }));
-    if (Object.keys(dict).length < 20) throw new Error('empty');
-    DB.set('langCustom', {name, dict}); DB.set('lang', 'custom'); location.reload();
+    let next = 0, done = 0, quota = null;
+    const worker = async () => {
+      while (next < parts.length && !quota) {
+        const part = parts[next++];
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const arr = await translateChunk(english, part);
+            part.forEach((k, i) => { if (typeof arr[i] === 'string' && arr[i].trim() && arr[i].length < 400) dict[k] = arr[i].trim(); });
+            break;
+          } catch (e) { if (e.code === 'quota') { quota = e; break; } }
+        }
+        toast('🌐 ' + native + ' ' + Math.round(++done / parts.length * 100) + '%', 'l');
+      }
+    };
+    toast('🌐 ' + native + '…', 'l');
+    await Promise.all([worker(), worker()]);
+    if (quota) throw quota;
+    if (Object.keys(dict).length < UI_TEXTS.length * 0.8) throw new Error('incomplete');
+    DB.set('langCustom', {code, name: native, dict}); DB.set('lang', 'custom'); location.reload();
   } catch (e) {
-    toast('❌ Could not translate. Try again later.', 'r');
-    sel.value = LANG === 'custom' ? 'other' : LANG;
+    toast(e.code === 'quota' ? aiErrorMsg(e) : '❌ Could not translate to ' + english + '. Try again later.', 'r');
+    sel.value = LANG_CODE; sel.disabled = false;
   }
+}
+
+function fillLangSelect() {
+  const sel = document.getElementById('lang-sel');
+  const add = (parent, code, label) => parent.appendChild(Object.assign(document.createElement('option'), {value: code, textContent: label}));
+  const group = label => sel.appendChild(Object.assign(document.createElement('optgroup'), {label}));
+  sel.textContent = '';
+  const ready = group('Ready');
+  Object.entries(LANGS).forEach(([code, name]) => add(ready, code, name));
+  const ai = group('Translated by AI');
+  LANGUAGES.filter(([code]) => !Object.hasOwn(LANGS, code)).forEach(([code, native, english]) => add(ai, code, native === english ? english : english + ' · ' + native));
+  if (LANG === 'custom' && !CUSTOM.code) add(ai, '', CUSTOM.name);   // saved before languages had codes
+  sel.value = LANG_CODE;
 }
 
 function translateNode(node) {
@@ -452,9 +523,10 @@ function translateNode(node) {
   }
 }
 
-document.getElementById('lang-sel').value = LANG === 'custom' ? 'other' : LANG;
+fillLangSelect();
 if (DICT) {
-  if (LANG !== 'custom') document.documentElement.lang = LANG;
+  if (LANG_CODE) document.documentElement.lang = LANG_CODE;
+  if (RTL_LANGS.includes(LANG_CODE)) document.documentElement.dir = 'rtl';
   translateNode(document.body);
   new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? translateNode(m.target) : m.addedNodes.forEach(translateNode)))
     .observe(document.body, {childList: true, subtree: true, characterData: true});
