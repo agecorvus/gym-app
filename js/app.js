@@ -8,7 +8,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // Init DB week
   DB.iw(DB.wkId());
 
-  // Restore theme
+  // Restore theme. Once after the redesign, start everyone on the dark theme;
+  // a choice made with the header button afterwards is kept.
+  if (!DB.get('redesign-seen')) { DB.set('theme', 'dark'); DB.set('redesign-seen', true); }
   const savedTheme = DB.get('theme');
   if (savedTheme) {
     document.documentElement.dataset.theme = savedTheme;
