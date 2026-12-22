@@ -1,5 +1,5 @@
 // service-worker.js — Gym App PWA (offline básico, bien cerrado)
-const CACHE_NAME = 'gymapp-cache-v31';
+const CACHE_NAME = 'gymapp-cache-v32';
 const OFFLINE_ASSETS = [
   './',
   './gym.html',
@@ -31,7 +31,9 @@ const OFFLINE_ASSETS = [
   './data/packs/ar.js',
   './data/packs/hi.js',
   './data/packs/ht.js',
-  './data/packs/zh.js'
+  './data/packs/zh.js',
+  './data/packs/ru.js',
+  './data/packs/ja.js'
 ];
 
 // Install: precache básico
