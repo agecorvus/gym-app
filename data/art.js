@@ -28,7 +28,6 @@ const ART = {
   "parallel bar dips":"0172",
   "bench dips":"0162",
   "barbell back squat":"0122",
-  "machine squat":"0124",
   "hack squat":"0123",
   "leg press":"0127",
   "high-foot leg press":"0127",
@@ -37,7 +36,6 @@ const ART = {
   "standing calf raise":"0282",
   "seated calf raise":"0279",
   "romanian deadlift":"0118",
-  "dumbbell romanian deadlift":"0118",
   "seated leg curl":"0119",
   "lying leg curl":"0117",
   "glute bridge":"0109",
@@ -46,33 +44,6 @@ const ART = {
   "leg raises":"0021",
   "cable crunch":"0288",
   "flutter kicks":"0116",
-  "hip thrust":"0109",
-  "bulgarian split squat":"0129",
-  "goblet squat":"0130",
-  "chest-supported row machine":"0029",
-  "assisted pull-up machine":"0087",
-  "cable lateral raise":"0017",
-  "face pull":"0035",
-  "facepull":"0035",
-  "reverse pec deck":"0032",
-  "ab crunch machine":"0288",
-  "russian twist":"0293",
-  "russian twists":"0293",
-  "weighted russian twist":"0293",
-  "plank":"icon-core",
-  "mountain climbers":"icon-core",
-  "wall sit":"icon-core",
-  "burpees":"icon-cardio",
-  "modified burpees":"icon-cardio",
-  "dead hang":"icon-grip",
-  "farmer's walk":"icon-grip",
-  "wrist curl":"icon-grip",
-  "reverse wrist curl":"icon-grip",
-  "treadmill":"icon-cardio",
-  "stationary bike":"icon-cardio",
-  "rowing machine":"icon-cardio",
-  "elliptical":"icon-cardio",
-  "stair climber":"icon-cardio",
   "sauna":"icon-cardio",
   "shoulder shrugs":"0005",
   "upright barbell rows":"0014",
@@ -176,10 +147,6 @@ const ART = {
   "side plank":"0113",
   "stationary abdominal draw in":"0027",
   "stability ball abdominal crunch":"0295",
-  "arnold press":"0038",
-  "pec deck":"0056",
-  "one-arm dumbbell row":"0025",
-  "shoulder press machine":"0004",
 };
 
 function artId(name) { return ART[String(name || '').trim().toLowerCase()] || ''; }
@@ -188,5 +155,7 @@ function artId(name) { return ART[String(name || '').trim().toLowerCase()] || ''
 function thumb(name) {
   const id = artId(name);
   if (id) return `<img src="assets/art/${id}-r.svg" alt="" loading="lazy">`;
+  const sv = typeof sceneSvg === 'function' ? sceneSvg(name, false) : '';
+  if (sv) return sv;
   return `<span class="em">${String(name || '?').replace(/[<>&"'`]/g, '').charAt(0).toUpperCase()}</span>`;
 }

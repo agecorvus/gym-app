@@ -432,3 +432,13 @@ input::placeholder, textarea::placeholder { color:var(--muted2); font-weight:400
 .ec-mv { min-width:36px; font-size:16px; }
 .ec-del { margin-right:0; }
 .ec-foot .ec-mv:first-of-type { margin-left:auto; }
+
+.scene { width:100%; height:100%; display:block; }
+.scene .bd { fill:none; stroke:#222; stroke-width:6; stroke-linecap:round; stroke-linejoin:round; }
+.scene .hd { fill:#fff; }
+.scene .far { fill:none; stroke:#999; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
+.scene .eq { fill:#e8590c; }
+.scene .eqs { stroke:#e8590c; stroke-width:3; stroke-linecap:round; }
+.gif-view .scene { max-height:100%; }
+.scan-vis { position:relative; width:100%; max-width:240px; aspect-ratio:1; margin:10px auto; border-radius:14px; overflow:hidden; background:#fff; }
+.scan-vis { height:auto; }

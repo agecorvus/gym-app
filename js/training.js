@@ -273,11 +273,7 @@ function openModal(eid) {
   document.getElementById('m-ttl').textContent = ex.n;
 
   // Drawing: the two positions alternate to show the movement
-  const id = artId(ex.n);
-  document.getElementById('gif-view').innerHTML = id
-    ? `<img class="art-a" src="assets/art/${id}-r.svg" alt="Start position"><img class="art-b" src="assets/art/${id}-t.svg" alt="End position">
-       <a class="art-credit" href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic · CC BY-SA 4.0</a>`
-    : '';
+  document.getElementById('gif-view').innerHTML = exVisual(ex.n);
 
   // Tags
   const tags = `<span class="m-tag ac">${ex.s} sets</span>
@@ -289,8 +285,7 @@ function openModal(eid) {
 
   // Cues
   const cues = CUES[eid] || [];
-  document.getElementById('m-cues').innerHTML = cues.map(c => `<div class="cue-item">${c}</div>`).join('') +
-    `<a class="btn btn-ghost btn-full vid-btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to do ' + ex.n + ' exercise proper form')}">▶ Watch a video of this exercise</a>`;
+  document.getElementById('m-cues').innerHTML = cues.map(c => `<div class="cue-item">${c}</div>`).join('');
 
   // Timer
   const tb = document.getElementById('timer-box');
