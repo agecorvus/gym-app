@@ -30,7 +30,7 @@ function refreshProg() {
       if (ex && sv.weight && ex.r) totalVol += sv.weight * ex.r * ex.s;
     });
   });
-  document.getElementById('p-vol').textContent = totalVol > 999 ? Math.round(totalVol/1000)+'t' : Math.round(totalVol)+'kg';
+  document.getElementById('p-vol').textContent = Math.round(totalVol).toLocaleString();
 
   // Time
   const totalDays = DB.allW().reduce((s, w) => s + Object.values(w.ex||{}).filter(e=>e.done).length, 0);
