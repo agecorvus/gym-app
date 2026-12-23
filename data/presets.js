@@ -61,7 +61,7 @@ function applyPreset(username) {
   return true;
 }
 
-/* Sample history relative to today: a 6-day streak still open (training today makes it 7),
+/* Sample history relative to today: the 6 days before today in a row,
    protein goal met 4 of 5 times and water goal 6 of 7, so some badges are one step away */
 function seedHistory(username, routine) {
   const base = {demo:1, vuong:1, marcus:0.9, jesslyn:0.6, mathias:0.75}[String(username).toLowerCase()] || 0.8;
@@ -87,7 +87,18 @@ function seedHistory(username, routine) {
     DB.sw(id, w);
     if (ago % 3 === 0) bw[key] = Math.round((78 * base + 8 + ago * 0.08) * 10) / 10;
   }
+  if (String(username).toLowerCase() === 'demo') seedToday();
   Object.entries(prs).forEach(([eid, rm]) => DB.setPR(eid, rm));
   DB.set('exmeta', meta); DB.set('bw_log', bw);
   DB.set('achievements', ['first_workout', 'week_warrior', 'month_legend', 'pr_hunter']);
+}
+
+/* The demo button also logs two meals and some water today, so Nutrition is not empty on the first visit */
+function seedToday() {
+  const m = [
+    {n:'Oats with banana and skim milk', k:420, p:20, f:8, c:68, t:'08:30', type:'Breakfast'},
+    {n:'Chicken and rice', k:620, p:52, f:12, c:72, t:'14:00', type:'Lunch'},
+  ];
+  const sum = key => m.reduce((s, x) => s + x[key], 0);
+  DB.sday({k:sum('k'), p:sum('p'), f:sum('f'), c:sum('c'), w:1.5, m});
 }
