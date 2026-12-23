@@ -50,13 +50,14 @@ const MUSCLE = {
 const along = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 /* The poses of one loop, with eased steps in between so the movement flows instead of jumping */
-function sceneFrames(P, animate) {
+function sceneFrames(P, animate, linear) {
   if (!animate || P.length < 2) return [P[0]];
   const out = [], steps = 12;
   P.forEach((A, i) => {
     const B = P[(i + 1) % P.length];
     for (let k = 0; k < steps; k++) {
-      const t = (1 - Math.cos(Math.PI * k / steps)) / 2, pose = {};
+      // wheels keep turning; everything else slows down at each end
+      const t = linear ? k / steps : (1 - Math.cos(Math.PI * k / steps)) / 2, pose = {};
       for (const j in A) pose[j] = B[j] ? along(A[j], B[j], t) : A[j];
       out.push(pose);
     }
@@ -67,7 +68,7 @@ function sceneFrames(P, animate) {
 
 function sceneSvg(name, animate) {
   const sc = sceneFor(name); if (!sc) return '';
-  const P = sc.p, n = P.length, F = sceneFrames(P, animate), dur = `${n * 1.5}s`;
+  const P = sc.p, n = P.length, F = sceneFrames(P, animate, sc.linear), dur = `${n * (sc.sec || 1.5)}s`;
   const anim = (attr, vals) => (F.length > 1 && new Set(vals).size > 1)
     ? `<animate attributeName="${attr}" dur="${dur}" repeatCount="indefinite" values="${vals.join(';')}"/>` : '';
   const o = [];
@@ -104,6 +105,8 @@ function sceneSvg(name, animate) {
   for (const e of sc.eq || []) {
     if (e.rect) o.push(`<rect class="eq" x="${e.rect[0]}" y="${e.rect[1]}" width="${e.rect[2]}" height="${e.rect[3]}" rx="2"/>`);
     else if (e.rectA) { const [x, y, w, h] = e.rectA; o.push(`<rect class="eq" x="${x}" y="${y}" width="${w}" height="${h}" rx="2">${animate ? `<animate attributeName="y" dur="${dur}" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" values="${y};${e.rectB[1]};${y}"/>` : ''}</rect>`); }
+    else if (e.wheel) { const [x, y, r] = e.wheel; o.push(`<circle class="eq" cx="${x}" cy="${y}" r="${r}"/><circle class="plate" cx="${x}" cy="${y}" r="${r * .72}"/><circle class="hub" cx="${x}" cy="${y}" r="3"/>`); }
+    else if (e.crank) { const [x, y, j] = e.crank; const xs = F.map(p => p[j][0].toFixed(1)), ys = F.map(p => (p[j][1] + 4).toFixed(1)); o.push(`<line class="eqs" x1="${x}" y1="${y}" x2="${xs[0]}" y2="${ys[0]}">${anim('x2', xs)}${anim('y2', ys)}</line><circle class="hub" cx="${x}" cy="${y}" r="3.5"/>`); }
     else if (e.line) o.push(`<line class="eqs" x1="${e.line[0]}" y1="${e.line[1]}" x2="${e.line[2]}" y2="${e.line[3]}"/>`);
   }
 
@@ -144,6 +147,7 @@ function sceneBox(sc) {
     for (const l of [e.line, e.lineA, e.lineB]) if (l) { add(l[0], l[1]); add(l[2], l[3]); }
     for (const d of [e.dotA, e.dotB]) if (d) add(d[0], d[1]);
     if (e.lineJ) add(...e.lineJ[1]);
+    if (e.wheel) { const [x, y, r] = e.wheel; add(x - r, y - r); add(x + r, y + r); }
   }
   const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), size = Math.max(w, h) + 34;
   return [(Math.max(...xs) + Math.min(...xs) - size) / 2, (Math.max(...ys) + Math.min(...ys) - size) / 2, size].map(Math.round);
