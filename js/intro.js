@@ -11,35 +11,36 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
   el.classList.add('play');
 
   const cv = el.querySelector('canvas'), g = cv.getContext('2d');
-  const dpr = Math.min(1.5, devicePixelRatio || 1), W = innerWidth, H = innerHeight, far = Math.hypot(W, H) / 2;
+  const dpr = Math.min(1, devicePixelRatio || 1), W = innerWidth, H = innerHeight, far = Math.hypot(W, H) / 2;
   cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
 
   /* A warp tunnel: streaks of light that fly from the centre towards you */
   const COLORS = ['#ffffff', '#ff9d5c', '#ff7a2f', '#ffb98a', '#e85d12'];
-  const rays = Array.from({length: 190}, () => ({
+  const rays = Array.from({length: 150}, () => ({
     a: Math.random() * Math.PI * 2, d: Math.random(), v: 0.45 + Math.random() * 0.8,
     w: 0.5 + Math.random() * 2.2, c: COLORS[Math.random() * COLORS.length | 0]
   }));
   const WARP = 900, BURST = 1350, CRUMBLE = 1700, END = 2400;
+  rays.forEach(r => { r.cos = Math.cos(r.a); r.sin = Math.sin(r.a); });
   let t0 = null, last = 0, raf = 0, buzzed = false;
 
   /* Phones only allow vibration after a touch (and iPhone/iPad never do), so this is best effort */
   const buzz = () => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.([30, 40, 30, 40, 220]); } catch (e) {} };
 
-  /* the background glow is painted once and reused, so each frame only draws the streaks */
-  const back = document.createElement('canvas'); back.width = cv.width; back.height = cv.height;
-  const bg = back.getContext('2d'); bg.scale(dpr, dpr);
-  [[far, 'rgba(150,62,10,.45)'], [far * 0.3, 'rgba(255,214,184,.45)']].forEach(([r, inner]) => {
-    const q = bg.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, r);
-    q.addColorStop(0, inner); q.addColorStop(1, 'rgba(0,0,0,0)');
-    bg.fillStyle = q; bg.fillRect(0, 0, W, H);
-  });
+  /* the background glow is a plain CSS layer: the graphics chip fades it in, the canvas only draws streaks */
+  const glow = document.createElement('div'); glow.className = 'intro-glow';
+  el.prepend(glow);
+
+  /* streaks are drawn in groups (colour + how close they are), a few strokes per frame instead of one each */
+  const groups = [];
+  COLORS.forEach(c => [0, 1, 2, 3].forEach(z => groups.push({ c, z })));
 
   /* When the move is over, the name comes apart into sparks: one for every few pixels of its letters */
   const name = el.querySelector('.intro-name');
   let sparks = null;
   const shatter = () => {
-    const box = name.getBoundingClientRect(), css = getComputedStyle(name);
+    const box = { top: name.offsetTop, left: 0, height: name.offsetHeight }, css = getComputedStyle(name);
+    box.left = W / 2 - 80;
     const off = document.createElement('canvas'); off.width = W; off.height = Math.ceil(box.height) + 8;
     const o = off.getContext('2d', { willReadFrequently: true });
     o.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
@@ -49,10 +50,9 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
     for (let y = 0; y < off.height; y += 2) for (let x = 0; x < off.width; x += 2) {
       if (px[(y * off.width + x) * 4 + 3] < 128) continue;
       out.push({ x, y: box.top - 4 + y, vx: (x - W / 2) * (0.6 + Math.random() * 1.8) + (Math.random() - 0.5) * 70,
-        vy: (Math.random() - 0.65) * 170, delay: (x - box.left) / W * 900 + Math.random() * 200,
+        vy: (Math.random() - 0.65) * 170, delay: Math.max(0, x - box.left) / 160 * 450 + Math.random() * 200,
         c: Math.random() < 0.7 ? '#ffffff' : '#ff9d5c' });
     }
-    name.style.visibility = 'hidden';
     return out;
   };
   const crumble = ms => sparks.forEach(q => {
@@ -66,26 +66,26 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
     if (t0 === null) t0 = last = ts;
     const t = ts - t0, dt = Math.min(50, ts - last) / 1000; last = ts;
     g.clearRect(0, 0, W, H);
+    if (!sparks && t > 650) sparks = shatter();
     if (t > WARP) {
       if (!buzzed && t > BURST) { buzzed = true; buzz(); }
       const x = Math.min(1, (t - WARP) / 700), k = x * x * (3 - 2 * x);   // eases in, no jump
-      g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = k; g.drawImage(back, 0, 0, W, H);
+      if (!glow.classList.contains('on')) glow.classList.add('on');
       g.lineCap = 'round';
-      rays.forEach(r => {
-        r.d += dt * r.v * (0.25 + k * 1.5);
-        if (r.d > 1) r.d -= 1;
-        const from = r.d * r.d * far + 18, len = 12 + r.d * r.d * far * 0.9 * k;
-        g.globalAlpha = Math.min(1, r.d * 2.2) * k;
-        g.strokeStyle = r.c; g.lineWidth = r.w * (0.4 + r.d * 2.4);
+      rays.forEach(r => { r.d += dt * r.v * (0.25 + k * 1.5); if (r.d > 1) r.d -= 1; r.z = Math.min(3, r.d * 4 | 0); });
+      groups.forEach(({ c, z }) => {
         g.beginPath();
-        g.moveTo(W / 2 + Math.cos(r.a) * from, H / 2 + Math.sin(r.a) * from);
-        g.lineTo(W / 2 + Math.cos(r.a) * (from + len), H / 2 + Math.sin(r.a) * (from + len));
+        rays.forEach(r => {
+          if (r.c !== c || r.z !== z) return;
+          const from = r.d * r.d * far + 18, len = 12 + r.d * r.d * far * 0.9 * k;
+          g.moveTo(W / 2 + r.cos * from, H / 2 + r.sin * from);
+          g.lineTo(W / 2 + r.cos * (from + len), H / 2 + r.sin * (from + len));
+        });
+        g.globalAlpha = Math.min(1, 0.3 + z * 0.28) * k; g.strokeStyle = c; g.lineWidth = 0.8 + z * 1.3;
         g.stroke();
       });
       g.globalAlpha = 1;
-      g.globalCompositeOperation = 'source-over';
-      if (t > CRUMBLE) { sparks = sparks || shatter(); crumble(t - CRUMBLE); g.globalAlpha = 1; }
+      if (t > CRUMBLE && sparks) { name.style.visibility = 'hidden'; crumble(t - CRUMBLE); g.globalAlpha = 1; }
     }
     if (t > END) done();
     if (el.isConnected) raf = requestAnimationFrame(frame);

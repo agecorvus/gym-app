@@ -575,6 +575,9 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
 #splash .intro-name { position:absolute; left:0; right:0; top:calc(50% + 66px); text-align:center; font:800 38px/1 var(--FD); color:#fff; opacity:0; }
 #splash:not(.play) { animation:splashOut 0s 5s forwards; }
 #splash .intro-bell { will-change:transform, opacity; }
+#splash .intro-glow { position:absolute; inset:0; opacity:0; transition:opacity .7s ease; will-change:opacity;
+  background:radial-gradient(circle at 50% 50%, rgba(255,214,184,.42), rgba(150,62,10,.3) 24%, transparent 68%); }
+#splash .intro-glow.on { opacity:1; }
 #splash.play .intro-bell { animation:bellFly 2.1s linear forwards; }
 #splash.play .intro-name { animation:nameIn .9s ease-out forwards; }
 /* the app assembles piece by piece under the opening intro */
