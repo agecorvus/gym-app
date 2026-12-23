@@ -404,6 +404,10 @@
 <div class="auth-bg" id="auth-bg">
   <form class="auth-card" onsubmit="submitAuth(event)">
     <h2 id="auth-ttl">Log in</h2>
+    <div class="auth-demo" id="auth-demo">
+      <button class="btn btn-primary btn-full" type="button" onclick="startDemo()">Try the demo</button>
+      <p class="sf-hint">Sample data, no account needed.</p>
+    </div>
     <p class="sf-hint">Save your training in an account and open it on any device.</p>
     <input id="auth-user" type="text" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
     <input id="auth-pass" type="password" placeholder="Password" autocomplete="current-password" maxlength="100" required>

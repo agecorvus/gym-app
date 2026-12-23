@@ -41,6 +41,8 @@ const PRESETS = {
   ],
 };
 
+PRESETS.demo = PRESETS.vuong;   // the "Try the demo" button
+
 function applyPreset(username) {
   const plan = PRESETS[String(username || '').toLowerCase()];
   if (!plan) return false;
@@ -62,7 +64,7 @@ function applyPreset(username) {
 /* Sample history relative to today: a 6-day streak still open (training today makes it 7),
    protein goal met 4 of 5 times and water goal 6 of 7, so some badges are one step away */
 function seedHistory(username, routine) {
-  const base = {vuong:1, marcus:0.9, jesslyn:0.6, mathias:0.75}[String(username).toLowerCase()] || 0.8;
+  const base = {demo:1, vuong:1, marcus:0.9, jesslyn:0.6, mathias:0.75}[String(username).toLowerCase()] || 0.8;
   const dayName = ['DOMINGO','LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO'];
   const bw = {}, meta = {}, prs = {};
   for (let ago = 20; ago >= 1; ago--) {

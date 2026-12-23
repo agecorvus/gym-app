@@ -601,3 +601,7 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
 }
 @keyframes nameIn { 0%, 17% { opacity:0; transform:translateY(10px); animation-timing-function:ease-out; } 43% { opacity:1; transform:none; } 86% { opacity:1; transform:none; } 100% { opacity:0; transform:scale(1.12); } }
 @keyframes splashOut { to { opacity:0; visibility:hidden; pointer-events:none; } }
+
+.auth-demo[hidden] { display:none; }
+.auth-demo { border-bottom:1px solid rgba(128,128,128,.25); margin-bottom:12px; }
+.auth-demo .sf-hint { text-align:center; margin:6px 0 12px; }
