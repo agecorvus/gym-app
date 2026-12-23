@@ -1,5 +1,5 @@
 // service-worker.js — Gym App PWA (offline básico, bien cerrado)
-const CACHE_NAME = 'gymapp-cache-v45';
+const CACHE_NAME = 'gymapp-cache-v46';
 const OFFLINE_ASSETS = [
   './',
   './gym.html',
@@ -8,6 +8,10 @@ const OFFLINE_ASSETS = [
   './assets/icons/icon-512.png',
   './css/styles.css',
   './js/sw-register.js',
+  './js/intro.js',
+  './assets/fonts/barlow-condensed-latin-600-normal.woff2',
+  './assets/fonts/barlow-condensed-latin-700-normal.woff2',
+  './assets/fonts/barlow-condensed-latin-800-normal.woff2',
   './js/data.js',
   './js/core.js',
   './js/training.js',

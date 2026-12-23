@@ -35,3 +35,5 @@ I used Claude (Anthropic) during the hackathon, and it wrote much of the code ad
 ## Credits
 
 Exercise illustrations in `assets/art/` come from the [Everkinetic](https://github.com/everkinetic/data) open data project (Greg Priday), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See `assets/art/LICENSE.md`.
+
+Display font: [Barlow Condensed](https://github.com/jpt/barlow), SIL Open Font License (see `assets/fonts/OFL.txt`).

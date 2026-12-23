@@ -2,8 +2,6 @@
    INIT
 ══════════════════════════════════════════════════════════════ */
 document.addEventListener('DOMContentLoaded', () => {
-  // Remove splash
-  setTimeout(() => { document.getElementById('splash').style.display = 'none'; }, 600);
 
   // Init DB week
   DB.iw(DB.wkId());

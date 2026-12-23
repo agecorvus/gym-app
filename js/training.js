@@ -175,7 +175,6 @@ function switchDay(day) {
   document.querySelector(`.dsheet[data-day="${day}"]`).classList.add('on');
 
   document.getElementById('train-scroll').style.setProperty('--dac', dc);
-  document.getElementById('prog-fill').style.setProperty('--ac', dc);
 
   if (!wktStart) {
     wktStart = Date.now();
@@ -183,6 +182,7 @@ function switchDay(day) {
     wktInterval = setInterval(updateDuration, 1000);
   }
 
+  paintWeek();
   updateProg(day);
   updateDayVol(day);
 }
@@ -195,6 +195,7 @@ function chkEx(eid) {
   card.classList.toggle('done', nd);
   card.querySelector('.ec-chk').textContent = nd ? '✓' : '';
   updateProg(activeDay);
+  paintWeek();
   if (nd) { toast('✓ Done 💪', 'l'); startRestTimer(); }
   checkDayComplete();
 }
@@ -225,6 +226,32 @@ function updateProg(day) {
   document.getElementById('prog-fill').style.width = pct+'%';
   document.getElementById('prog-pct').textContent = pct+'%';
   document.getElementById('prog-txt').innerHTML = `${done} / ${tot} <span>exercises</span> · ${Number(R[day].kcal_est) || 0} <span>kcal est.</span>`;
+  renderBarbell(done, tot);
+}
+
+/* The day's progress as a barbell: each finished exercise loads one plate on each side */
+function renderBarbell(done, tot) {
+  const el = document.getElementById('barbell'); if (!el) return;
+  const n = Math.max(1, Math.min(tot, 10)), on = tot ? Math.round(done / tot * n) : 0;
+  const was = el.querySelectorAll('.pl.on').length / 2;
+  const side = Array.from({length: n}, (_, i) =>
+    `<i class="pl${i < on ? ' on' : ''}${i < on && i >= was ? ' new' : ''}" style="height:${Math.max(40, 100 - i * 9)}%"></i>`);
+  el.innerHTML = `<i class="tip"></i>${[...side].reverse().join('')}<i class="collar"></i><i class="grip"></i><i class="collar"></i>${side.join('')}<i class="tip"></i>`;
+}
+
+/* Date under each weekday, and a mark on the days that already have finished work */
+function paintWeek() {
+  const now = new Date(), wk = DB.gw(DB.wkId());
+  const order = ['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO','DOMINGO'];
+  const todayIdx = (now.getDay() + 6) % 7;
+  order.forEach((day, i) => {
+    const pill = document.querySelector(`.dp[data-day="${day}"]`); if (!pill) return;
+    let num = pill.querySelector('b');
+    if (!num) { num = document.createElement('b'); pill.appendChild(num); }
+    const d = new Date(now); d.setDate(now.getDate() + i - todayIdx);
+    num.textContent = d.getDate();
+    pill.classList.toggle('worked', (R[day]?.ex || []).some(e => wk?.ex?.[e.id]?.done));
+  });
 }
 
 function updateDayVol(day) {
