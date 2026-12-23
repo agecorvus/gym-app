@@ -20,7 +20,7 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
     a: Math.random() * Math.PI * 2, d: Math.random(), v: 0.45 + Math.random() * 0.8,
     w: 0.5 + Math.random() * 2.2, c: COLORS[Math.random() * COLORS.length | 0]
   }));
-  const WARP = 900, BURST = 1350, CRUMBLE = 1950, END = 2800;
+  const WARP = 900, BURST = 1350, CRUMBLE = 1700, END = 2400;
   let t0 = null, last = 0, raf = 0, buzzed = false;
 
   /* Phones only allow vibration after a touch (and iPhone/iPad never do), so this is best effort */
@@ -49,17 +49,17 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
     for (let y = 0; y < off.height; y += 2) for (let x = 0; x < off.width; x += 2) {
       if (px[(y * off.width + x) * 4 + 3] < 128) continue;
       out.push({ x, y: box.top - 4 + y, vx: (x - W / 2) * (0.6 + Math.random() * 1.8) + (Math.random() - 0.5) * 70,
-        vy: (Math.random() - 0.65) * 170, delay: (x - box.left) / W * 500 + Math.random() * 120,
+        vy: (Math.random() - 0.65) * 170, delay: (x - box.left) / W * 900 + Math.random() * 200,
         c: Math.random() < 0.7 ? '#ffffff' : '#ff9d5c' });
     }
     name.style.visibility = 'hidden';
     return out;
   };
   const crumble = ms => sparks.forEach(q => {
-    const u = Math.max(0, ms - q.delay) / 1000, fade = Math.max(0, 1 - u / 0.65);
+    const u = Math.max(0, ms - q.delay) / 1000, fade = Math.max(0, 1 - u / 1.1);
     if (!fade) return;
     g.globalAlpha = fade; g.fillStyle = q.c;
-    g.fillRect(q.x + q.vx * u * u * 2, q.y + q.vy * u + 60 * u * u, 2, 2);
+    g.fillRect(q.x + q.vx * u * u * 0.7, q.y + q.vy * u * 0.6 + 25 * u * u, 2, 2);
   });
 
   const frame = ts => {
@@ -87,14 +87,28 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
       g.globalCompositeOperation = 'source-over';
       if (t > CRUMBLE) { sparks = sparks || shatter(); crumble(t - CRUMBLE); g.globalAlpha = 1; }
     }
-    if (t < END) raf = requestAnimationFrame(frame); else done();
+    if (t > END) done();
+    if (el.isConnected) raf = requestAnimationFrame(frame);
   };
+  /* The intro does not just vanish: it opens from the centre while the app puts itself together */
+  let leaving = false;
   const done = () => {
-    cancelAnimationFrame(raf);
-    el.classList.add('out');
-    setTimeout(() => el.remove(), 400);
+    if (leaving) return;
+    leaving = true;
+    el.style.pointerEvents = 'none';
+    const app = document.getElementById('app');
+    app?.classList.add('arrive');
+    setTimeout(() => app?.classList.remove('arrive'), 1400);
+    const reach = far + 160, from = performance.now();
+    const open = now => {
+      const x = Math.min(1, (now - from) / 800), r = x * x * (3 - 2 * x) * reach - 140;
+      const mask = `radial-gradient(circle at 50% 50%, transparent ${Math.max(0, r)}px, #000 ${r + 140}px)`;
+      el.style.webkitMaskImage = el.style.maskImage = mask;
+      if (x < 1) requestAnimationFrame(open); else { cancelAnimationFrame(raf); el.remove(); }
+    };
+    requestAnimationFrame(open);
   };
   el.addEventListener('pointerup', () => { buzz(); done(); });
   raf = requestAnimationFrame(frame);
-  setTimeout(() => { if (el.isConnected) done(); }, END + 800);
+  setTimeout(() => { if (el.isConnected) { done(); setTimeout(() => el.remove(), 900); } }, END + 800);   // in case frames stop
 })();

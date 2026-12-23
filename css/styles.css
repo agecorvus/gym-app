@@ -577,7 +577,16 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
 #splash .intro-bell { will-change:transform, opacity; }
 #splash.play .intro-bell { animation:bellFly 2.1s linear forwards; }
 #splash.play .intro-name { animation:nameIn .9s ease-out forwards; }
-#splash.out { opacity:0; pointer-events:none; transition:opacity .4s ease; }
+/* the app assembles piece by piece under the opening intro */
+#app.arrive > .hdr { animation:dropIn .6s .15s cubic-bezier(.2,.8,.3,1) backwards; }
+#app.arrive > .nav { animation:riseIn .6s .25s cubic-bezier(.2,.8,.3,1) backwards; }
+#app.arrive .page.on > * { animation:riseIn .65s .3s cubic-bezier(.2,.8,.3,1) backwards; }
+#app.arrive .page.on > :nth-child(3) { animation-delay:.38s; }
+#app.arrive .page.on > :nth-child(4) { animation-delay:.46s; }
+#app.arrive .page.on > :nth-child(5) { animation-delay:.54s; }
+#app.arrive .page.on > :nth-child(n+6) { animation-delay:.62s; }
+@keyframes dropIn { from { opacity:0; translate:0 -22px; } }
+@keyframes riseIn { from { opacity:0; translate:0 34px; } }
 /* one continuous move: in from the side, a short breath, then into your face */
 @keyframes bellFly {
   0% { opacity:0; transform:translate3d(-65vw,0,0) rotate(-16deg) scale(.75); animation-timing-function:cubic-bezier(.2,.7,.25,1); }
