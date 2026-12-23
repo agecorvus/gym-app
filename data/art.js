@@ -280,6 +280,7 @@ const ART = {
 const GEN = new Set([
   'stationary bike',
   'ab crunch machine', 'arnold press', 'assisted pull-up machine', 'bulgarian split squat',
+  'burpees', 'cable lateral raise', 'chest-supported row machine',
 ]);
 
 function artId(name) {
