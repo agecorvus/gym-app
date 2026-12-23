@@ -1,11 +1,13 @@
 /* Opening animation: a dumbbell drops in, holds, then rushes at you in a burst of light.
-   Plays once per app session; tap to skip. */
+   Plays every time the app is opened or reloaded; tap to skip. */
+/* Reloads the app does by itself (language, account, routine) skip the animation */
+window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } catch (e) {} location.reload(); };
 (() => {
   const el = document.getElementById('splash');
   if (!el) return;
-  const seen = (() => { try { return sessionStorage.getItem('intro-seen'); } catch (e) { return null; } })();
-  if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
-  try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
+  let skip = false;
+  try { skip = !!sessionStorage.getItem('intro-skip'); sessionStorage.removeItem('intro-skip'); } catch (e) {}
+  if (skip || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
   el.classList.add('play');
 
   const cv = el.querySelector('canvas'), g = cv.getContext('2d');

@@ -459,8 +459,8 @@ const LANG_CODE = LANG === 'custom' ? (CUSTOM.code || '') : LANG;
 let DICT = LANG === 'custom' ? CUSTOM.dict : LANG === 'es' ? ES : (typeof EXTRA_LANGS !== 'undefined' && EXTRA_LANGS[LANG]) || null;
 
 function setLang(l) {
-  if (Object.hasOwn(LANGS, l)) { DB.set('lang', l); location.reload(); return; }
-  if (CUSTOM && CUSTOM.dict && CUSTOM.code === l) { DB.set('lang', 'custom'); location.reload(); return; }
+  if (Object.hasOwn(LANGS, l)) { DB.set('lang', l); quietReload(); return; }
+  if (CUSTOM && CUSTOM.dict && CUSTOM.code === l) { DB.set('lang', 'custom'); quietReload(); return; }
   translateTo(l);
 }
 
@@ -511,7 +511,7 @@ async function translateTo(code) {
     const stored = await fetch('/api/lang?code=' + encodeURIComponent(code));
     if (stored.ok) {
       const {dict: ready} = await stored.json();
-      DB.set('langCustom', {code, name: native, dict: ready}); DB.set('lang', 'custom'); location.reload(); return;
+      DB.set('langCustom', {code, name: native, dict: ready}); DB.set('lang', 'custom'); quietReload(); return;
     }
   } catch (e) {}
   const saved = DB.get('langPartial', null);
@@ -540,7 +540,7 @@ async function translateTo(code) {
       if (fails >= 4) break;
     }
     if (missing().length > UI_TEXTS.length * 0.2) throw quota || new Error(lastError || 'incomplete reply');
-    DB.set('langCustom', {code, name: native, dict}); DB.set('lang', 'custom'); DB.set('langPartial', null); location.reload();
+    DB.set('langCustom', {code, name: native, dict}); DB.set('lang', 'custom'); DB.set('langPartial', null); quietReload();
   } catch (e) {
     console.warn('translate', code, e.message);
     toast(e.code === 'quota' ? aiErrorMsg(e) : '❌ Could not translate to ' + english + ' (' + e.message + '). Pick it again to continue.', 'r');

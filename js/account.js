@@ -39,7 +39,7 @@ async function acctPull() {
   try {
     const cloud = await acctApi('/api/sync');
     if (!cloud.data || cloud.updated <= Number(localStorage.getItem('gymapp_synced') || 0)) return;
-    acctApply(cloud); location.reload();
+    acctApply(cloud); quietReload();
   } catch (e) { if (e.status === 401) acctForget(); }
 }
 function acctSchedulePush() { if (!acctToken()) return; clearTimeout(acctTimer); acctTimer = setTimeout(() => { acctTimer = null; acctPush(); }, 2000); }
@@ -91,10 +91,10 @@ async function submitAuth(ev) {
     if (cloud.data && Object.keys(cloud.data).length) {
       // This account already has saved data: it replaces what is on the device
       acctApply(cloud);
-      location.reload();
+      quietReload();
       return;
     }
-    if (acctMode === 'login' && applyPreset(r.username)) { await acctPush(); location.reload(); return; }   // demo account: its own starting week
+    if (acctMode === 'login' && applyPreset(r.username)) { await acctPush(); quietReload(); return; }   // demo account: its own starting week
     await acctPush();   // new account: upload what is on this device
     const fresh = acctMode === 'signup';
     closeAuth(); acctRender(); toast('✅ Signed in as ' + r.username, 'l');
@@ -110,7 +110,7 @@ async function acctLogout() {
   try { await acctApi('/api/logout', { method: 'POST' }); } catch (e) {}
   acctSyncKeys().forEach(k => localStorage.removeItem(k));
   acctForget();
-  location.reload();
+  quietReload();
 }
 function acctRender() {
   const el = document.getElementById('acct-box'); if (!el) return;

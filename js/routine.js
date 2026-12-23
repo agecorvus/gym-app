@@ -152,8 +152,8 @@ function startBlankWeek() {
   const routine = {}, names = {};
   WEEK.forEach(d => { routine[d] = []; names[d] = 'Your workout'; });
   DB.set('routine', routine); DB.set('routine_names', names);
-  location.reload();
+  quietReload();
 }
-function startSampleWeek() { DB.del('routine'); DB.del('routine_names'); location.reload(); }
+function startSampleWeek() { DB.del('routine'); DB.del('routine_names'); quietReload(); }
 function askStart() { document.getElementById('start-bg').classList.add('on'); }
 function closeStart() { document.getElementById('start-bg').classList.remove('on'); }
