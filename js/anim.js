@@ -24,6 +24,29 @@ function crease(a, b, from, to, side) {
   const p = (t, s) => `${(a[0] + dx * t + nx * s).toFixed(1)} ${(a[1] + dy * t + ny * s).toFixed(1)}`;
   return `M${p(from, side)}Q${p((from + to) / 2, side * 1.9)} ${p(to, side * .6)}`;
 }
+/* Muscle strokes like a pen drawing: thick in the middle, pointed at both ends. Each mark is
+   [from, side, to, side, bend], measured along the body part and across it */
+function marks(a, b, list) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+  const p = (t, s) => `${(a[0] + dx * t + nx * s).toFixed(1)} ${(a[1] + dy * t + ny * s).toFixed(1)}`;
+  return list.map(([t1, s1, t2, s2, bend]) => {
+    const tm = (t1 + t2) / 2, sm = (s1 + s2) / 2;
+    return `M${p(t1, s1)}Q${p(tm, sm + bend + .9)} ${p(t2, s2)}Q${p(tm, sm + bend - .7)} ${p(t1, s1)}Z`;
+  }).join('');
+}
+/* Both sides of the body mirror each other */
+const both = list => list.concat(list.map(([a, b, c, d, e]) => [a, -b, c, -d, -e]));
+const MUSCLE = {
+  shin: both([[.1, 3.4, .5, 1.2, 1.8], [.62, 1.4, .9, 1, .2]]).concat([[.03, -3.5, .08, 3.5, 2]]),
+  thigh: both([[.45, 4.8, .9, 2.2, 1.6]]).concat([[.5, .6, .84, -1.2, 1.2], [.92, -3, .98, 3, 2.2]]),
+  upper: [[.18, -4.5, .46, 3, 4], [.48, 2.2, .86, 1, 2], [.52, -3.4, .82, -1.6, -1.2]],
+  fore: [[.08, 2.6, .55, .4, 1.6], [.14, -2.4, .46, -1.2, -1]],
+  hand: [[.1, 1.2, .9, 1.6, .3], [.15, -1, .8, -1.4, -.2]],
+  chest: both([[.1, 1, .34, 9.5, 2.6], [.13, 3, .18, 8, -.8]]),
+  abs: [[.42, .2, .86, .4, .3]].concat(both([[.46, .6, .5, 4.6, 1.2], [.6, .5, .63, 4.4, 1], [.73, .5, .76, 3.8, .9], [.38, 8, .62, 6, -1.4], [.3, 9, .4, 6.5, .8]])),
+  band: [[.04, -7.5, .04, 7.5, 1.5], [.28, -6.5, .5, -3, 1.2], [.3, 5.5, .46, 2, -1]],
+  neck: [[.1, 2.6, .9, .6, -.6], [.1, -2.6, .7, -1.4, .5]]
+};
 const along = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 /* The poses of one loop, with eased steps in between so the movement flows instead of jumping */
@@ -60,18 +83,21 @@ function sceneSvg(name, animate) {
   const leg = (K, Ft, cls) => {
     if (!has('P', K, Ft)) return;
     path(cls, p => limb(p[K], p[Ft], 6, 7.6, 3.4));                                  // shin
-    path('crease', p => crease(p[K], p[Ft], .16, .62, 2.6));
+    path('mark', p => marks(p[K], p[Ft], MUSCLE.shin));
     path(cls, p => limb(p[Ft], [p[Ft][0] + dir * 10, p[Ft][1] + 1], 3.8, 4, 3));      // foot
     path(cls, p => limb(p.P, p[K], 9.5, 10, 5.6));                                    // thigh
-    path('crease', p => crease(p.P, p[K], .42, .86, 3));
+    path('mark', p => marks(p.P, p[K], MUSCLE.thigh));
     path(cls + ' short', p => limb(along(p.P, p[K], .06), along(p.P, p[K], .5), 8.6, 8.9, 7.2));
+    path('mark', p => marks(p.P, along(p.P, p[K], .5), MUSCLE.band));
   };
   const arm = (E, W, cls) => {
     if (!has(E, W)) return;
     if (has('N')) path(cls, p => limb(along(p.N, p[E], .08), p[E], 6.4, 7, 4.2));      // upper arm and shoulder
+    if (has('N')) path('mark', p => marks(p.N, p[E], MUSCLE.upper));
     path(cls, p => limb(p[E], p[W], 4.8, 5.4, 2.8));
+    path('mark', p => marks(p[E], p[W], MUSCLE.fore));
     path(cls, p => limb(p[W], along(p[W], p[E], -.14), 3.4, 3.9, 3));                 // hand
-    path('crease', p => crease(p[E], p[W], .15, .6, 1.6));
+    path('mark', p => marks(p[W], along(p[W], p[E], -.14), MUSCLE.hand));
   };
 
   // equipment the body rests on goes behind it
@@ -85,12 +111,15 @@ function sceneSvg(name, animate) {
   leg('K2', 'F2', far);
   if (has('N', 'P')) {
     path('body', p => front ? limb(p.N, p.P, 16, 12.5, 9) : limb(p.N, p.P, 12, 11.8, 8.6));                                 // torso
-    path('crease', p => crease(p.N, p.P, .14, .42, 4.5) + crease(p.N, p.P, .14, .42, -4.5) + crease(p.N, p.P, .5, .84, .8));
+    path('mark', p => marks(p.N, p.P, MUSCLE.chest.concat(MUSCLE.abs)));
   }
   leg('K', 'F', 'body');
   if (has('N', 'P')) path('body short', p => limb(along(p.P, p.N, .15), along(p.P, p.N, -.02), 8.4, 8.6, 7.6));
   if (has('N', 'H')) path('body', p => limb(p.N, p.H, 4.6, 4.4, 4.2));                // neck
+  if (has('N', 'H')) path('mark', p => marks(p.N, p.H, MUSCLE.neck));
   if (has('H')) path('body', p => { const n = p.N || [p.H[0], p.H[1] + 1]; return oval(p.H, n, 9.6, 11.6); });
+  // ear and brow
+  if (has('H', 'N')) path('mark', p => marks(p.N, p.H, [[.86, -1.5, 1.16, -1.5, -2.8], [.95, -1.5, 1.07, -1.5, -1.2], [1.24, dir * 4, 1.2, dir * 8.5, .6]]));
   arm('E', 'W', 'body');
 
   // weights, cables and anything held go in front
