@@ -1,17 +1,6 @@
 /* ══════════════════════════════════════════════════════════════
    PROGRESO
 ══════════════════════════════════════════════════════════════ */
-const KEY_EX = [
-  {id:'pi',  n:'Incline press', r:10},
-  {id:'rb',  n:'Barbell row',      r:8},
-  {id:'pm',  n:'Shoulder press',   r:10},
-  {id:'sm',  n:'Squat',      r:10},
-  {id:'pmr', n:'Romanian DL',   r:10},
-  {id:'ht',  n:'Hip Thrust',      r:12},
-  {id:'cbb', n:'Biceps curl',     r:12},
-  {id:'et',  n:'Triceps ext.',     r:12},
-];
-
 let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
 
 function refreshProg() {
@@ -45,7 +34,7 @@ function refreshProg() {
 
   // Time
   const totalDays = DB.allW().reduce((s, w) => s + Object.values(w.ex||{}).filter(e=>e.done).length, 0);
-  document.getElementById('p-time').textContent = totalDays > 0 ? Math.round(totalDays*0.8)+'h' : '—';
+  document.getElementById('p-time').textContent = totalDays > 0 ? Math.max(1, Math.round(totalDays*8/60))+'h' : '—';
   document.getElementById('p-done-d').textContent = totalDays > 1 ? `+${totalDays} total` : '';
 
   // Nutr weekly
@@ -75,22 +64,20 @@ function refreshProg() {
     }).join('');
   }
 
-  // Strength
+  // Strength: the heaviest lifts, whatever the exercise
   const hist = {};
   DB.allW().forEach(w => {
-    KEY_EX.forEach(ex => {
-      if (w.ex && w.ex[ex.id] && w.ex[ex.id].weight > 0) {
-        (hist[ex.id] = hist[ex.id] || []).push({w:w.ex[ex.id].weight, rm:DB.rm(w.ex[ex.id].weight, ex.r), wkid:w.id});
-      }
+    Object.entries(w.ex || {}).forEach(([eid, sv]) => {
+      const ex = findEx(eid);
+      if (ex && sv.weight > 0) (hist[ex.n] = hist[ex.n] || []).push({w:sv.weight, rm:DB.rm(sv.weight, sv.reps || ex.r)});
     });
   });
   const sl = document.getElementById('str-list');
-  const items = KEY_EX.map((ex, idx) => {
-    const d = hist[ex.id]||[]; if (!d.length) return '';
+  const items = Object.entries(hist).sort((a, b) => b[1].at(-1).rm - a[1].at(-1).rm).slice(0, 8).map(([name, d], idx) => {
     const last = d[d.length-1], prev = d.length > 1 ? d[d.length-2] : null;
     const diff = prev ? last.rm - prev.rm : 0;
     const tr = diff > 0 ? `<span class="si-tr up">↑+${diff}</span>` : diff < 0 ? `<span class="si-tr dn">↓${Math.abs(diff)}</span>` : d.length > 1 ? `<span class="si-tr eq">→</span>` : '';
-    return `<div class="si"><div class="si-rank">${idx+1}</div><div class="si-n">${ex.n}</div><span class="si-w">${last.w}kg</span><span class="si-rm">~${last.rm}kg</span>${tr}</div>`;
+    return `<div class="si"><div class="si-rank">${idx+1}</div><div class="si-n">${esc(name)}</div><span class="si-w">${last.w}kg</span><span class="si-rm">~${last.rm}kg</span>${tr}</div>`;
   }).join('');
   sl.innerHTML = items || '<div class="empty-state"><span class="es-em">💪</span>Log weights to see your progress</div>';
 
@@ -192,7 +179,7 @@ function checkAchievements() {
   const g = DB.goals();
   let protDays = 0, waterDays = 0;
   allW.forEach(w => { Object.values(w.nutr||{}).forEach(d => { if(d.p>=g.p)protDays++; if(d.w>=g.w)waterDays++; }); });
-  const prs = KEY_EX.filter(ex => DB.getPR(ex.id) > 0).length;
+  const prs = Object.keys(localStorage).filter(k => k.startsWith('pr_') && DB.get(k) > 0).length;
   const perfectWeeks = allW.filter(w => DB.adh(w.id).p === 100).length;
 
   const ctx = {totalCompleted, streak: streak.cur, protDays, waterDays, prs, totalVol, perfectWeeks};

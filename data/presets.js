@@ -1,5 +1,6 @@
 /* Starting weeks for the demo accounts, so each person sees a different routine.
    Applied once, the first time that account logs in and has no saved data yet.
+   It also writes made-up sample history, so progress and achievements have something to show.
    Keys refer to data/library.js. Contains no passwords. */
 const PRESETS = {
   vuong: [
@@ -54,5 +55,37 @@ function applyPreset(username) {
     });
   });
   DB.set('routine', routine); DB.set('routine_names', names);
+  seedHistory(username, routine);
   return true;
+}
+
+/* Sample history relative to today: a 6-day streak still open (training today makes it 7),
+   protein goal met 4 of 5 times and water goal 6 of 7, so some badges are one step away */
+function seedHistory(username, routine) {
+  const base = {vuong:1, marcus:0.9, jesslyn:0.6, mathias:0.75}[String(username).toLowerCase()] || 0.8;
+  const dayName = ['DOMINGO','LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO'];
+  const bw = {}, meta = {}, prs = {};
+  for (let ago = 20; ago >= 1; ago--) {
+    if (ago === 7 || ago === 12 || ago === 17) continue;          // days off
+    const date = new Date(); date.setDate(date.getDate() - ago); date.setHours(18, 0, 0, 0);
+    const id = DB.wkId(date), key = dayKey(date), w = DB.iw(id);
+    (routine[dayName[date.getDay()]] || []).forEach((ex, n) => {
+      const v = {done:true, at:date.getTime() + n * 6e5, s:{}};
+      for (let i = 0; i < ex.s; i++) v.s[i] = true;
+      if (ex.t === 'peso') {
+        const start = /squat|deadlift|press|thrust/i.test(ex.n) ? 40 : /row|pulldown/i.test(ex.n) ? 35 : 12.5;
+        const kg = Math.round((start + (20 - ago) * 0.35) * base / 2.5) * 2.5 || 2.5;
+        v.w = Array(ex.s).fill(kg); v.rp = Array(ex.s).fill(ex.r); v.weight = kg; v.reps = ex.r;
+        prs[ex.id] = Math.max(prs[ex.id] || 0, DB.rm(kg, ex.r));
+      }
+      w.ex[ex.id] = v; meta[ex.id] = ex;
+    });
+    const water = ago <= 6 ? 3 : 2, prot = ago <= 4 ? 170 : 130;
+    w.nutr[key] = {k:2150 - ago * 7, p:prot, f:65, c:230, w:water, m:[]};
+    DB.sw(id, w);
+    if (ago % 3 === 0) bw[key] = Math.round((78 * base + 8 + ago * 0.08) * 10) / 10;
+  }
+  Object.entries(prs).forEach(([eid, rm]) => DB.setPR(eid, rm));
+  DB.set('exmeta', meta); DB.set('bw_log', bw);
+  DB.set('achievements', ['first_workout', 'week_warrior', 'month_legend', 'pr_hunter']);
 }

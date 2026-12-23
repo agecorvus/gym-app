@@ -5,8 +5,8 @@
 function dayKey(t = new Date()) { t = new Date(t); return new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
 
 const DB = {
-  wkId() {
-    const d = new Date(dayKey()), day = d.getUTCDay() || 7;
+  wkId(t) {
+    const d = new Date(dayKey(t)), day = d.getUTCDay() || 7;
     d.setUTCDate(d.getUTCDate() + 4 - day);
     const y = d.getUTCFullYear(), j = new Date(Date.UTC(y, 0, 4));
     return `${y}-W${String(Math.ceil(((d - j) / 864e5 + (j.getUTCDay() || 7) - 1) / 7)).padStart(2,'0')}`;
@@ -108,22 +108,20 @@ const DB = {
   profile(){ return this.get('profile') || {name:'USER', weight:75, height:175}; },
   apiKey() { return this.get('apiKey') || ''; },
   streak() {
-    let s = 0, best = 0, cur = 0;
-    const allDays = new Set();
-    this.allW().forEach(w => { if (w.nutr) Object.keys(w.nutr).forEach(d => allDays.add(d)); });
-    const d = new Date();
-    for (let i = 0; i < 365; i++) {
-      const key = dayKey(d - i*864e5);
-      if (allDays.has(key) || this.gw(this.wkId())?.ex && Object.values(this.gw(this.wkId())?.ex||{}).some(e=>e.done && e.at && dayKey(e.at)===key)) {
-        cur++;
-        if (i === 0 || i < s + cur) s = cur;
-      } else {
-        best = Math.max(best, cur);
-        if (i > 0) break;
-        cur = 0;
-      }
-    }
-    return {cur: s, best: Math.max(best, s)};
+    const days = new Set();
+    this.allW().forEach(w => {
+      Object.keys(w.nutr || {}).forEach(d => days.add(d));
+      Object.values(w.ex || {}).forEach(e => { if (e.done && e.at) days.add(dayKey(e.at)); });
+    });
+    const back = i => { const d = new Date(); d.setDate(d.getDate() - i); return dayKey(d); };
+    let cur = 0;
+    for (let i = days.has(back(0)) ? 0 : 1; i < 365 && days.has(back(i)); i++) cur++;
+    let best = 0, run = 0, prev = null;
+    [...days].sort().forEach(k => {
+      run = prev && Date.parse(k) - Date.parse(prev) === 864e5 ? run + 1 : 1;
+      prev = k; best = Math.max(best, run);
+    });
+    return {cur, best: Math.max(best, cur)};
   },
   /* PR tracking */
   getPR(eid) { return this.get('pr_'+eid) || 0; },
