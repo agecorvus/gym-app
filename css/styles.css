@@ -579,7 +579,7 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
   background:radial-gradient(circle at 50% 50%, rgba(255,214,184,.42), rgba(150,62,10,.3) 24%, transparent 68%); }
 #splash .intro-glow.on { opacity:1; }
 #splash.play .intro-bell { animation:bellFly 2.1s linear forwards; }
-#splash.play .intro-name { animation:nameIn 2.4s linear forwards; will-change:transform, opacity; }
+#splash.play .intro-name { animation:nameIn 2.1s linear forwards; will-change:transform, opacity; }
 /* the app assembles piece by piece under the opening intro */
 #app.arrive > .hdr { animation:dropIn .6s .15s cubic-bezier(.2,.8,.3,1) backwards; }
 #app.arrive > .nav { animation:riseIn .6s .25s cubic-bezier(.2,.8,.3,1) backwards; }
@@ -599,5 +599,5 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
   86% { opacity:1; }
   100% { opacity:0; transform:translate3d(0,0,0) rotate(0) scale(15); }
 }
-@keyframes nameIn { 0%, 15% { opacity:0; transform:translateY(10px); animation-timing-function:ease-out; } 38%, 70% { opacity:1; transform:none; animation-timing-function:ease-in; } 100% { opacity:0; transform:scale(1.05); } }
+@keyframes nameIn { 0%, 17% { opacity:0; transform:translateY(10px); animation-timing-function:ease-out; } 43% { opacity:1; transform:none; } 86% { opacity:1; transform:none; } 100% { opacity:0; transform:scale(1.12); } }
 @keyframes splashOut { to { opacity:0; visibility:hidden; pointer-events:none; } }
