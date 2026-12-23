@@ -279,6 +279,7 @@ const ART = {
 /* Drawings generated with Google Gemini (two positions each). They replace any other drawing. */
 const GEN = new Set([
   'stationary bike',
+  'ab crunch machine', 'arnold press', 'assisted pull-up machine', 'bulgarian split squat',
 ]);
 
 function artId(name) {
