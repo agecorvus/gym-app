@@ -467,5 +467,7 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
 .plate { display:flex; align-items:center; justify-content:center; width:30px; height:var(--h); border-radius:6px; background:var(--ac); color:var(--on-ac); font-size:11px; font-weight:700; }
 .ec-sets { font-size:13px; color:var(--muted); align-self:center; }
 .rest-bar .rest-skip { padding:4px 2px; }
-.ec-foot { gap:10px; }
+.ec-foot { gap:2px 10px; flex-wrap:wrap; }
+.ec-foot > * { white-space:nowrap; }
+.ec-foot .ec-rm { margin-inline-start:auto; }
 .ec-foot .ec-del { margin-inline:0; }
