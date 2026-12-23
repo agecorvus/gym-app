@@ -156,6 +156,11 @@ function sceneBox(sc) {
 /* The big loop shown in exercise details and scanner results: Everkinetic drawing if there is one, else our own animation */
 function exVisual(name) {
   const id = artId(name);
-  if (id) return `<img class="art-a" src="assets/art/${id}-r.svg" alt="Start position"><img class="art-b" src="assets/art/${id}-t.svg" alt="End position"><a class="art-credit" href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic · CC BY-SA 4.0</a>`;
+  if (id) {
+    const credit = id.startsWith('g-')
+      ? '<span class="art-credit">AI drawing · Gemini</span>'
+      : '<a class="art-credit" href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic · CC BY-SA 4.0</a>';
+    return `<img class="art-a" src="${artSrc(id, 'r')}" alt="Start position"><img class="art-b" src="${artSrc(id, 't')}" alt="End position">${credit}`;
+  }
   return sceneSvg(name, true);
 }

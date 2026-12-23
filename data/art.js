@@ -276,12 +276,23 @@ const ART = {
   "stability ball abdominal crunch":"0295",
 };
 
-function artId(name) { return ART[String(name || '').trim().toLowerCase()] || ''; }
+/* Drawings generated with Google Gemini (two positions each). They replace any other drawing. */
+const GEN = new Set([
+  'stationary bike',
+]);
+
+function artId(name) {
+  const key = String(name || '').trim().toLowerCase();
+  if (GEN.has(key)) return 'g-' + key.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return ART[key] || '';
+}
+
+function artSrc(id, frame) { return `assets/art/${id}-${frame}.${id.startsWith('g-') ? 'webp' : 'svg'}`; }
 
 /* Round thumbnail; exercises without a drawing show their first letter */
 function thumb(name) {
   const id = artId(name);
-  if (id) return `<img src="assets/art/${id}-r.svg" alt="" loading="lazy">`;
+  if (id) return `<img src="${artSrc(id, 'r')}" alt="" loading="lazy">`;
   const sv = typeof sceneSvg === 'function' ? sceneSvg(name, false) : '';
   if (sv) return sv;
   return `<span class="em">${String(name || '?').replace(/[<>&"'`]/g, '').charAt(0).toUpperCase()}</span>`;

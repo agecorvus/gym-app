@@ -6,3 +6,5 @@ and are licensed under Creative Commons Attribution-ShareAlike 4.0 International
 (https://creativecommons.org/licenses/by-sa/4.0/).
 
 The files were renamed; the drawings are unchanged.
+
+Files named `g-*.webp` are not Everkinetic: they were generated with Google Gemini (AI) for this app, then split, aligned and resized.
