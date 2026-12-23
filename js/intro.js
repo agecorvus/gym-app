@@ -11,46 +11,60 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
   el.classList.add('play');
 
   const cv = el.querySelector('canvas'), g = cv.getContext('2d');
-  const W = cv.width = innerWidth, H = cv.height = innerHeight, far = Math.hypot(W, H) / 2;
-  const rays = Array.from({length: 170}, () => ({
-    a: Math.random() * Math.PI * 2, d: Math.random(), v: 0.5 + Math.random(),
-    w: 0.6 + Math.random() * 2.6, c: ['#ffffff', '#ff9d5c', '#ff9d5c', '#ffd9bd'][Math.random() * 4 | 0]
+  const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, far = Math.hypot(W, H) / 2;
+  cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
+
+  /* A warp tunnel: streaks of light that fly from the centre towards you */
+  const COLORS = ['#ffffff', '#ff9d5c', '#ff7a2f', '#ffb98a', '#e85d12'];
+  const rays = Array.from({length: 260}, () => ({
+    a: Math.random() * Math.PI * 2, d: Math.random(), v: 0.45 + Math.random() * 0.8,
+    w: 0.5 + Math.random() * 2.2, c: COLORS[Math.random() * COLORS.length | 0]
   }));
-  const BURST = 1250, END = 2500;
+  const WARP = 1500, BURST = 1850, END = 3900;
   let t0 = null, last = 0, raf = 0, buzzed = false;
 
   /* Phones only allow vibration after a touch (and iPhone/iPad never do), so this is best effort */
   const buzz = () => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.([30, 40, 30, 40, 220]); } catch (e) {} };
 
+  const glow = (r, inner) => {
+    const q = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, r);
+    q.addColorStop(0, inner); q.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = q; g.fillRect(0, 0, W, H);
+  };
+
   const frame = ts => {
     if (t0 === null) t0 = last = ts;
     const t = ts - t0, dt = Math.min(50, ts - last) / 1000; last = ts;
     g.clearRect(0, 0, W, H);
-    if (t > BURST) {
-      if (!buzzed) { buzzed = true; buzz(); }
-      const k = Math.min(1, (t - BURST) / 800);
+    if (t > WARP) {
+      if (!buzzed && t > BURST) { buzzed = true; buzz(); }
+      const k = Math.min(1, (t - WARP) / 900);
+      g.globalCompositeOperation = 'lighter';
+      glow(far, `rgba(150,62,10,${0.45 * k})`);
+      glow(far * 0.3, `rgba(255,214,184,${0.45 * k})`);
       g.lineCap = 'round';
       rays.forEach(r => {
-        r.d += dt * r.v * (0.6 + k * 3.2);
+        r.d += dt * r.v * (0.25 + k * 1.5);
         if (r.d > 1) r.d -= 1;
-        const from = r.d * r.d * far + 30, len = 20 + r.d * far * 0.5 * k;
-        g.globalAlpha = Math.min(1, r.d * 2.5) * Math.min(1, k * 3);
-        g.strokeStyle = r.c; g.lineWidth = r.w * (0.5 + r.d * 2);
+        const from = r.d * r.d * far + 18, len = 12 + r.d * r.d * far * 0.9 * k;
+        g.globalAlpha = Math.min(1, r.d * 2.2) * k;
+        g.strokeStyle = r.c; g.lineWidth = r.w * (0.4 + r.d * 2.4);
         g.beginPath();
         g.moveTo(W / 2 + Math.cos(r.a) * from, H / 2 + Math.sin(r.a) * from);
         g.lineTo(W / 2 + Math.cos(r.a) * (from + len), H / 2 + Math.sin(r.a) * (from + len));
         g.stroke();
       });
       g.globalAlpha = 1;
+      g.globalCompositeOperation = 'source-over';
     }
     if (t < END) raf = requestAnimationFrame(frame); else done();
   };
   const done = () => {
     cancelAnimationFrame(raf);
     el.classList.add('out');
-    setTimeout(() => el.remove(), 350);
+    setTimeout(() => el.remove(), 550);
   };
   el.addEventListener('pointerup', () => { buzz(); done(); });
   raf = requestAnimationFrame(frame);
-  setTimeout(() => { if (el.isConnected) done(); }, END + 600);
+  setTimeout(() => { if (el.isConnected) done(); }, END + 800);
 })();
