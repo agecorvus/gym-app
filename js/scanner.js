@@ -58,7 +58,7 @@ async function scanMachine(file) {
   const out = document.getElementById('scan-out');
   out.innerHTML = '<div class="empty-state">Analysing the photo…</div>';
   try {
-    const image = await resizeImage(file);
+    const image = await resizeImage(file, 896);   // smaller upload, quicker answer
     const goals = DB.goals(), goal = DB.get('goalText') || 'build muscle';
     scanResult = parseScan(await askAI({
       image, json: true, maxTokens: 1500,

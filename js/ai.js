@@ -104,7 +104,7 @@ async function sendChat() {
 }
 
 /* Downscale photos before upload (keeps requests small and fast on mobile) */
-function resizeImage(file, maxSide = 1280) {
+function resizeImage(file, maxSide = 1024) {
   return new Promise((res, rej) => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => {
