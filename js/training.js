@@ -141,7 +141,7 @@ function buildCard(ex, dc) {
       <button class="ec-chk" onclick="chkEx('${ex.id}')" aria-label="Exercise done">${done?'✓':''}</button>
     </div>
     <div class="set-table">
-      <div class="set-row set-head${weighted ? '' : ' one'}"><span>Set</span><span class="set-prev">Previous</span>${weighted ? '<span>${wU().toUpperCase()}</span><span>Reps</span>' : `<span>${mins ? 'MIN' : timed ? 'SEC' : 'Reps'}</span>`}<span></span></div>
+      <div class="set-row set-head${weighted ? '' : ' one'}"><span>Set</span><span class="set-prev">Previous</span>${weighted ? `<span>${wU().toUpperCase()}</span><span>Reps</span>` : `<span>${mins ? 'MIN' : timed ? 'SEC' : 'Reps'}</span>`}<span></span></div>
       ${rows}
     </div>
     <div class="ec-foot">
