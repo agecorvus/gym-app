@@ -11,26 +11,29 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
   el.classList.add('play');
 
   const cv = el.querySelector('canvas'), g = cv.getContext('2d');
-  const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, far = Math.hypot(W, H) / 2;
+  const dpr = Math.min(1.5, devicePixelRatio || 1), W = innerWidth, H = innerHeight, far = Math.hypot(W, H) / 2;
   cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
 
   /* A warp tunnel: streaks of light that fly from the centre towards you */
   const COLORS = ['#ffffff', '#ff9d5c', '#ff7a2f', '#ffb98a', '#e85d12'];
-  const rays = Array.from({length: 260}, () => ({
+  const rays = Array.from({length: 190}, () => ({
     a: Math.random() * Math.PI * 2, d: Math.random(), v: 0.45 + Math.random() * 0.8,
     w: 0.5 + Math.random() * 2.2, c: COLORS[Math.random() * COLORS.length | 0]
   }));
-  const WARP = 1500, BURST = 1850, END = 3900;
+  const WARP = 900, BURST = 1350, END = 2500;
   let t0 = null, last = 0, raf = 0, buzzed = false;
 
   /* Phones only allow vibration after a touch (and iPhone/iPad never do), so this is best effort */
   const buzz = () => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.([30, 40, 30, 40, 220]); } catch (e) {} };
 
-  const glow = (r, inner) => {
-    const q = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, r);
+  /* the background glow is painted once and reused, so each frame only draws the streaks */
+  const back = document.createElement('canvas'); back.width = cv.width; back.height = cv.height;
+  const bg = back.getContext('2d'); bg.scale(dpr, dpr);
+  [[far, 'rgba(150,62,10,.45)'], [far * 0.3, 'rgba(255,214,184,.45)']].forEach(([r, inner]) => {
+    const q = bg.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, r);
     q.addColorStop(0, inner); q.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = q; g.fillRect(0, 0, W, H);
-  };
+    bg.fillStyle = q; bg.fillRect(0, 0, W, H);
+  });
 
   const frame = ts => {
     if (t0 === null) t0 = last = ts;
@@ -38,10 +41,9 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
     g.clearRect(0, 0, W, H);
     if (t > WARP) {
       if (!buzzed && t > BURST) { buzzed = true; buzz(); }
-      const k = Math.min(1, (t - WARP) / 900);
+      const x = Math.min(1, (t - WARP) / 700), k = x * x * (3 - 2 * x);   // eases in, no jump
       g.globalCompositeOperation = 'lighter';
-      glow(far, `rgba(150,62,10,${0.45 * k})`);
-      glow(far * 0.3, `rgba(255,214,184,${0.45 * k})`);
+      g.globalAlpha = k; g.drawImage(back, 0, 0, W, H);
       g.lineCap = 'round';
       rays.forEach(r => {
         r.d += dt * r.v * (0.25 + k * 1.5);
@@ -62,7 +64,7 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
   const done = () => {
     cancelAnimationFrame(raf);
     el.classList.add('out');
-    setTimeout(() => el.remove(), 550);
+    setTimeout(() => el.remove(), 500);
   };
   el.addEventListener('pointerup', () => { buzz(); done(); });
   raf = requestAnimationFrame(frame);
