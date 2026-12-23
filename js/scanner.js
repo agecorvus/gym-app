@@ -63,7 +63,7 @@ async function scanMachine(file) {
     const goals = DB.goals(), goal = DB.get('goalText') || 'build muscle';
     scanResult = parseScan(await askAI({
       image, json: true, maxTokens: 1500,
-      messages: [{role:'user', content:`Identify the gym machine or equipment in this photo. My goal: ${clean(goal)}. Return ONLY JSON: {"is_machine":true,"name":"common English name","muscle":"one of Chest, Back, Shoulders, Biceps, Triceps, Legs, Hamstrings, Glutes, Forearms, Abs, Cardio","secondary":["..."],"steps":["3 to 5 short how-to steps"],"mistakes":["2 or 3 common mistakes"],"type":"weight or time","sets":3,"reps":10,"match":"the closest exercise from the list below, copied exactly, or empty"}. Exercise list: ${LIBRARY.map(e => e.n).join("; ")}. If there is no gym equipment or you cannot tell, return {"is_machine":false}.`}]
+      messages: [{role:'user', content:`Identify the gym machine or equipment in this photo. My goal: ${clean(goal)}. Return ONLY JSON: {"is_machine":true,"name":"common English name","muscle":"one of Chest, Back, Shoulders, Biceps, Triceps, Legs, Hamstrings, Glutes, Forearms, Abs, Cardio","secondary":["..."],"steps":["3 to 5 short how-to steps"],"mistakes":["2 or 3 common mistakes"],"type":"weight or time","sets":3,"reps":10,"match":"the closest exercise from the list below, copied exactly, or empty"}. Exercise list: ${LIBRARY.slice(0, 170).map(e => e.n).join("; ")}. If there is no gym equipment or you cannot tell, return {"is_machine":false}.`}]
     }));
     if (!scanResult) {
       out.innerHTML = '<div class="empty-state">I could not recognise a machine.<br>Get the whole machine in the frame, with good light.</div>';

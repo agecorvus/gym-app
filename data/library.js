@@ -170,4 +170,131 @@ ek0284|Air Bike|Air Bike|Abs||Bodyweight|reps|3|15|This exercise works your abs 
 ek0113|Side Plank|Side Plank|Abs||Bodyweight|tiempo|3|40|Lay on one side of your body with your legs straight and your forearm perpendicular to your...
 ek0027|Stationary Abdominal Draw In|Stationary Abdominal Draw In|Abs|Core|Bodyweight|tiempo|3|40|Get down on a mat on your hands and knees, forming a four point rectangle or square shape.
 ek0295|Stability Ball Abdominal Crunch|Stability Ball Abdominal Crunch|Abs||Bodyweight|reps|3|15|This crunch uses a Stability Ball. The ball allows you a better range of movement because...
+ek0001|Static Neck Flexion and Extension|Static Neck Flexion and Extension|Back||Bodyweight|reps|3|12|An exercise to either build or warm-up front and back neck muscles.
+ek0002|Static Neck Side Flexion|Static Neck Side Flexion|Back||Bodyweight|reps|3|12|Stand or sit with your head in neutral position.
+ek0009|Shoulder Shrugs: Cable|Shoulder Shrugs: Cable|Back|Shoulders|Cable|peso|3|12|Attach a pulley to the lowest setting on cable machine.
+ek0017|Bent-over Lateral Cable Raises|Bent-over Lateral Cable Raises|Shoulders|Back|Cable|peso|3|12|Grasp the handle of the low pulley with your right hand.
+ek0019|Ball Wall Circles|Ball Wall Circles|Shoulders|Biceps, Triceps|Ball|reps|3|12|Stand upright with your feet shoulder width apart.
+ek0020|Back Fly's with Exercise Band|Back Fly's with Exercise Band|Shoulders|Triceps, Back|Band|reps|3|12|Place an exercise band around a post or machine at mid chest height.
+ek0022|Smith Machine Rear Deltoid Row|Smith Machine Rear Deltoid Row|Shoulders|Biceps|Smith machine|peso|3|12|This is an exercise for rear deltoid,shoulder, biceps and back strengthening.
+ek0023|Lying Rear Lateral Raise|Lying Rear Lateral Raise|Shoulders||Dumbbells|peso|3|12|Place the dumbbells at he head of the bench.
+ek0024|Rear Deltoid Row Dumbbell|Rear Deltoid Row Dumbbell|Shoulders|Biceps, Back|Dumbbells|peso|3|12|Place your right foot on the floor, rest your left knee and hand on a flat bench.
+ek0028|Rear Deltoid Row Barbell|Rear Deltoid Row Barbell|Shoulders|Biceps|Barbell|peso|3|12|Place a barbell on the floor in front of you with the resided weights attached.
+ek0033|Front Dumbbell Raise|Front Dumbbell Raise|Shoulders||Dumbbells|peso|3|12|Stand with a dumbbell in each hand with an overhand grip, your feet shoulder width apart...
+ek0034|Internal Cable Rotation|Internal Cable Rotation|Shoulders|Biceps|Cable|peso|3|12|Sit on the floor with your body close to low cable pulley.
+ek0037|Lying One Arm Rear Lateral Raise|Lying One Arm Rear Lateral Raise|Shoulders||Dumbbells|peso|3|12|Lay face down on a flat bench high enough for your arms to hang down to the floor.
+ek0039|Upright Row: Dumbbell (One Arm)|Upright Row: Dumbbell (One Arm)|Shoulders|Back|Dumbbells|peso|3|12|Stand near a post or other stable tall object.
+ek0041|Shoulder Shrugs: Smith Machine|Shoulder Shrugs: Smith Machine|Shoulders||Smith machine|peso|3|12|Place the barbell at waist height.
+ek0044|Bench Press: Bands (Incline)|Bench Press: Bands (Incline)|Chest|Biceps|Band|reps|3|12|Securely fasten the band under the leg of a flat bench, near your head.
+ek0045|Bent Arm Pullover|Bent Arm Pullover|Chest|Back, Shoulders, Triceps|Barbell|peso|3|12|Lie flat on a bench with your head hanging slightly over the end and your feet flat on the...
+ek0046|Dumbbell Bent Arm Pullover|Dumbbell Bent Arm Pullover|Chest|Shoulders, Triceps, Back|Dumbbells|peso|3|12|Lie flat on a bench with your head hanging slightly over the end and your feet flat on the...
+ek0050|Crossover with Bands|Crossover with Bands|Chest|Shoulders, Biceps|Band|reps|3|12|This is an exercise for chest, biceps and shoulder strengthening.
+ek0058|Barbell Front Raise and Pullover|Barbell Front Raise and Pullover|Chest|Triceps, Shoulders|Barbell|peso|3|12|Lie on a flat bench and grasp a barbell using a medium grip (about 15” apart).
+ek0059|Bench Press: Dumbbell (Incline, Hammer Grip)|Bench Press: Dumbbell (Incline, Hammer Grip)|Chest|Shoulders, Triceps|Dumbbells|peso|3|12|Grasp a dumbbell in each hand and lay on an incline bench set at a 45 degree angle.
+ek0063|Incline Fly's with a Twist|Incline Fly's with a Twist|Chest|Shoulders|Dumbbells|peso|3|12|Lie on an incline bench set at a 45 degree angle with a dumbbell in each hand and your feet...
+ek0064|Wide Grip Decline Barbell Pullover|Wide Grip Decline Barbell Pullover|Chest||Barbell|peso|3|12|Lie on a decline bench with your feet higher than your head and your feet firmly on the ground.
+ek0067|Barbell Neck Press|Barbell Neck Press|Chest|Biceps|Barbell|peso|3|12|Lie on a flat bench with you feet planted firmly on the floor.
+ek0068|Bench Press: Dumbbell (One Arm)|Bench Press: Dumbbell (One Arm)|Chest|Triceps, Shoulders|Dumbbells|peso|3|12|Lie flat on a bench with your feet placed firmly on the floor and your abs drawn in.
+ek0069|Push Up: Bosu Ball|Push Up: Bosu Ball|Chest|Shoulders, Triceps|Ball|reps|3|12|Place the Bosu ball flat side down on the floor.
+ek0070|One Arm Barbell Floor Press|One Arm Barbell Floor Press|Chest|Triceps|Barbell|peso|3|12|Lie flat on your back with your knees bent and your feet firmly on the floor.
+ek0071|One Arm Flat Bench Fly's|One Arm Flat Bench Fly's|Chest||Dumbbells|peso|3|12|Lie on a flat bench with your free hand holding the bench.
+ek0072|One Armed Biased Push Up|One Armed Biased Push Up|Chest|Triceps, Shoulders|Ball|reps|3|12|Arrange the ball so that as you begin the exercise, one hand on the Bosu ball and the other...
+ek0075|Push Up: Bench (Feet Elevated)|Push Up: Bench (Feet Elevated)|Chest|Triceps, Shoulders|Bodyweight|reps|3|12|Place your feet on a bench at least 18” off the ground.
+ek0076|Push Up: Exercise ball|Push Up: Exercise ball|Chest|Triceps, Shoulders|Ball|reps|3|12|Place your feet and shins flat on an Exercise Ball.
+ek0083|Bench Press: Barbell (Decline, Wide Grip)|Bench Press: Barbell (Decline, Wide Grip)|Chest|Triceps, Shoulders|Barbell|peso|3|12|Lie on a decline bench with your head lower than your feet.
+ek0090|Narrow Parallel Grip Chin-ups|Narrow Parallel Grip Chin-ups|Shoulders|Back|Bodyweight|reps|3|12|Grasp the bar with an supinated (overhand) grip so that your palms are facing.
+ek0091|Wide Grip Chin Up|Wide Grip Chin Up|Back|Biceps|Bodyweight|reps|3|12|Grasp a chin up bar with a slightly wider than shoulder width grip.
+ek0094|Upright Band Rows|Upright Band Rows|Back|Triceps, Shoulders|Band|reps|3|12|Stand on the band so that the handles are level with your upper thigh.
+ek0095|Pull Down: Underhand|Pull Down: Underhand|Back|Biceps|Cable|peso|3|12|Sitting upright with your abs drawn in grasp a Pull Down bar with and underhand grip...
+ek0098|Pullover On Stability Ball With Weight|Pullover On Stability Ball With Weight|Shoulders|Back|Dumbbells|peso|3|12|Grasp a Barbell or Dumbbell and sit on a Ball with your feet firmly placed on the floor.
+ek0100|Dead Lifts: Smith Machine|Dead Lifts: Smith Machine|Back|Hamstrings, Legs|Smith machine|peso|3|12|Stand with your feet shoulder width apart so that your feet are under the bar.
+ek0102|Good Mornings: Smith Machine|Good Mornings: Smith Machine|Back|Hamstrings|Smith machine|peso|3|12|Place a barbell across your shoulders.
+ek0104|Back Extension on Stability Ball|Back Extension on Stability Ball|Back|Hamstrings|Ball|reps|3|12|Lie prone (on your stomach) on a Stability Ball with your toes firmly planted on the floor...
+ek0114|Lunges: Barbell|Lunges: Barbell|Hamstrings|Glutes, Legs|Barbell|peso|3|12|Start by placing a barbell across your upper back, using a grip slightly wider than your...
+ek0125|Hack Squat: Barbell|Hack Squat: Barbell|Legs|Hamstrings|Barbell|peso|3|12|This is another variation of the basic Squat that focuses primarily on the quadriceps or...
+ek0126|Smith Machine Hack Squat|Smith Machine Hack Squat|Legs|Hamstrings, Glutes|Smith machine|peso|3|12|This is another variation of the basic Squat that focuses primarily on the quadriceps, or...
+ek0130|Squats: Dumbbells|Squats: Dumbbells|Legs|Hamstrings|Dumbbells|peso|3|12|This is a great overall exercise for the lower body that uses dumbbells instead of a barbell.
+ek0131|Side Squats: Barbell|Side Squats: Barbell|Legs|Hamstrings|Barbell|peso|3|12|Place a barbell on your shoulders and grasp it with a wide grip.
+ek0132|Single Leg Squat with Barbell|Single Leg Squat with Barbell|Legs|Hamstrings|Barbell|peso|3|12|This is an advanced exercise and modification of the basic squat.
+ek0135|Hip Adduction|Hip Adduction|Legs||Cable|peso|3|12|Stand alongside a cable pulley stack and attach a cuff to the pulley and your ankle.
+ek0136|Squats: Dumbbells (to Bench)|Squats: Dumbbells (to Bench)|Legs|Hamstrings, Glutes|Dumbbells|peso|3|12|This is a great overall exercise for the lower body.
+ek0139|Front Squat to Bench with Barbells|Front Squat to Bench with Barbells|Legs|Hamstrings|Barbell|peso|3|12|The Front Squat works the same muscles as the rear squat without placing the weight of the...
+ek0140|Iron Cross: Dumbbell|Iron Cross: Dumbbell|Legs|Back, Glutes, Shoulders, Hamstrings|Dumbbells|peso|3|12|With a dumbbell in each hand, stand in a low squat stance, your feet shoulder width arms...
+ek0141|Jefferson Squats: Barbell|Jefferson Squats: Barbell|Hamstrings||Barbell|peso|3|12|This is a rarely used exercise which is without question one of the best exercises for...
+ek0144|Lying Squat|Lying Squat|Legs|Hamstrings|Machine|peso|3|12|Adjust the shoulder rack of the machine so that your feet comfortably reach the crosspiece...
+ek0145|Narrow Stance Hack Squats|Narrow Stance Hack Squats|Legs|Hamstrings|Machine|peso|3|12|Like the Hack Squat, this exercise works the muscles of the leg.
+ek0146|Narrow Stance Squat with Barbell|Narrow Stance Squat with Barbell|Legs|Glutes, Hamstrings|Barbell|peso|3|12|A great overall exercise for the lower body.
+ek0147|One Leg Squat with Barbell|One Leg Squat with Barbell|Legs|Hamstrings, Glutes|Barbell|peso|3|12|The One Leg Squat isolates the muscles of the leg for optimal exercise.
+ek0148|One Arm Snatch with Barbell|One Arm Snatch with Barbell|Legs|Shoulders, Hamstrings, Back, Abs|Barbell|peso|3|12|This is an advanced exercise that works most of the muscles of the body.
+ek0150|Dead Lift: Barbell (One Arm Side)|Dead Lift: Barbell (One Arm Side)|Legs|Abs, Glutes, Hamstrings|Barbell|peso|3|12|This is an advanced exercise that works most of the muscles of the body.
+ek0152|Pile Squat with Dumbbell|Pile Squat with Dumbbell|Legs|Hamstrings|Dumbbells|peso|3|12|Stand with your feet 2-4 inches wider than your shoulders, with your toes pointed out at a...
+ek0154|Speed Squats: Barbell|Speed Squats: Barbell|Legs|Glutes, Hamstrings|Barbell|peso|3|12|This version of the squat uses an empty barbell and moves at a faster pace than the...
+ek0155|Squats: Exercise Bands|Squats: Exercise Bands|Legs|Glutes, Hamstrings|Band|reps|3|12|Stand with your feet on the exercise bands with your feet shoulder width apart.
+ek0160|Wide Stance Squat with Barbell|Wide Stance Squat with Barbell|Legs|Hamstrings|Barbell|peso|3|12|Lifting a barbell off of a weight rack, position it on your shoulders.
+ek0161|Zecher Squats|Zecher Squats|Legs|Glutes, Hamstrings|Barbell|peso|3|12|This variation of squat is similar to a Front Squat, it works to build the upper muscles of...
+ek0163|Incline Pushdown with Cable|Incline Pushdown with Cable|Triceps||Cable|peso|3|12|This exercise uses cables to isolate and work the triceps (muscles on the back of the arms).
+ek0164|Triceps Extension: Cable (Incline)|Triceps Extension: Cable (Incline)|Triceps||Cable|peso|3|12|This exercise uses cables to isolate and work the triceps (muscles on the back of the arms).
+ek0168|Decline Close Grip Bench to Skull Crusher|Decline Close Grip Bench to Skull Crusher|Triceps|Chest|Barbell|peso|3|12|Lay with your back on a flat bench.
+ek0169|Triceps Extension: Dumbbell (Decline)|Triceps Extension: Dumbbell (Decline)|Triceps||Dumbbells|peso|3|12|Lay face up on a decline bench with a dumbbell in each hand.
+ek0170|Triceps Extension: EZ Bar Barbell (Decline)|Triceps Extension: EZ Bar Barbell (Decline)|Triceps||Barbell|peso|3|12|Lay face up on a decline bench and grasp an EZ Bar (Curved Barbell).
+ek0174|Triceps Extension: Barbell (Incline)|Triceps Extension: Barbell (Incline)|Triceps||Barbell|peso|3|12|Grasp a barbell with a close grip (4-6 inches apart).
+ek0176|Kneeling Triceps Concentration Extension with Cable|Kneeling Triceps Concentration Extension with Cable|Triceps||Cable|peso|3|12|Attach a stirrup handle to a cable pulley and adjust the pulley up high.
+ek0178|Triceps Extension: Cable (Low)|Triceps Extension: Cable (Low)|Triceps||Cable|peso|3|12|Attach a rope to the cable pulley at of a seated row station.
+ek0179|Triceps Extension: Barbell (Lying, Close Grip, Behind the Head)|Triceps Extension: Barbell (Lying, Close Grip, Behind the Head)|Triceps||Barbell|peso|3|12|You can use a barbell or EZ (curl) bar to further concentrate the benefit to your triceps.
+ek0180|Lying Close Grip Triceps Press to Chin with Barbell|Lying Close Grip Triceps Press to Chin with Barbell|Triceps||Barbell|peso|3|12|Lie on a flat bench on your back, with your head at one end.
+ek0182|Triceps Extension: Dumbbell (Lying, Across Face)|Triceps Extension: Dumbbell (Lying, Across Face)|Triceps||Dumbbells|peso|3|12|This is an advanced exercise and should be avoided by beginners.
+ek0184|Triceps Extension: Dumbbell (Lying Two Arm)|Triceps Extension: Dumbbell (Lying Two Arm)|Triceps||Dumbbells|peso|3|12|Lie flat on a bench, on your back, with your head at one end.
+ek0185|Old School Reverse Extensions|Old School Reverse Extensions|Triceps||Barbell|peso|3|12|Lie down on a bench, on your back, with your head at one end.
+ek0186|Triceps Extension: Dumbbell (Single Arm, Pronated)|Triceps Extension: Dumbbell (Single Arm, Pronated)|Triceps||Dumbbells|peso|3|12|This is an advanced exercise to isolate and work the tricep (back of the arm) muscles.
+ek0187|Triceps Extension: Dumbbell (Single Arm, Supinated)|Triceps Extension: Dumbbell (Single Arm, Supinated)|Triceps||Dumbbells|peso|3|12|Lie flat in a bench with your head at one end and your feet placed firmly on the floor.
+ek0190|Bench Press: Barbell (Reverse Triceps)|Bench Press: Barbell (Reverse Triceps)|Triceps|Chest|Barbell|peso|3|12|Lie on a flat bench with your head at one end and your feet placed firmly on the floor.
+ek0191|Triceps Extension: Dumbbell (Seated, One Arm)|Triceps Extension: Dumbbell (Seated, One Arm)|Triceps||Dumbbells|peso|3|12|Sit on the edge of a bench with your feet flat on the floor.
+ek0194|Seated Triceps Press with Dumbbell|Seated Triceps Press with Dumbbell|Triceps||Dumbbells|peso|3|12|Sit on a short, straight backed bench with your feet planted firmly on the floor.
+ek0196|Triceps Extension: Dumbbell (Bent-Over, One Arm)|Triceps Extension: Dumbbell (Bent-Over, One Arm)|Triceps||Dumbbells|peso|3|12|Stand with your feet shoulder width apart, your abs drawn in and your back straight as you...
+ek0197|Triceps Extension: Dumbbell (Bent-Over, Two Arm)|Triceps Extension: Dumbbell (Bent-Over, Two Arm)|Triceps||Dumbbells|peso|3|12|Stand with your feet shoulder width apart, your abs drawn in and your back straight as you...
+ek0198|Triceps Extension: Dumbbell (Standing)|Triceps Extension: Dumbbell (Standing)|Triceps||Dumbbells|peso|3|12|Stand with your feet shoulder width apart, your back straight and your abs drawn in.
+ek0199|Triceps Extension: Cable (One Arm, Low-Pulley)|Triceps Extension: Cable (One Arm, Low-Pulley)|Triceps||Cable|peso|3|12|Attach a handle to a low cable pulley machine.
+ek0202|Triceps Extension: Towel (Standing)|Triceps Extension: Towel (Standing)|Triceps||Bodyweight|reps|3|12|Stand with your feet shoulder width apart, your back straight and your abs drawn in.
+ek0203|Tate Press with Dumbbell|Tate Press with Dumbbell|Triceps||Dumbbells|peso|3|12|Lay flat on a bench with your head at one end and your feet firmly planted on the floor.
+ek0208|Weighted Ball Side Bend|Weighted Ball Side Bend|Abs||Ball|reps|3|15|This exercise use a Stability Ball instead of a bench.
+ek0209|Triceps Extension: Dumbbell (Incline)|Triceps Extension: Dumbbell (Incline)|Triceps|Shoulders|Dumbbells|peso|3|12|Grasp a dumbbell in each hand and lie against an incline bench, face up with your feet...
+ek0215|Lying Incline Curl with Barbell|Lying Incline Curl with Barbell|Biceps||Barbell|peso|3|12|This exercise uses an incline bench to change your body’s position as you perform Biceps Curls.
+ek0219|Close Grip Standing Biceps Curls with Barbell|Close Grip Standing Biceps Curls with Barbell|Biceps|Forearms|Barbell|peso|3|12|Stand with your feet shoulder width apart, your knees slightly bent and your abs drawn in.
+ek0228|Flexor Incline Curls with Dumbbell|Flexor Incline Curls with Dumbbell|Biceps||Dumbbells|peso|3|12|Sit on an incline bench with your feet firmly on the floor in front of you.
+ek0231|Incline Inner Biceps Curl with Dumbbell|Incline Inner Biceps Curl with Dumbbell|Biceps||Dumbbells|peso|3|12|This exercise uses an incline bench and twist to more to change your body’s position as you...
+ek0233|Lying Close Grip Biceps Curls with Cable|Lying Close Grip Biceps Curls with Cable|Biceps||Cable|peso|3|12|Place a flat bench under a cable weight stack and attach a flat bar to the pulley.
+ek0234|Lying High Bench Biceps Curl with Barbell|Lying High Bench Biceps Curl with Barbell|Biceps||Barbell|peso|3|12|With this exercise your lay face down to isolate your biceps.
+ek0235|Lying Supine Biceps Curl with Dumbbell|Lying Supine Biceps Curl with Dumbbell|Biceps||Dumbbells|peso|3|12|This is another biceps exercise where you lay down to isolate the muscles you are working.
+ek0240|Preacher Curl: Dumbbell (Hammer)|Preacher Curl: Dumbbell (Hammer)|Biceps||Dumbbells|peso|3|12|Adjust the seat of the bench so that your arms are level with the top of the bench.
+ek0241|Reverse Plate Curls with Weight|Reverse Plate Curls with Weight|Biceps|Forearms|Plate|peso|3|12|Stand with your feet shoulder width apart, your knees slightly bent and your abs drawn in.
+ek0242|Seated Close Grip Concentration Curls with Barbell|Seated Close Grip Concentration Curls with Barbell|Biceps||Barbell|peso|3|12|Concentration exercises limit your range of movement to increase the effectiveness of the...
+ek0246|Standing Inner Biceps Curl with Dumbbell|Standing Inner Biceps Curl with Dumbbell|Biceps|Forearms|Dumbbells|peso|3|12|Stand with your feet shoulder width apart, your knees slightly bent and your abs drawn in.
+ek0247|Standing One Arm Bicep Curl with Cable|Standing One Arm Bicep Curl with Cable|Biceps|Forearms|Cable|peso|3|12|This is a single arm version of a bicep cable curl.
+ek0248|Standing One Arm Curl Over Incline Bench with Dumbbell|Standing One Arm Curl Over Incline Bench with Dumbbell|Biceps|Forearms|Dumbbells|peso|3|12|This exercise is a great alternative to the Preacher Curl.
+ek0249|Preacher Curl: Dumbbell (Two Arm)|Preacher Curl: Dumbbell (Two Arm)|Biceps|Forearms|Dumbbells|peso|3|12|A Preacher Curl uses a special bench to support the triceps and isolate the biceps to build...
+ek0250|Wide Grip Standing Biceps Curl with Barbell|Wide Grip Standing Biceps Curl with Barbell|Biceps|Forearms|Barbell|peso|3|12|This is a wide grip version of a biceps curl.
+ek0252|Preacher Curl: Dumbbell (Zottman)|Preacher Curl: Dumbbell (Zottman)|Biceps|Forearms|Dumbbells|peso|3|12|Sit at a Preacher Curl Bench.
+ek0254|One Arm Bicep Curl with Olympic Bar or Barbell|One Arm Bicep Curl with Olympic Bar or Barbell|Biceps|Forearms|Barbell|peso|3|12|Stand with your feet shoulder width apart and your knees slightly bent.
+ek0255|Biceps Curl: Stability Ball with Dumbbell (seated)|Biceps Curl: Stability Ball with Dumbbell (seated)|Biceps|Forearms|Dumbbells|peso|3|12|This version of a biceps curl uses a Stability Ball.
+ek0256|Biceps Curl: Squat with Dumbbell|Biceps Curl: Squat with Dumbbell|Biceps|Hamstrings, Glutes|Dumbbells|peso|3|12|This exercise combines a squat with a curl to effectively work the entire body.
+ek0257|Biceps Curl: Dumbbell (Reverse)|Biceps Curl: Dumbbell (Reverse)|Biceps|Forearms|Dumbbells|peso|3|12|Stand with your feet shoulder width apart, your knees slightly bent and your abs drawn in.
+ek0258|One Arm Bicep Concentration on Stability Ball with Dumbbell|One Arm Bicep Concentration on Stability Ball with Dumbbell|Biceps|Forearms|Dumbbells|peso|3|12|Grasp a dumbbell in one hand and sit on a Stability Ball with your feet wide apart.
+ek0259|Dead Lift: Barbell (Biceps Curl)|Dead Lift: Barbell (Biceps Curl)|Biceps|Legs, Back, Hamstrings|Barbell|peso|3|12|This is an advanced exercise.
+ek0260|Biceps Curl: Stability Ball with Dumbbell (Overhead Extension)|Biceps Curl: Stability Ball with Dumbbell (Overhead Extension)|Triceps|Forearms, Biceps|Dumbbells|peso|3|12|This is an advanced exercise.
+ek0261|Quick Alternating Biceps Curls with Band|Quick Alternating Biceps Curls with Band|Biceps|Triceps|Band|reps|3|12|Place a bungy under your feet and hold the handles palms forward in your hands.
+ek0262|Biceps Curl: Medicine Ball (Lunge, Bowling Motion)|Biceps Curl: Medicine Ball (Lunge, Bowling Motion)|Biceps|Legs, Triceps, Hamstrings, Glutes|Ball|reps|3|12|Hold a Medicine Ball in one hand with your palms facing up at shoulder height.
+ek0263|Biceps Curl: Stability Ball with Dumbbell (leg raised)|Biceps Curl: Stability Ball with Dumbbell (leg raised)|Biceps|Hamstrings, Forearms, Legs|Dumbbells|peso|3|12|Grasp a dumbbell in each hand with a palms up grip.
+ek0264|Lateral Lunge with Bicep Curl with Dumbbell|Lateral Lunge with Bicep Curl with Dumbbell|Legs|Forearms, Hamstrings, Glutes, Biceps|Dumbbells|peso|3|12|Grasp a dumbbell in each hand with your palms facing up.
+ek0265|Forward Lunge with Bicep Curl using Dumbbell|Forward Lunge with Bicep Curl using Dumbbell|Biceps|Legs, Forearms, Hamstrings, Glutes|Dumbbells|peso|3|12|Grasp a dumbbell in each hand with your palms facing up.
+ek0266|Step Up: Dumbbell (Bicep Curl, Single Leg Balance)|Step Up: Dumbbell (Bicep Curl, Single Leg Balance)|Biceps|Legs, Forearms, Hamstrings, Glutes|Dumbbells|peso|3|12|This is an advanced exercise.
+ek0267|Medicine Ball Biceps Curl on Stability Ball|Medicine Ball Biceps Curl on Stability Ball|Biceps|Forearms|Ball|reps|3|12|Sit on a Stability Ball with your feet firmly on the floor in front of you.
+ek0268|Stork Stance Bicep Curl with Dumbbells|Stork Stance Bicep Curl with Dumbbells|Biceps|Legs, Hamstrings, Glutes, Triceps|Dumbbells|peso|3|12|Grasp a pair of dumbbells in each hand, palms facing up.
+ek0269|Biceps Curl: V-Sit on Dome with Dumbbells|Biceps Curl: V-Sit on Dome with Dumbbells|Biceps|Abs|Dumbbells|peso|3|12|This exercise uses a Dome (or Bosu) as a seat forcing you to engage and contract your abs...
+ek0270|Ankle Circles|Ankle Circles|Legs||Bodyweight|reps|3|12|Stand on one foot near a chair or wall for support.
+ek0274|Calf Raises with Band|Calf Raises with Band|Legs||Band|reps|3|12|This exercise uses a band to create resistance.
+ek0277|Knee Circles|Knee Circles|Legs|Hamstrings|Bodyweight|reps|3|12|Stand with your feet a little closer than shoulder width apart.
+ek0278|Rocking Standing Calf Raise with Barbell|Rocking Standing Calf Raise with Barbell|Legs||Barbell|peso|3|12|Stand with a bar across your shoulders.
+ek0280|Smith Machine Reverse Calf Raises|Smith Machine Reverse Calf Raises|Legs||Smith machine|peso|3|12|Place a block or low box under the bar at a Smith Machine.
+ek0290|Crunches with Legs on Stability Ball|Crunches with Legs on Stability Ball|Abs||Ball|reps|3|15|Lie on your back and place your feet up on a stability ball.
+ek0296|Exercise Ball Pull In|Exercise Ball Pull In|Abs||Ball|reps|3|15|Lay down as if you were performing a pushup.
 `.trim().split('\n').map(l => { const [key,n,es,g,sec,eq,t,s,r,tip] = l.split('|'); return {key,n,es,g,sec,eq,t,s:+s,r:+r,tip}; });
