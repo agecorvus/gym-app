@@ -110,7 +110,7 @@ function buildCard(ex, dc) {
       <div class="ec-info">
         <div class="ec-name" onclick="openModal('${ex.id}')">${ex.n}</div>
         <div class="ec-meta">
-          <span>${ex.s} × ${ex.r||'max'}</span>
+          <span>${ex.s} × ${timed && ex.r >= 120 ? Math.round(ex.r / 60) + ' min' : ex.r||'max'}</span>
           ${ex.nota?`<span class="ec-nota">${ex.nota}</span>`:''}
         </div>
       </div>

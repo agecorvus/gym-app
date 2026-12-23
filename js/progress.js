@@ -105,8 +105,8 @@ function refreshProg() {
    CALENDAR
 ══════════════════════════════════════════════════════════════ */
 function renderCalendar() {
-  const monthNames = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
-  document.getElementById('cal-month').textContent = monthNames[calMonth]+' '+calYear;
+  const month = new Date(calYear, calMonth, 1).toLocaleDateString([LANG_CODE && LANG_CODE !== 'en' ? LANG_CODE : 'en-GB', 'en-GB'], {month:'long', year:'numeric'});
+  document.getElementById('cal-month').textContent = month.charAt(0).toUpperCase() + month.slice(1);
 
   const firstDay = new Date(calYear, calMonth, 1).getDay();
   const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();

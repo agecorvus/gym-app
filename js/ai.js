@@ -74,6 +74,7 @@ async function sendChat() {
     const text = await askAI({system: systemPrompt, messages: chatHistory.slice(-12), maxTokens: 600});
     chatHistory.push({role:'assistant', content: text});
     hideTyping();
+    rememberChat('user', msg);
 
     // Check if food analysis
     try {
@@ -81,18 +82,20 @@ async function sendChat() {
       const json = JSON.parse(clean);
       if (json.food_analysis) {
         showFoodAnalysis(json);
+        rememberChat('ai', `🍽 ${clean_(json.name)} · ${Math.round(+json.kcal || 0)} kcal`);
         return;
       }
       if (json.set_goals) {
         const ok = (v, lo, hi, d) => (isFinite(+v) && +v >= lo) ? Math.min(+v, hi) : d;
         const g = {k: Math.round(ok(json.kcal, 500, 10000, goals.k)), p: Math.round(ok(json.prot, 10, 500, goals.p)), w: ok(json.water, 0.5, 10, goals.w)};
         DB.set('goals', g); refreshNutr();
-        appendMsg(`✓ Goals updated in Nutrition: ${g.k} kcal, ${g.p} g protein, ${g.w} L water.`, 'ai');
+        const done = `✓ Goals updated in Nutrition: ${g.k} kcal, ${g.p} g protein, ${g.w} L water.`;
+        appendMsg(done, 'ai'); rememberChat('ai', done);
         return;
       }
     } catch(e) {}
 
-    appendMsg(text, 'ai');
+    appendMsg(text, 'ai'); rememberChat('ai', text);
   } catch(e) {
     hideTyping();
     chatHistory.pop(); // drop the unanswered user message
@@ -180,9 +183,9 @@ function addFromAI(name, k, p, f, c, btn) {
   toast('✓ '+name+' added to your log', 'l');
 }
 
-function appendMsg(text, who) {
+function appendMsg(text, who, at) {
   const container = document.getElementById('chat-messages');
-  const time = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+  const time = new Date(at || Date.now()).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
   const el = document.createElement('div');
   el.className = `msg ${who}`;
   if (who === 'ai') {
@@ -193,6 +196,30 @@ function appendMsg(text, who) {
   container.appendChild(el);
   scrollChat();
 }
+
+/* The conversation is kept on the device and, when signed in, saved with the account */
+const CHAT_KEEP = 60;
+function clean_(t) { return String(t || 'Meal').slice(0, 60); }
+function rememberChat(who, text) {
+  const log = DB.get('chatlog') || [];
+  log.push({w: who, t: String(text).slice(0, 2000), at: Date.now()});
+  DB.set('chatlog', log.slice(-CHAT_KEEP));
+}
+function restoreChat() {
+  const log = DB.get('chatlog');
+  if (!Array.isArray(log)) return;
+  log.forEach(m => {
+    const who = m.w === 'user' ? 'user' : 'ai';
+    appendMsg(String(m.t), who, m.at);
+    chatHistory.push({role: who === 'user' ? 'user' : 'assistant', content: String(m.t)});
+  });
+}
+function clearChat() {
+  if (!confirm('Delete the chat history?')) return;
+  DB.del('chatlog'); chatHistory = [];
+  document.querySelectorAll('#chat-messages .msg:not(:first-child)').forEach(m => m.remove());
+}
+restoreChat();
 
 function showTyping() {
   const container = document.getElementById('chat-messages');

@@ -537,28 +537,29 @@ async function translateTo(code) {
   }
 }
 
-function fillLangSelect() {
+function fillLangSelect(query = '') {
   const sel = document.getElementById('lang-sel');
+  const q = query.trim().toLowerCase();
   const add = (parent, code, label) => parent.appendChild(Object.assign(document.createElement('option'), {value: code, textContent: label}));
-  const group = label => sel.appendChild(Object.assign(document.createElement('optgroup'), {label}));
+  // rows: [code, label, extra words to search]
+  const group = (label, rows) => {
+    const hits = rows.filter(([code, name, extra]) => !q || (name + ' ' + extra + ' ' + code).toLowerCase().includes(q))
+      .sort((a, b) => a[1].localeCompare(b[1]));
+    if (!hits.length) return 0;
+    const g = sel.appendChild(Object.assign(document.createElement('optgroup'), {label}));
+    hits.forEach(([code, name]) => add(g, code, name));
+    return hits.length;
+  };
   sel.textContent = '';
-  const ready = group('Ready');
-  Object.entries(LANGS).forEach(([code, name]) => add(ready, code, name));
-  const ai = group('Translated by AI');
-  LANGUAGES.filter(([code]) => !Object.hasOwn(LANGS, code)).forEach(([code, native, english]) => add(ai, code, native === english ? english : english + ' · ' + native));
-  if (LANG === 'custom' && !CUSTOM.code) add(ai, '', CUSTOM.name);   // saved before languages had codes
+  const english = Object.fromEntries(LANGUAGES.map(l => [l[0], l[2]]));
+  const ai = LANGUAGES.filter(([code]) => !Object.hasOwn(LANGS, code)).map(([code, native, en]) => [code, native === en ? en : en + ' · ' + native, '']);
+  if (LANG === 'custom' && !CUSTOM.code) ai.push(['', CUSTOM.name, '']);   // saved before languages had codes
+  const found = group('Ready', Object.entries(LANGS).map(([code, name]) => [code, name, english[code] || ''])) + group('Translated by AI', ai);
   sel.value = LANG_CODE;
-  showStored(sel, ready, ai);
-}
-
-/* Languages already in the database move up to the "Ready" group */
-async function showStored(sel, ready, ai) {
-  try {
-    const {ready: codes} = await (await fetch('/api/lang')).json();
-    const stored = new Set(codes);
-    [...ai.children].filter(o => stored.has(o.value)).forEach(o => ready.appendChild(o));
-    sel.value = LANG_CODE;
-  } catch (e) {}
+  if (q) {   // a first neutral line, so that picking the only match still counts as a change
+    sel.prepend(Object.assign(document.createElement('option'), {value: '-', textContent: '🔍 ' + found, disabled: true}));
+    sel.value = '-';
+  }
 }
 
 function translateNode(node) {

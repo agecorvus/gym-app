@@ -364,6 +364,7 @@
       <div class="chat-status-dot"></div>
       <span>Online</span>
     </div>
+    <button class="modal-x" onclick="clearChat()" title="Delete the chat history" aria-label="Delete the chat history">🗑</button>
     <button class="modal-x" onclick="toggleChat()">✕</button>
   </div>
   <label class="coach-row"><input type="checkbox" id="coach-on"> <span>Coach mode: send my routine, lifts and goals to the AI (Google Gemini)</span></label>
@@ -494,6 +495,7 @@
       <!-- Language -->
       <div class="sf" id="sec-lang">
         <div class="sf-lbl">Language</div>
+        <input class="inp" id="lang-search" type="search" placeholder="🔍" aria-label="Search language" autocomplete="off" oninput="fillLangSelect(this.value)">
         <select class="inp" id="lang-sel" onchange="setLang(this.value)"></select>
       </div>
 

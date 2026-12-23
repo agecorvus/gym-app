@@ -443,3 +443,5 @@ input::placeholder, textarea::placeholder { color:var(--muted2); font-weight:400
 .gif-view .scene { max-height:100%; }
 .scan-vis { position:relative; width:100%; max-width:240px; aspect-ratio:1; margin:10px auto; border-radius:14px; overflow:hidden; background:#fff; }
 .scan-vis { height:auto; }
+
+#lang-search { margin-bottom: 8px; }
