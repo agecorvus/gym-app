@@ -282,6 +282,7 @@ const GEN = new Set([
   'ab crunch machine', 'arnold press', 'assisted pull-up machine', 'bulgarian split squat',
   'burpees', 'cable lateral raise', 'chest-supported row machine',
   'dead hang', 'dumbbell romanian deadlift', 'elliptical', 'face pull',
+  "farmer's walk", 'goblet squat',
 ]);
 
 function artId(name) {
