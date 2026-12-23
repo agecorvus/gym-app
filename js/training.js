@@ -312,8 +312,8 @@ function openModal(eid) {
   document.getElementById('gif-view').innerHTML = exVisual(ex.n);
 
   // Tags
-  const tags = `<span class="m-tag ac">${ex.s} sets</span>
-    ${ex.r ? `<span class="m-tag ac">${ex.t==='tiempo' && ex.r >= 120 ? Math.round(ex.r/60)+' min' : ex.r+' '+(ex.t==='tiempo'?'sec':'reps')}</span>` : ''}
+  const tags = `<span class="m-tag ac">${ex.s} <span>sets</span></span>
+    ${ex.r ? `<span class="m-tag ac">${ex.t==='tiempo' && ex.r >= 120 ? Math.round(ex.r/60)+' min' : ex.r+' <span>'+(ex.t==='tiempo'?'sec':'reps')+'</span>'}</span>` : ''}
     <span class="m-tag">${ex.g}</span>
     ${ex.nota ? `<span class="m-tag or">${ex.nota}</span>` : ''}
     ${ex.kcal ? `<span class="m-tag cy">~${ex.kcal} kcal</span>` : ''}`;

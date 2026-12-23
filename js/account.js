@@ -2,7 +2,7 @@
    ACCOUNTS — log in / sign up, cloud sync through the Worker (D1)
    The app still works without an account (data stays on the device).
 ══════════════════════════════════════════════════════════════ */
-const ACCT_LOCAL = ['gymapp_token', 'gymapp_user', 'acct-seen', 'gymapp_cid', 'gymapp_synced', 'apiKey'];  // never synced
+const ACCT_LOCAL = ['gymapp_token', 'gymapp_user', 'acct-seen', 'gymapp_cid', 'gymapp_synced', 'apiKey', 'lang', 'langCustom', 'langPartial'];  // never synced: the language belongs to each device
 let acctMode = 'login', acctTimer = null, acctBusy = false;
 
 function acctToken() { return localStorage.getItem('gymapp_token'); }
@@ -29,7 +29,7 @@ function acctPush() {
 function acctStamp(t) { if (t) localStorage.setItem('gymapp_synced', String(t)); }
 function acctApply(cloud) {
   acctSyncKeys().forEach(k => localStorage.removeItem(k));
-  Object.entries(cloud.data).forEach(([k, v]) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)));
+  Object.entries(cloud.data).forEach(([k, v]) => ACCT_LOCAL.includes(k) || localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)));
   localStorage.setItem('acct-seen', '1');
   acctStamp(cloud.updated);
 }

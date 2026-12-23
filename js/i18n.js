@@ -2,6 +2,8 @@
    LANGUAGE — English is the source; Spanish is an optional overlay
 ══════════════════════════════════════════════════════════════ */
 const ES = {
+ "sets": "series",
+ "reps": "repeticiones",
  "History": "Historial",
  "Best estimated 1RM": "Mejor 1RM estimado",
  "Log a weight and it will show up here.": "Apunta un peso y saldrá aquí.",
