@@ -577,6 +577,9 @@ function applyDict() {
   if (LANG_CODE) document.documentElement.lang = LANG_CODE;
   if (RTL_LANGS.includes(LANG_CODE)) document.documentElement.dir = 'rtl';
   translateNode(document.body);
+  // the welcome bubble is app text; other chat messages are never translated
+  const hello = document.querySelector('#chat-messages .msg-bubble');
+  if (hello && Object.hasOwn(DICT, hello.textContent.trim())) { hello.textContent = DICT[hello.textContent.trim()]; hello.dir = 'auto'; }
   new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? translateNode(m.target) : m.addedNodes.forEach(translateNode)))
     .observe(document.body, {childList: true, subtree: true, characterData: true});
 }
