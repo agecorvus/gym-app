@@ -251,7 +251,7 @@
       <div class="stats-grid">
         <div class="stat-box" data-icon="✅"><div class="stat-n" style="color:var(--ac-text)" id="p-done">0</div><div class="stat-l">Completed</div><div class="stat-d" id="p-done-d"></div></div>
         <div class="stat-box" data-icon="📊"><div class="stat-n" style="font-size:36px;color:var(--ac-text)" id="p-adh">0%</div><div class="stat-l">Adherence</div></div>
-        <div class="stat-box" data-icon="⚡"><div class="stat-n" style="font-size:30px;color:var(--orange)" id="p-vol">—</div><div class="stat-l">Volume kg</div></div>
+        <div class="stat-box" data-icon="⚡"><div class="stat-n" style="font-size:30px;color:var(--orange)" id="p-vol">—</div><div class="stat-l" id="lbl-vol">Volume kg</div></div>
         <div class="stat-box" data-icon="⏱"><div class="stat-n" style="font-size:30px;color:var(--purple)" id="p-time">—</div><div class="stat-l">Total time</div></div>
       </div>
 
@@ -467,8 +467,17 @@
         <div class="sf-row-2">
           <input class="sf-inp" type="number" id="s-weight" placeholder="75" min="30" max="300" inputmode="decimal">
           <input class="sf-inp" type="number" id="s-height" placeholder="175" min="100" max="250" inputmode="decimal">
+          <div id="s-ftin" style="display:flex;gap:7px;min-width:0" hidden>
+            <input class="sf-inp" style="min-width:0" type="number" id="s-ft" placeholder="ft" min="3" max="8" inputmode="numeric" aria-label="feet">
+            <input class="sf-inp" style="min-width:0" type="number" id="s-in" placeholder="in" min="0" max="11" inputmode="numeric" aria-label="inches">
+          </div>
         </div>
-        <div class="sf-hint sf-row-2"><span>Weight (kg)</span><span>Height (cm)</span></div>
+        <div class="sf-hint sf-row-2"><span id="lbl-weight">Weight (kg)</span><span id="lbl-height">Height (cm)</span></div>
+        <div style="display:flex;gap:7px;align-items:center;margin:4px 0 10px">
+          <span class="sf-hint" style="margin:0;flex:1">Units</span>
+          <button type="button" class="btn btn-sm" id="un-metric" onclick="setUnits('metric')">kg · cm</button>
+          <button type="button" class="btn btn-sm" id="un-imperial" onclick="setUnits('imperial')">lb · ft</button>
+        </div>
         <div class="tdee-card" id="tdee-card" style="display:none">
           <div class="tdee-row"><span class="tdee-label">Estimated TDEE</span><span class="tdee-val" id="tdee-val">—</span></div>
           <div class="tdee-hint">Daily maintenance calories</div>
@@ -569,6 +578,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="js/data.js"></script>
+<script src="js/units.js"></script>
 <script src="data/library.js"></script>
 <script src="data/art.js"></script>
 <script src="data/scenes.js"></script>

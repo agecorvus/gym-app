@@ -605,3 +605,5 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
 .auth-demo[hidden] { display:none; }
 .auth-demo { border-bottom:1px solid rgba(128,128,128,.25); margin-bottom:12px; }
 .auth-demo .sf-hint { text-align:center; margin:6px 0 12px; }
+
+#s-ftin[hidden], #s-height[hidden] { display:none !important; }

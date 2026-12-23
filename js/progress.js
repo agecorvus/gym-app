@@ -30,7 +30,7 @@ function refreshProg() {
       if (ex && sv.weight && ex.r) totalVol += sv.weight * ex.r * ex.s;
     });
   });
-  document.getElementById('p-vol').textContent = Math.round(totalVol).toLocaleString();
+  document.getElementById('p-vol').textContent = Math.round(wOut(totalVol)).toLocaleString();
 
   // Time
   const totalDays = DB.allW().reduce((s, w) => s + Object.values(w.ex||{}).filter(e=>e.done).length, 0);
@@ -77,7 +77,7 @@ function refreshProg() {
     const last = d[d.length-1], prev = d.length > 1 ? d[d.length-2] : null;
     const diff = prev ? last.rm - prev.rm : 0;
     const tr = diff > 0 ? `<span class="si-tr up">↑+${diff}</span>` : diff < 0 ? `<span class="si-tr dn">↓${Math.abs(diff)}</span>` : d.length > 1 ? `<span class="si-tr eq">→</span>` : '';
-    return `<div class="si"><div class="si-rank">${idx+1}</div><div class="si-n">${esc(name)}</div><span class="si-w">${last.w}kg</span><span class="si-rm">~${last.rm}kg</span>${tr}</div>`;
+    return `<div class="si"><div class="si-rank">${idx+1}</div><div class="si-n">${esc(name)}</div><span class="si-w">${wOut(last.w)}${wU()}</span><span class="si-rm">~${Math.round(wOut(last.rm))}${wU()}</span>${tr}</div>`;
   }).join('');
   sl.innerHTML = items || '<div class="empty-state"><span class="es-em">💪</span>Log weights to see your progress</div>';
 
@@ -133,11 +133,12 @@ function calNext() { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
 ══════════════════════════════════════════════════════════════ */
 function logBodyWeight() {
   const v = parseFloat(document.getElementById('bw-inp').value);
-  if (!v || v < 30 || v > 300) { toast('Invalid weight', 'r'); return; }
-  DB.logBW(v);
+  const kg = wIn(v);
+  if (!v || kg < 30 || kg > 300) { toast('Invalid weight', 'r'); return; }
+  DB.logBW(kg);
   document.getElementById('bw-inp').value = '';
   renderBWChart();
-  toast(`⚖️ ${v}kg saved`, 'l');
+  toast(`⚖️ ${v}${wU()} saved`, 'l');
 }
 
 function renderBWChart() {
@@ -160,7 +161,7 @@ function renderBWChart() {
     <polyline points="${pts}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linejoin="round"/>
     ${entries.map(([,v],i) => {
       const x = 10+(i/(entries.length-1||1))*(w-20), y = h-10-((v-mn)/(mx-mn||1))*(h-20);
-      return `<circle cx="${x}" cy="${y}" r="3" fill="var(--ac)"/><text x="${x}" y="${y-7}" text-anchor="middle" fill="var(--muted)" font-size="8" font-family="Inter">${v}</text>`;
+      return `<circle cx="${x}" cy="${y}" r="3" fill="var(--ac)"/><text x="${x}" y="${y-7}" text-anchor="middle" fill="var(--muted)" font-size="8" font-family="Inter">${wOut(v)}</text>`;
     }).join('')}
   </svg>`;
 }
@@ -197,7 +198,7 @@ function checkAchievements() {
   if (!wrap) return;
   wrap.innerHTML = ACHS.map(a => {
     const on = unlocked.includes(a.id);
-    return `<div class="ach${on?' unlocked':' locked'}" title="${a.desc}"><div class="ach-em">${a.em}</div><div class="ach-name">${a.n}</div></div>`;
+    return `<div class="ach${on?' unlocked':' locked'}" title="${unitText(a.desc)}"><div class="ach-em">${a.em}</div><div class="ach-name">${a.n}</div></div>`;
   }).join('');
 }
 
@@ -210,8 +211,12 @@ function openSettings() {
   document.getElementById('g-p').value = g.p;
   document.getElementById('g-w').value = g.w;
   document.getElementById('s-name').value = p.name !== 'USER' && p.name !== 'USUARIO' ? p.name : '';
-  document.getElementById('s-weight').value = p.weight || '';
+  document.getElementById('s-weight').value = wOut(p.weight);
   document.getElementById('s-height').value = p.height || '';
+  const [ft, inch] = p.height ? cmToFtIn(p.height) : ['', ''];
+  document.getElementById('s-ft').value = ft;
+  document.getElementById('s-in').value = inch;
+  applyUnitLabels();
   document.getElementById('profile-name').textContent = p.name;
   document.getElementById('profile-av').textContent = (p.name||'G')[0].toUpperCase();
   updateApiStatus();
@@ -224,13 +229,14 @@ function openSettings() {
 function closeSettings() {
   // Save name + body
   const name = document.getElementById('s-name').value.trim();
-  const w = parseFloat(document.getElementById('s-weight').value);
-  const h = parseFloat(document.getElementById('s-height').value);
+  const w = typedWeight(), h = typedHeight();
   if (name || w || h) {
     const p = DB.profile();
     if (name) p.name = name.toUpperCase();
-    if (w >= 30 && w <= 300) p.weight = w;
-    if (h >= 100 && h <= 250) p.height = h;
+    // an untouched field keeps the exact stored value, so switching units never drifts it
+    if (w >= 30 && w <= 300 && document.getElementById('s-weight').value !== String(wOut(p.weight))) p.weight = w;
+    const same = imperial() && p.height && cmToFtIn(p.height).join() === [document.getElementById('s-ft').value, document.getElementById('s-in').value || 0].map(Number).join();
+    if (h >= 100 && h <= 250 && !same) p.height = h;
     DB.set('profile', p);
     document.getElementById('profile-name').textContent = p.name;
     document.getElementById('profile-av').textContent = p.name[0];
@@ -238,16 +244,23 @@ function closeSettings() {
   document.getElementById('sheet-bg').classList.remove('open');
 }
 
+/* What is typed in Settings, in kg and cm */
+function typedWeight() { return wIn(parseFloat(document.getElementById('s-weight').value)); }
+function typedHeight() {
+  if (!imperial()) return parseFloat(document.getElementById('s-height').value);
+  const ft = parseFloat(document.getElementById('s-ft').value);
+  return ft ? ftInToCm(ft, parseFloat(document.getElementById('s-in').value) || 0) : NaN;
+}
+
 function calcTDEE() {
-  const w = parseFloat(document.getElementById('s-weight').value);
-  const h = parseFloat(document.getElementById('s-height').value);
+  const w = typedWeight(), h = typedHeight();
   if (!w || !h || w < 30 || w > 300 || h < 100 || h > 250) return;
   const bmr = 88.36 + (13.4 * w) + (4.8 * h) - (5.7 * 30); // 30 assumed age
   const tdee = Math.round(bmr * 1.55); // moderately active
   document.getElementById('tdee-card').style.display = 'block';
   document.getElementById('tdee-val').textContent = tdee + ' kcal';
 }
-document.getElementById('s-weight')?.addEventListener('input', calcTDEE);
+['s-weight', 's-height', 's-ft', 's-in'].forEach(id => document.getElementById(id)?.addEventListener('input', calcTDEE));
 document.getElementById('s-height')?.addEventListener('input', calcTDEE);
 
 function saveGoals() {

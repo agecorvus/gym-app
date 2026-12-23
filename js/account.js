@@ -2,7 +2,7 @@
    ACCOUNTS — log in / sign up, cloud sync through the Worker (D1)
    The app still works without an account (data stays on the device).
 ══════════════════════════════════════════════════════════════ */
-const ACCT_LOCAL = ['gymapp_token', 'gymapp_user', 'acct-seen', 'gymapp_cid', 'gymapp_synced', 'gymapp_demo', 'apiKey', 'lang', 'langCustom', 'langPartial'];  // never synced: the language belongs to each device
+const ACCT_LOCAL = ['gymapp_token', 'gymapp_user', 'acct-seen', 'gymapp_cid', 'gymapp_synced', 'gymapp_demo', 'gymapp_units', 'apiKey', 'lang', 'langCustom', 'langPartial'];  // never synced: the language belongs to each device
 let acctMode = 'login', acctTimer = null, acctBusy = false;
 
 function acctToken() { return localStorage.getItem('gymapp_token'); }

@@ -2,6 +2,8 @@
    LANGUAGE — English is the source; Spanish is an optional overlay
 ══════════════════════════════════════════════════════════════ */
 const ES = {
+ "Units": "Unidades",
+ "Height (ft, in)": "Altura (ft, in)",
  "sets": "series",
  "reps": "repeticiones",
  "History": "Historial",
@@ -592,6 +594,7 @@ function applyDict() {
   if (LANG_CODE) document.documentElement.lang = LANG_CODE;
   if (RTL_LANGS.includes(LANG_CODE)) document.documentElement.dir = 'rtl';
   translateNode(document.body);
+  applyUnitLabels();
   // the welcome bubble is app text; other chat messages are never translated
   const hello = document.querySelector('#chat-messages .msg-bubble');
   if (hello && Object.hasOwn(DICT, hello.textContent.trim())) { hello.textContent = DICT[hello.textContent.trim()]; hello.dir = 'auto'; }

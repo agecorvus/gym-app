@@ -28,7 +28,8 @@ function exHistory(name) {
 
 /* Lighter sets before the working weight, rounded to 2.5 kg */
 function warmupSets(kg) {
-  const r = x => Math.max(20, Math.round(x / 2.5) * 2.5);
+  const bar = imperial() ? 45 : 20, step = imperial() ? 5 : 2.5;   // already in the shown unit
+  const r = x => Math.max(bar, Math.round(x / step) * step);
   return [[0.4, 8], [0.6, 5], [0.8, 3]].map(([p, reps]) => ({kg:r(kg * p), reps})).filter((s, i, a) => s.kg < kg && (i === 0 || s.kg > a[i-1].kg));
 }
 
@@ -36,19 +37,19 @@ function warmupSets(kg) {
 function platesPerSide(total, bar) {
   let rest = (total - bar) / 2;
   const out = [];
-  for (const p of [25, 20, 15, 10, 5, 2.5, 1.25]) while (rest >= p - 1e-9) { out.push(p); rest -= p; }
+  for (const p of imperial() ? [45, 35, 25, 10, 5, 2.5] : [25, 20, 15, 10, 5, 2.5, 1.25]) while (rest >= p - 1e-9) { out.push(p); rest -= p; }
   return {plates:out, missing:Math.round(rest * 2 * 100) / 100};
 }
 
 function renderPlates() {
   const kg = parseFloat(document.getElementById('pl-kg').value), bar = parseFloat(document.getElementById('pl-bar').value);
   const out = document.getElementById('pl-out'), warm = document.getElementById('wu-out');
-  warm.innerHTML = kg > 20 && kg <= 500 ? warmupSets(kg).map(s => `<span class="m-tag" dir="ltr">${s.kg} kg × ${s.reps}</span>`).join('') : '';
+  warm.innerHTML = kg > (imperial() ? 45 : 20) && kg <= (imperial() ? 1100 : 500) ? warmupSets(kg).map(s => `<span class="m-tag" dir="ltr">${s.kg} ${wU()} × ${s.reps}</span>`).join('') : '';
   if (!out) return;
-  if (!(kg >= bar) || kg > 500) { out.innerHTML = ''; return; }
+  if (!(kg >= bar) || kg > (imperial() ? 1100 : 500)) { out.innerHTML = ''; return; }
   const {plates, missing} = platesPerSide(kg, bar);
-  out.innerHTML = (plates.length ? plates.map(p => `<span class="plate" style="--h:${28 + Math.min(p, 25) * 1.4}px">${p}</span>`).join('') : '<span class="m-tag">Empty bar</span>')
-    + (missing ? `<span class="m-tag or" dir="ltr">−${missing} kg</span>` : '');
+  out.innerHTML = (plates.length ? plates.map(p => `<span class="plate" style="--h:${28 + Math.min(imperial() ? p / 2.2 : p, 25) * 1.4}px">${p}</span>`).join('') : '<span class="m-tag">Empty bar</span>')
+    + (missing ? `<span class="m-tag or" dir="ltr">−${missing} ${wU()}</span>` : '');
 }
 
 /* Extra block under the exercise details */
@@ -57,17 +58,17 @@ function renderExTools(ex) {
   if (ex.t !== 'peso') { box.innerHTML = ''; return; }
   const hist = exHistory(ex.n);
   const best = Math.max(0, ...hist.flatMap(h => h.sets.map(s => DB.rm(s.kg, s.reps || 1))));
-  const last = hist[0] ? Math.max(...hist[0].sets.map(s => s.kg)) : '';
+  const last = hist[0] ? wOut(Math.max(...hist[0].sets.map(s => s.kg))) : '';
   const barbell = /barbell/i.test(LIBRARY.find(e => e.n === ex.n)?.eq || ex.n);
   box.innerHTML = `
     <div class="tool-sec"><div class="tool-h">History</div>
-      ${best ? `<div class="hist-row"><span>Best estimated 1RM</span><b dir="ltr">${best} kg</b></div>` : ''}
-      ${hist.slice(0, 5).map(h => `<div class="hist-row"><span>${weekLabel(h.week)}</span><b dir="ltr">${h.sets.map(s => s.kg + (s.reps ? '×' + s.reps : ' kg')).join('  ')}</b></div>`).join('') || '<div class="hist-row"><span>Log a weight and it will show up here.</span></div>'}
+      ${best ? `<div class="hist-row"><span>Best estimated 1RM</span><b dir="ltr">${Math.round(wOut(best))} ${wU()}</b></div>` : ''}
+      ${hist.slice(0, 5).map(h => `<div class="hist-row"><span>${weekLabel(h.week)}</span><b dir="ltr">${h.sets.map(s => wOut(s.kg) + (s.reps ? '×' + s.reps : ' ' + wU())).join('  ')}</b></div>`).join('') || '<div class="hist-row"><span>Log a weight and it will show up here.</span></div>'}
     </div>
     <div class="tool-sec"><div class="tool-h">${barbell ? 'Warm-up and plates' : 'Warm-up sets'}</div>
       <div class="pl-inputs">
-        <label><span>Working weight (kg)</span><input class="set-inp" id="pl-kg" type="number" inputmode="decimal" min="0" max="500" step="2.5" value="${last}" oninput="renderPlates()"></label>
-        <label${barbell ? '' : ' hidden'}><span>Bar (kg)</span><input class="set-inp" id="pl-bar" type="number" inputmode="decimal" min="0" max="50" value="20" oninput="renderPlates()"></label>
+        <label><span>${unitText('Working weight (kg)')}</span><input class="set-inp" id="pl-kg" type="number" inputmode="decimal" min="0" max="${imperial() ? 1100 : 500}" step="${imperial() ? 5 : 2.5}" value="${last}" oninput="renderPlates()"></label>
+        <label${barbell ? '' : ' hidden'}><span>${unitText('Bar (kg)')}</span><input class="set-inp" id="pl-bar" type="number" inputmode="decimal" min="0" max="${imperial() ? 110 : 50}" value="${imperial() ? 45 : 20}" oninput="renderPlates()"></label>
       </div>
       <div class="modal-tags" id="wu-out"></div>
       ${barbell ? '<div class="tool-sub">Plates on each side</div><div class="plates" id="pl-out"></div>' : ''}

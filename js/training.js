@@ -64,9 +64,10 @@ function onSetInput() {
   let v = parseFloat(this.value);
   const unit = this.dataset.unit === 'min' ? 60 : 1;
   v *= unit;
+  if (field === 'weight') v = wIn(v);
   const max = field === 'time' ? 86400 : 1000;
   if (!isFinite(v) || v < 0) { v = 0; if (this.value.startsWith('-')) this.value = ''; }
-  if (v > max) { v = max; this.value = max / unit; }
+  if (v > max) { v = max; this.value = field === 'weight' ? wOut(max) : max / unit; }
   const sv = DB.gex(eid), key = field === 'weight' ? 'w' : field === 'time' ? 'tm' : 'rp';
   const list = [...(sv[key] || [])]; list[i] = v;
   const best = Math.max(0, ...list.map(x => Number(x) || 0));
@@ -76,8 +77,8 @@ function onSetInput() {
   const rm = bestRM(DB.gex(eid), findEx(eid)?.r), rmEl = document.getElementById('rm_'+eid);
   if (!rmEl) return;
   if (!rm) { rmEl.textContent = ''; return; }
-  if (rm > DB.getPR(eid)) { DB.setPR(eid, rm); rmEl.textContent = 'PR ' + rm + 'kg'; rmEl.className = 'ec-rm pr-val'; }
-  else { rmEl.textContent = '1RM ~' + rm + 'kg'; rmEl.className = 'ec-rm'; }
+  if (rm > DB.getPR(eid)) { DB.setPR(eid, rm); rmEl.textContent = 'PR ' + Math.round(wOut(rm)) + wU(); rmEl.className = 'ec-rm pr-val'; }
+  else { rmEl.textContent = '1RM ~' + Math.round(wOut(rm)) + wU(); rmEl.className = 'ec-rm'; }
 }
 
 /* What was logged for this exercise the last earlier week (shown as a hint, tap to reuse) */
@@ -110,13 +111,13 @@ function buildCard(ex, dc) {
 
   let rows = '';
   for (let i = 0; i < ex.s; i++) {
-    const prev = last ? Number(last.w?.[i] || last.weight) || '' : '';
+    const prev = last ? wOut(last.w?.[i] || last.weight) : '';
     const prevReps = last ? Number(last.rp?.[i] || last.reps) || '' : '';
     const prevCell = prev
-      ? `<button class="set-prev" dir="ltr" data-w="${prev}" data-r="${prevReps}" onclick="usePrev(this)" aria-label="Use last time">${prev}${prevReps ? '×' + prevReps : ' kg'}</button>`
+      ? `<button class="set-prev" dir="ltr" data-w="${prev}" data-r="${prevReps}" onclick="usePrev(this)" aria-label="Use last time">${prev}${prevReps ? '×' + prevReps : ' ' + wU()}</button>`
       : '<span class="set-prev">–</span>';
     const cells = weighted
-      ? input('weight', i, sv.w ? sv.w[i] : sv.weight, prev || '–') + input('reps', i, sv.rp?.[i], ex.r || '–')
+      ? input('weight', i, wOut(sv.w ? sv.w[i] : sv.weight), prev || '–') + input('reps', i, sv.rp?.[i], ex.r || '–')
       : input(timed ? 'time' : 'reps', i, (timed ? sv.tm : sv.rp)?.[i], ex.r || '–');
     rows += `<div class="set-row${weighted ? '' : ' one'}"><span class="set-n">${i+1}</span>${prevCell}${cells}
       <button class="sd${sv.s && sv.s[i] ? ' hit' : ''}" onclick="dotTap('${ex.id}',${i},this)" aria-label="Set done">✓</button></div>`;
@@ -140,7 +141,7 @@ function buildCard(ex, dc) {
       <button class="ec-chk" onclick="chkEx('${ex.id}')" aria-label="Exercise done">${done?'✓':''}</button>
     </div>
     <div class="set-table">
-      <div class="set-row set-head${weighted ? '' : ' one'}"><span>Set</span><span class="set-prev">Previous</span>${weighted ? '<span>KG</span><span>Reps</span>' : `<span>${mins ? 'MIN' : timed ? 'SEC' : 'Reps'}</span>`}<span></span></div>
+      <div class="set-row set-head${weighted ? '' : ' one'}"><span>Set</span><span class="set-prev">Previous</span>${weighted ? '<span>${wU().toUpperCase()}</span><span>Reps</span>' : `<span>${mins ? 'MIN' : timed ? 'SEC' : 'Reps'}</span>`}<span></span></div>
       ${rows}
     </div>
     <div class="ec-foot">
@@ -148,7 +149,7 @@ function buildCard(ex, dc) {
       <button class="ec-edit" onclick="openEdit('${ex.id}')">Edit · Swap</button>
       <button class="ec-edit ec-del" onclick="delExCard('${ex.id}')" aria-label="Remove exercise">Remove</button>
       <button class="ec-edit ec-mv" onclick="moveEx('${ex.id}',-1)" aria-label="Move up">↑</button><button class="ec-edit ec-mv" onclick="moveEx('${ex.id}',1)" aria-label="Move down">↓</button>
-      <span class="ec-rm${isPR?' pr-val':''}" id="rm_${ex.id}">${rmVal ? (isPR?'PR ':'1RM ~')+rmVal+'kg' : ''}</span>
+      <span class="ec-rm${isPR?' pr-val':''}" id="rm_${ex.id}">${rmVal ? (isPR?'PR ':'1RM ~')+Math.round(wOut(rmVal))+wU() : ''}</span>
     </div>
     <details class="ec-more"${note || rpe ? ' open' : ''}>
       <summary>More</summary>
@@ -261,11 +262,11 @@ function updateDayVol(day) {
     const sv = DB.gex(ex.id);
     if (sv.weight && ex.r) vol += sv.weight * ex.r * ex.s;
   });
-  document.getElementById('day-vol').textContent = vol > 0 ? Math.round(vol)+'kg' : '0kg';
+  document.getElementById('day-vol').textContent = vol > 0 ? Math.round(wOut(vol))+wU() : '0'+wU();
   // Update vol labels
   R[day].ex.forEach(ex => {
     const sv = DB.gex(ex.id), el = document.getElementById('vol_'+ex.id);
-    if (el && sv.weight && ex.r) el.textContent = Math.round(sv.weight*(ex.r||0)*ex.s)+'kg';
+    if (el && sv.weight && ex.r) el.textContent = Math.round(wOut(sv.weight*(ex.r||0)*ex.s))+wU();
   });
 }
 

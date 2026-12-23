@@ -15,7 +15,7 @@ function coachSummary() {
     return `${DAY_NAME[d]}: ${items.join('; ')}`;
   });
   const bw = Object.entries(DB.getBW()).sort().slice(-5).map(([d, v]) => `${d} ${v}kg`);
-  return `Daily goals: ${g.k} kcal, ${g.p}g protein, ${g.w}L water.\n${bw.length ? 'Body weight: ' + bw.join(', ') + '.\n' : ''}This week:\n${days.join('\n')}`.slice(0, 5000);
+  return `${imperial() ? 'The user uses pounds and feet: give weights in lb.\n' : ''}Daily goals: ${g.k} kcal, ${g.p}g protein, ${g.w}L water.\n${bw.length ? 'Body weight: ' + bw.join(', ') + '.\n' : ''}This week:\n${days.join('\n')}`.slice(0, 5000);
 }
 
 function coachContext() {
