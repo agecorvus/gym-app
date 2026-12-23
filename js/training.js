@@ -71,11 +71,20 @@ function onSetInput() {
   else { rmEl.textContent = '1RM ~' + rm + 'kg'; rmEl.className = 'ec-rm'; }
 }
 
-/* Last weight logged for this exercise in an earlier week (shown as a hint) */
-function lastWeight(eid) {
+/* What was logged for this exercise the last earlier week (shown as a hint, tap to reuse) */
+function lastLog(eid) {
   const cur = DB.wkId();
   const w = DB.allW().filter(x => x.id < cur && x.ex?.[eid]?.weight).pop();
-  return w ? w.ex[eid].weight : '';
+  return w ? w.ex[eid] : null;
+}
+
+function usePrev(btn) {
+  const row = btn.closest('.set-row');
+  [['weight', btn.dataset.w], ['reps', btn.dataset.r]].forEach(([field, v]) => {
+    const inp = row.querySelector(`.set-inp[data-field="${field}"]`);
+    if (!inp || !v) return;
+    inp.value = v; inp.dispatchEvent(new Event('input', {bubbles:true}));
+  });
 }
 
 function buildCard(ex, dc) {
@@ -83,8 +92,7 @@ function buildCard(ex, dc) {
   const weighted = ex.t === 'peso', timed = ex.t === 'tiempo';
   const rmVal = (weighted && sv.weight) ? DB.rm(sv.weight, ex.r || 10) : 0;
   const isPR = rmVal > 0 && rmVal >= DB.getPR(ex.id);
-  const prev = weighted ? lastWeight(ex.id) : '';
-  const prevTxt = prev ? prev + ' kg' : '–';
+  const last = weighted ? lastLog(ex.id) : null;
 
   const input = (field, i, value, ph) =>
     `<input class="set-inp" type="number" inputmode="decimal" min="0" step="${field === 'weight' ? '0.5' : '1'}"
@@ -92,10 +100,15 @@ function buildCard(ex, dc) {
 
   let rows = '';
   for (let i = 0; i < ex.s; i++) {
+    const prev = last ? Number(last.w?.[i] || last.weight) || '' : '';
+    const prevReps = last ? Number(last.rp?.[i] || last.reps) || '' : '';
+    const prevCell = prev
+      ? `<button class="set-prev" dir="ltr" data-w="${prev}" data-r="${prevReps}" onclick="usePrev(this)" aria-label="Use last time">${prev}${prevReps ? '×' + prevReps : ' kg'}</button>`
+      : '<span class="set-prev">–</span>';
     const cells = weighted
       ? input('weight', i, sv.w ? sv.w[i] : sv.weight, prev || '–') + input('reps', i, sv.rp?.[i], ex.r || '–')
       : input(timed ? 'time' : 'reps', i, (timed ? sv.tm : sv.rp)?.[i], ex.r || '–');
-    rows += `<div class="set-row${weighted ? '' : ' one'}"><span class="set-n">${i+1}</span><span class="set-prev">${prevTxt}</span>${cells}
+    rows += `<div class="set-row${weighted ? '' : ' one'}"><span class="set-n">${i+1}</span>${prevCell}${cells}
       <button class="sd${sv.s && sv.s[i] ? ' hit' : ''}" onclick="dotTap('${ex.id}',${i},this)" aria-label="Set done">✓</button></div>`;
   }
 

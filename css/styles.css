@@ -130,6 +130,7 @@ input::placeholder, textarea::placeholder { color:var(--muted2); font-weight:400
 .set-head { font-size:11px; font-weight:600; color:var(--muted); text-align:center; padding-bottom:0; }
 .set-n { text-align:center; font-weight:600; font-size:14px; }
 .set-prev { text-align:center; color:var(--muted2); font-size:13px; white-space:nowrap; }
+button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit; text-decoration:underline dotted; cursor:pointer; }
 .set-head .set-prev { font-size:11px; color:var(--muted); }
 .set-inp { width:100%; height:32px; border:none; border-radius:7px; background:var(--card2); text-align:center; font-size:15px; font-weight:600; outline:none; font-variant-numeric:tabular-nums; }
 .sd { justify-self:center; width:34px; height:28px; border-radius:7px; background:var(--card2); color:var(--muted); font-size:13px; font-weight:700; }
@@ -447,6 +448,7 @@ input::placeholder, textarea::placeholder { color:var(--muted2); font-weight:400
 .scene rect.eq { fill:#9d928a; }
 .scene .eqs { stroke:#e8590c; stroke-width:4; stroke-linecap:round; }
 .gif-view .scene { max-height:100%; }
+.scan-shot { display:block; max-width:100%; max-height:200px; margin:6px auto; border-radius:14px; }
 .scan-vis { position:relative; width:100%; max-width:240px; aspect-ratio:1; margin:10px auto; border-radius:14px; overflow:hidden; background:#fff; }
 .scan-vis { height:auto; }
 
