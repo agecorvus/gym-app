@@ -576,8 +576,8 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
 #splash:not(.play) { animation:splashOut 0s 5s forwards; }
 #splash .intro-bell { will-change:transform, opacity; }
 #splash.play .intro-bell { animation:bellFly 2.1s linear forwards; }
-#splash.play .intro-name { animation:nameIn 1.7s ease-out forwards; }
-#splash.out { opacity:0; pointer-events:none; transition:opacity .5s ease; }
+#splash.play .intro-name { animation:nameIn .9s ease-out forwards; }
+#splash.out { opacity:0; pointer-events:none; transition:opacity .4s ease; }
 /* one continuous move: in from the side, a short breath, then into your face */
 @keyframes bellFly {
   0% { opacity:0; transform:translate3d(-65vw,0,0) rotate(-16deg) scale(.75); animation-timing-function:cubic-bezier(.2,.7,.25,1); }
@@ -587,5 +587,5 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
   86% { opacity:1; }
   100% { opacity:0; transform:translate3d(0,0,0) rotate(0) scale(15); }
 }
-@keyframes nameIn { 0%, 22% { opacity:0; transform:translateY(10px); } 45%, 70% { opacity:1; transform:none; } 100% { opacity:0; transform:scale(1.25); } }
+@keyframes nameIn { 0%, 40% { opacity:0; transform:translateY(10px); } 100% { opacity:1; transform:none; } }
 @keyframes splashOut { to { opacity:0; visibility:hidden; pointer-events:none; } }

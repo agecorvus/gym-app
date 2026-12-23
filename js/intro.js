@@ -20,7 +20,7 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
     a: Math.random() * Math.PI * 2, d: Math.random(), v: 0.45 + Math.random() * 0.8,
     w: 0.5 + Math.random() * 2.2, c: COLORS[Math.random() * COLORS.length | 0]
   }));
-  const WARP = 900, BURST = 1350, END = 2500;
+  const WARP = 900, BURST = 1350, CRUMBLE = 1950, END = 2800;
   let t0 = null, last = 0, raf = 0, buzzed = false;
 
   /* Phones only allow vibration after a touch (and iPhone/iPad never do), so this is best effort */
@@ -33,6 +33,33 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
     const q = bg.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, r);
     q.addColorStop(0, inner); q.addColorStop(1, 'rgba(0,0,0,0)');
     bg.fillStyle = q; bg.fillRect(0, 0, W, H);
+  });
+
+  /* When the move is over, the name comes apart into sparks: one for every few pixels of its letters */
+  const name = el.querySelector('.intro-name');
+  let sparks = null;
+  const shatter = () => {
+    const box = name.getBoundingClientRect(), css = getComputedStyle(name);
+    const off = document.createElement('canvas'); off.width = W; off.height = Math.ceil(box.height) + 8;
+    const o = off.getContext('2d', { willReadFrequently: true });
+    o.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+    o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#fff';
+    o.fillText(name.textContent, W / 2, off.height / 2);
+    const px = o.getImageData(0, 0, off.width, off.height).data, out = [];
+    for (let y = 0; y < off.height; y += 2) for (let x = 0; x < off.width; x += 2) {
+      if (px[(y * off.width + x) * 4 + 3] < 128) continue;
+      out.push({ x, y: box.top - 4 + y, vx: (x - W / 2) * (0.6 + Math.random() * 1.8) + (Math.random() - 0.5) * 70,
+        vy: (Math.random() - 0.65) * 170, delay: (x - box.left) / W * 500 + Math.random() * 120,
+        c: Math.random() < 0.7 ? '#ffffff' : '#ff9d5c' });
+    }
+    name.style.visibility = 'hidden';
+    return out;
+  };
+  const crumble = ms => sparks.forEach(q => {
+    const u = Math.max(0, ms - q.delay) / 1000, fade = Math.max(0, 1 - u / 0.65);
+    if (!fade) return;
+    g.globalAlpha = fade; g.fillStyle = q.c;
+    g.fillRect(q.x + q.vx * u * u * 2, q.y + q.vy * u + 60 * u * u, 2, 2);
   });
 
   const frame = ts => {
@@ -58,13 +85,14 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
       });
       g.globalAlpha = 1;
       g.globalCompositeOperation = 'source-over';
+      if (t > CRUMBLE) { sparks = sparks || shatter(); crumble(t - CRUMBLE); g.globalAlpha = 1; }
     }
     if (t < END) raf = requestAnimationFrame(frame); else done();
   };
   const done = () => {
     cancelAnimationFrame(raf);
     el.classList.add('out');
-    setTimeout(() => el.remove(), 500);
+    setTimeout(() => el.remove(), 400);
   };
   el.addEventListener('pointerup', () => { buzz(); done(); });
   raf = requestAnimationFrame(frame);
