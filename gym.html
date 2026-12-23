@@ -67,8 +67,10 @@
     <!-- Rest timer bar -->
     <div class="rest-bar" id="rest-bar">
       <div class="rest-label">Rest</div>
-      <div class="rest-count" id="rest-count">60</div>
+      <div class="rest-count" id="rest-count">01:30</div>
       <div class="rest-track"><div class="rest-fill" id="rest-fill" style="width:100%"></div></div>
+      <button class="rest-skip" onclick="adjustRest(-15)" aria-label="15 seconds less">−15</button>
+      <button class="rest-skip" onclick="adjustRest(15)" aria-label="15 seconds more">+15</button>
       <button class="rest-skip" onclick="skipRest()">skip →</button>
     </div>
 
@@ -336,6 +338,7 @@
     <div class="modal-body">
       <div class="modal-tags" id="m-tags"></div>
       <div class="cue-list" id="m-cues"></div>
+        <div id="m-tools"></div>
       <div class="timer-box" id="timer-box">
         <div class="t-display">
           <div class="t-num" id="t-num">00:40</div>
@@ -567,6 +570,7 @@
 <script src="js/core.js"></script>
 <script src="js/routine.js"></script>
 <script src="js/training.js"></script>
+<script src="js/train-tools.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/backup.js"></script>

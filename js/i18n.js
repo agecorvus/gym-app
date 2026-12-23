@@ -2,6 +2,15 @@
    LANGUAGE — English is the source; Spanish is an optional overlay
 ══════════════════════════════════════════════════════════════ */
 const ES = {
+ "History": "Historial",
+ "Best estimated 1RM": "Mejor 1RM estimado",
+ "Log a weight and it will show up here.": "Apunta un peso y saldrá aquí.",
+ "Warm-up and plates": "Calentamiento y discos",
+ "Warm-up sets": "Series de calentamiento",
+ "Working weight (kg)": "Peso de trabajo (kg)",
+ "Bar (kg)": "Barra (kg)",
+ "Plates on each side": "Discos en cada lado",
+ "Empty bar": "Barra sola",
  "Log in": "Iniciar sesión",
  "Sign up": "Registrarte",
  "Create account": "Crear cuenta",

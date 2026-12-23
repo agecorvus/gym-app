@@ -6,7 +6,8 @@ A gym companion that runs in the browser and installs on your phone (PWA).
 
 ## What it does
 
-- Weekly routine: log sets, weight and reps, with a rest timer
+- Weekly routine: log sets, weight and reps, with an adjustable rest timer
+- Exercise history, warm-up sets and a plate calculator
 - 170 exercises, each with an illustration or a short animation
 - Machine scanner: take a photo of a gym machine and add it to your day
 - AI coach and food photo analysis

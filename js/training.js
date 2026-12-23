@@ -52,19 +52,28 @@ function buildSheets() {
   });
 }
 
+/* Estimated 1RM from each set's own weight and reps (planned reps if none were typed) */
+function bestRM(sv, planned) {
+  const sets = (sv.w || []).map((kg, i) => DB.rm(kg, sv.rp?.[i] || planned || 10));
+  if (!sets.length) return DB.rm(sv.weight, sv.reps || planned || 10);
+  return Math.max(0, ...sets);
+}
+
 function onSetInput() {
   const eid = this.dataset.eid, field = this.dataset.field, i = Number(this.dataset.i);
   let v = parseFloat(this.value);
+  const unit = this.dataset.unit === 'min' ? 60 : 1;
+  v *= unit;
   const max = field === 'time' ? 86400 : 1000;
   if (!isFinite(v) || v < 0) { v = 0; if (this.value.startsWith('-')) this.value = ''; }
-  if (v > max) { v = max; this.value = max; }
+  if (v > max) { v = max; this.value = max / unit; }
   const sv = DB.gex(eid), key = field === 'weight' ? 'w' : field === 'time' ? 'tm' : 'rp';
   const list = [...(sv[key] || [])]; list[i] = v;
   const best = Math.max(0, ...list.map(x => Number(x) || 0));
   DB.logEx(eid, {[key]: list, [field]: best});
   updateDayVol(activeDay);
-  if (field !== 'weight') return;
-  const rm = DB.rm(best, findEx(eid)?.r || 10), rmEl = document.getElementById('rm_'+eid);
+  if (field === 'time') return;
+  const rm = bestRM(DB.gex(eid), findEx(eid)?.r), rmEl = document.getElementById('rm_'+eid);
   if (!rmEl) return;
   if (!rm) { rmEl.textContent = ''; return; }
   if (rm > DB.getPR(eid)) { DB.setPR(eid, rm); rmEl.textContent = 'PR ' + rm + 'kg'; rmEl.className = 'ec-rm pr-val'; }
@@ -90,13 +99,14 @@ function usePrev(btn) {
 function buildCard(ex, dc) {
   const sv = DB.gex(ex.id), done = sv.done;
   const weighted = ex.t === 'peso', timed = ex.t === 'tiempo';
-  const rmVal = (weighted && sv.weight) ? DB.rm(sv.weight, ex.r || 10) : 0;
+  const mins = timed && ex.r >= 120;
+  const rmVal = weighted ? bestRM(sv, ex.r) : 0;
   const isPR = rmVal > 0 && rmVal >= DB.getPR(ex.id);
   const last = weighted ? lastLog(ex.id) : null;
 
   const input = (field, i, value, ph) =>
     `<input class="set-inp" type="number" inputmode="decimal" min="0" step="${field === 'weight' ? '0.5' : '1'}"
-      data-eid="${ex.id}" data-field="${field}" data-i="${i}" value="${value || ''}" placeholder="${ph}" aria-label="${field}">`;
+      data-eid="${ex.id}" data-field="${field}" data-i="${i}"${mins ? ' data-unit="min"' : ''} value="${value ? (mins ? +(value / 60).toFixed(1) : value) : ''}" placeholder="${mins ? Math.round(ph / 60) : ph}" aria-label="${mins ? 'minutes' : field}">`;
 
   let rows = '';
   for (let i = 0; i < ex.s; i++) {
@@ -130,10 +140,11 @@ function buildCard(ex, dc) {
       <button class="ec-chk" onclick="chkEx('${ex.id}')" aria-label="Exercise done">${done?'✓':''}</button>
     </div>
     <div class="set-table">
-      <div class="set-row set-head${weighted ? '' : ' one'}"><span>Set</span><span class="set-prev">Previous</span>${weighted ? '<span>KG</span><span>Reps</span>' : `<span>${timed ? 'SEC' : 'Reps'}</span>`}<span></span></div>
+      <div class="set-row set-head${weighted ? '' : ' one'}"><span>Set</span><span class="set-prev">Previous</span>${weighted ? '<span>KG</span><span>Reps</span>' : `<span>${mins ? 'MIN' : timed ? 'SEC' : 'Reps'}</span>`}<span></span></div>
       ${rows}
     </div>
     <div class="ec-foot">
+      <button class="ec-edit ec-mv" onclick="changeSets('${ex.id}',-1)" aria-label="Remove a set">−</button><span class="ec-sets">Set</span><button class="ec-edit ec-mv" onclick="changeSets('${ex.id}',1)" aria-label="Add a set">+</button>
       <button class="ec-edit" onclick="openEdit('${ex.id}')">Edit · Swap</button>
       <button class="ec-edit ec-del" onclick="delExCard('${ex.id}')" aria-label="Remove exercise">Remove</button>
       <button class="ec-edit ec-mv" onclick="moveEx('${ex.id}',-1)" aria-label="Move up">↑</button><button class="ec-edit ec-mv" onclick="moveEx('${ex.id}',1)" aria-label="Move down">↓</button>
@@ -191,6 +202,7 @@ function chkEx(eid) {
 function dotTap(eid, i, el) {
   const on = DB.dotEx(eid, i);
   el.classList.toggle('hit', on);
+  if (on) startRestTimer(); else skipRest();
   const card = document.getElementById('ec_'+eid);
   if (card && [...card.querySelectorAll('.sd')].every(d => d.classList.contains('hit')) && !card.classList.contains('done')) chkEx(eid);
 }
@@ -254,24 +266,35 @@ function markToday() {
 /* ══════════════════════════════════════════════════════════════
    REST TIMER
 ══════════════════════════════════════════════════════════════ */
-let restInt = null, restSec = 0, restTotal = 60;
+let restInt = null, restSec = 0, restTotal = 90, restEnd = 0;
+const restDefault = () => Math.min(600, Math.max(15, Number(DB.get('restSec')) || 90));
 
-function startRestTimer(sec = 60) {
-  clearInterval(restInt); restSec = sec; restTotal = sec;
-  const bar = document.getElementById('rest-bar');
-  bar.classList.add('show');
+/* Counts from the clock, so it stays right when the screen is off */
+function startRestTimer(sec = restDefault()) {
+  clearInterval(restInt); restSec = sec; restTotal = sec; restEnd = Date.now() + sec * 1000;
+  document.getElementById('rest-bar').classList.add('show');
   updateRestDisplay();
-  restInt = setInterval(() => {
-    restSec--;
-    updateRestDisplay();
-    if (restSec <= 0) { clearInterval(restInt); bar.classList.remove('show'); }
-  }, 1000);
+  restInt = setInterval(tickRest, 250);
+}
+
+function tickRest() {
+  restSec = Math.max(0, Math.ceil((restEnd - Date.now()) / 1000));
+  updateRestDisplay();
+  if (restSec <= 0) { skipRest(); navigator.vibrate?.([200, 100, 200]); }
+}
+
+/* -15 / +15 also becomes the rest length from now on */
+function adjustRest(d) {
+  const next = Math.min(600, Math.max(15, restDefault() + d));
+  DB.set('restSec', next);
+  restEnd += d * 1000; restTotal = Math.max(15, restTotal + d);
+  tickRest();
 }
 
 function updateRestDisplay() {
-  document.getElementById('rest-count').textContent = restSec;
-  document.getElementById('rest-fill').style.width = (restSec/restTotal*100)+'%';
-  document.getElementById('rest-count').style.color = restSec <= 10 ? 'var(--err)' : 'var(--ac)';
+  document.getElementById('rest-count').textContent = fmtTime(restSec);
+  document.getElementById('rest-fill').style.width = Math.min(100, restSec/restTotal*100)+'%';
+  document.getElementById('rest-count').style.color = restSec <= 10 ? 'var(--err)' : 'var(--on-ac)';
 }
 
 function skipRest() { clearInterval(restInt); document.getElementById('rest-bar').classList.remove('show'); }
@@ -290,7 +313,7 @@ function openModal(eid) {
 
   // Tags
   const tags = `<span class="m-tag ac">${ex.s} sets</span>
-    ${ex.r ? `<span class="m-tag ac">${ex.r} ${ex.t==='tiempo'?'sec':'reps'}</span>` : ''}
+    ${ex.r ? `<span class="m-tag ac">${ex.t==='tiempo' && ex.r >= 120 ? Math.round(ex.r/60)+' min' : ex.r+' '+(ex.t==='tiempo'?'sec':'reps')}</span>` : ''}
     <span class="m-tag">${ex.g}</span>
     ${ex.nota ? `<span class="m-tag or">${ex.nota}</span>` : ''}
     ${ex.kcal ? `<span class="m-tag cy">~${ex.kcal} kcal</span>` : ''}`;
@@ -305,6 +328,8 @@ function openModal(eid) {
   if (ex.t === 'tiempo') { tb.classList.add('show'); initTimer(ex.r || 40); }
   else tb.classList.remove('show');
 
+  renderExTools(ex);
+  document.querySelector('#modal-bg .modal-card').scrollTop = 0;
   document.getElementById('modal-bg').classList.add('open');
 }
 
