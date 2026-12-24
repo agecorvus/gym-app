@@ -283,7 +283,16 @@ const GEN = new Set([
   'burpees', 'cable lateral raise', 'chest-supported row machine',
   'dead hang', 'dumbbell romanian deadlift', 'elliptical', 'face pull',
   "farmer's walk", 'goblet squat',
-  'hip thrust', 'machine squat', 'reverse pec deck', 'reverse wrist curl', 'rowing machine', 'russian twist', 'shoulder press machine', 'stair climber', 'treadmill', 'wrist curl', 'mountain climbers', 'one-arm dumbbell row', 'pec deck', 'plank',
+  'hip thrust', 'machine squat',
+  'barbell bench press',
+  'barbell back squat',
+  'romanian deadlift',
+  'lat pulldown',
+  'seated cable row',
+  'barbell row',
+  'pull-up',
+  'cable pullover',
+  'dumbbell shoulder press', 'reverse pec deck', 'reverse wrist curl', 'rowing machine', 'russian twist', 'shoulder press machine', 'stair climber', 'treadmill', 'wrist curl', 'mountain climbers', 'one-arm dumbbell row', 'pec deck', 'plank',
 ]);
 
 function artId(name) {
