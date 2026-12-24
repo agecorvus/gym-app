@@ -284,6 +284,7 @@ const GEN = new Set([
   'dead hang', 'dumbbell romanian deadlift', 'elliptical', 'face pull',
   "farmer's walk", 'goblet squat',
   'hip thrust', 'machine squat',
+  'wall sit',
   'leg press',
   'hack squat',
   'leg extension',
@@ -312,8 +313,14 @@ const GEN = new Set([
   'dumbbell shoulder press', 'reverse pec deck', 'reverse wrist curl', 'rowing machine', 'russian twist', 'shoulder press machine', 'stair climber', 'treadmill', 'wrist curl', 'mountain climbers', 'one-arm dumbbell row', 'pec deck', 'plank',
 ]);
 
+/* Routine and Spanish names that mean the same exercise as a drawn one */
+const ART_ALIAS = new Map(typeof LIBRARY === 'undefined' ? [] : LIBRARY.map(e => [e.es.toLowerCase(), e.n.toLowerCase()]));
+[['facepull', 'face pull'], ['russian twists', 'russian twist'], ['weighted russian twist', 'russian twist'], ['modified burpees', 'burpees']]
+  .forEach(([from, to]) => ART_ALIAS.set(from, to));
+
 function artId(name) {
-  const key = String(name || '').trim().toLowerCase();
+  let key = String(name || '').trim().toLowerCase();
+  if (!GEN.has(key) && !ART[key] && ART_ALIAS.has(key)) key = ART_ALIAS.get(key);
   if (GEN.has(key)) return 'g-' + key.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   return ART[key] || '';
 }

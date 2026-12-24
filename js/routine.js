@@ -99,8 +99,19 @@ function openLibrary() {
 }
 function libItem(key) { return LIBRARY.find(e => e.key === key); }
 function libRow(e, action, label) {
-  return `<div class="lib-row"><span class="thumb">${thumb(e.n)}</span><div class="lib-txt"><div class="lib-n">${e.n}</div><div class="lib-s">${e.g}${e.sec ? ' · ' + e.sec : ''} · ${e.eq}</div><div class="lib-tip">${e.tip}</div></div>
+  return `<div class="lib-row"><button type="button" class="thumb thumb-btn" onclick="previewEx(this,'${e.key}')" aria-expanded="false" aria-label="Show ${e.n} in motion">${thumb(e.n)}</button><div class="lib-txt" onclick="previewEx(this,'${e.key}')"><div class="lib-n">${e.n}</div><div class="lib-s">${e.g}${e.sec ? ' · ' + e.sec : ''} · ${e.eq}</div><div class="lib-tip">${e.tip}</div></div>
     <button class="btn btn-ghost btn-sm" onclick="${action}">${label}</button></div>`;
+}
+
+/* Tapping a row's drawing or name shows the movement full size right under it */
+function previewEx(el, key) {
+  const row = el.closest('.lib-row'), open = row.nextElementSibling?.classList.contains('lib-prev');
+  document.querySelectorAll('.lib-prev').forEach(p => p.remove());
+  document.querySelectorAll('.thumb-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  if (open) return;
+  row.insertAdjacentHTML('afterend', `<div class="gif-view lib-prev">${exVisual(libItem(key).n)}</div>`);
+  row.querySelector('.thumb-btn').setAttribute('aria-expanded', 'true');
+  row.nextElementSibling.scrollIntoView({block:'nearest', behavior:'smooth'});
 }
 
 /* ── Edit one exercise (and swap it when the machine is taken) ── */
