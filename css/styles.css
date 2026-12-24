@@ -574,24 +574,14 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
 #splash { position:fixed; inset:0; z-index:9999; background:#000; overflow:hidden; color:#ff9d5c; }
 #splash canvas { position:absolute; inset:0; width:100%; height:100%; }
 #splash .intro-bell { position:absolute; left:50%; top:50%; width:190px; height:111px; margin:-56px 0 0 -95px; opacity:0; }
-#splash .intro-name { position:absolute; left:0; right:0; top:calc(50% + 66px); text-align:center; font:800 38px/1 var(--FD); color:#fff; opacity:0; }
 #splash:not(.play) { animation:splashOut 0s 5s forwards; }
 #splash .intro-bell { will-change:transform, opacity; }
 #splash .intro-glow { position:absolute; inset:0; opacity:0; transition:opacity .7s ease; will-change:opacity;
   background:radial-gradient(circle at 50% 50%, rgba(255,214,184,.42), rgba(150,62,10,.3) 24%, transparent 68%); }
 #splash .intro-glow.on { opacity:1; }
 #splash.play .intro-bell { animation:bellFly 2.1s linear forwards; }
-#splash.play .intro-name { animation:nameIn 2.1s linear forwards; will-change:transform, opacity; }
-/* the app assembles piece by piece under the opening intro */
-#app.arrive > .hdr { animation:dropIn .6s .15s cubic-bezier(.2,.8,.3,1) backwards; }
-#app.arrive > .nav { animation:riseIn .6s .25s cubic-bezier(.2,.8,.3,1) backwards; }
-#app.arrive .page.on > * { animation:riseIn .65s .3s cubic-bezier(.2,.8,.3,1) backwards; }
-#app.arrive .page.on > :nth-child(3) { animation-delay:.38s; }
-#app.arrive .page.on > :nth-child(4) { animation-delay:.46s; }
-#app.arrive .page.on > :nth-child(5) { animation-delay:.54s; }
-#app.arrive .page.on > :nth-child(n+6) { animation-delay:.62s; }
-@keyframes dropIn { from { opacity:0; translate:0 -22px; } }
-@keyframes riseIn { from { opacity:0; translate:0 34px; } }
+/* while the pieces fly in they must not create a sideways scroll */
+.assembling, .assembling body { overflow-x:hidden; }
 /* one continuous move: in from the side, a short breath, then into your face */
 @keyframes bellFly {
   0% { opacity:0; transform:translate3d(-65vw,0,0) rotate(-16deg) scale(.75); animation-timing-function:cubic-bezier(.2,.7,.25,1); }
@@ -601,7 +591,6 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
   86% { opacity:1; }
   100% { opacity:0; transform:translate3d(0,0,0) rotate(0) scale(15); }
 }
-@keyframes nameIn { 0%, 17% { opacity:0; transform:translateY(10px); animation-timing-function:ease-out; } 43% { opacity:1; transform:none; } 86% { opacity:1; transform:none; } 100% { opacity:0; transform:scale(1.12); } }
 @keyframes splashOut { to { opacity:0; visibility:hidden; pointer-events:none; } }
 
 .auth-demo[hidden] { display:none; }
