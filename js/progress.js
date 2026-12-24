@@ -190,15 +190,15 @@ function checkAchievements() {
   });
   if (newUnlocks.length) {
     DB.set('achievements', unlocked);
-    newUnlocks.forEach(a => toast(`🏆 Achievement: ${a.n}!`, 'w'));
   }
+  collectRewards(newUnlocks);
 
   // Render
   const wrap = document.getElementById('achievements-wrap');
   if (!wrap) return;
   wrap.innerHTML = ACHS.map(a => {
     const on = unlocked.includes(a.id);
-    return `<div class="ach${on?' unlocked':' locked'}" title="${unitText(a.desc)}"><div class="ach-em">${a.em}</div><div class="ach-name">${a.n}</div></div>`;
+    return `<div class="ach${on?' unlocked':' locked'}" title="${unitText(a.desc)}"${on?` onclick="openAchCard('${a.id}')"`:''}><div class="ach-em">${a.em}</div><div class="ach-name">${a.n}</div></div>`;
   }).join('');
 }
 
