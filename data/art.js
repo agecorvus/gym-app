@@ -283,6 +283,7 @@ const GEN = new Set([
   'burpees', 'cable lateral raise', 'chest-supported row machine',
   'dead hang', 'dumbbell romanian deadlift', 'elliptical', 'face pull',
   "farmer's walk", 'goblet squat',
+  'hip thrust', 'machine squat', 'mountain climbers', 'one-arm dumbbell row', 'pec deck', 'plank',
 ]);
 
 function artId(name) {
