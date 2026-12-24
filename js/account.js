@@ -150,3 +150,6 @@ window.addEventListener('load', () => {
   if (acctToken()) acctPull();
   else if (!localStorage.getItem('acct-seen')) openAuth('login');
 });
+
+/* about.html links here as gym.html?demo: start the demo unless this device already has its own data */
+if (location.search === '?demo') addEventListener('load', () => startDemo());
