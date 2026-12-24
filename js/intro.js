@@ -28,10 +28,6 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
   /* Phones only allow vibration after a touch (and iPhone/iPad never do), so this is best effort */
   const buzz = () => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.([30, 40, 30, 40, 220]); } catch (e) {} };
 
-  /* the background glow is a plain CSS layer: the graphics chip fades it in, the canvas only draws streaks */
-  const glow = document.createElement('div'); glow.className = 'intro-glow';
-  el.prepend(glow);
-
   /* streaks are drawn in groups (colour + how close they are), a few strokes per frame instead of one each */
   const groups = [];
   COLORS.forEach(c => [0, 1, 2, 3].forEach(z => groups.push({ c, z })));
@@ -44,7 +40,6 @@ window.quietReload = () => { try { sessionStorage.setItem('intro-skip', '1'); } 
       if (!buzzed && t > BURST) { buzzed = true; buzz(); }
       const x = Math.min(1, (t - WARP) / 700), k = x * x * (3 - 2 * x);   // eases in, no jump
       const out = Math.max(0, 1 - Math.max(0, t - FADE) / (END - FADE));   // lights leave together with the dumbbell
-      glow.classList.toggle('on', t < FADE);
       g.lineCap = 'round';
       rays.forEach(r => { r.d += dt * r.v * (0.25 + k * 1.5); if (r.d > 1) r.d -= 1; r.z = Math.min(3, r.d * 4 | 0); });
       groups.forEach(({ c, z }) => {

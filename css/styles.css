@@ -576,9 +576,6 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
 #splash .intro-bell { position:absolute; left:50%; top:50%; width:190px; height:111px; margin:-56px 0 0 -95px; opacity:0; }
 #splash:not(.play) { animation:splashOut 0s 5s forwards; }
 #splash .intro-bell { will-change:transform, opacity; }
-#splash .intro-glow { position:absolute; inset:0; opacity:0; transition:opacity .7s ease; will-change:opacity;
-  background:radial-gradient(circle at 50% 50%, rgba(255,214,184,.42), rgba(150,62,10,.3) 24%, transparent 68%); }
-#splash .intro-glow.on { opacity:1; }
 #splash.play .intro-bell { animation:bellFly 2.1s linear forwards; }
 /* while the pieces fly in they must not create a sideways scroll */
 .assembling, .assembling body { overflow-x:hidden; }
@@ -588,7 +585,8 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
   12% { opacity:1; }
   42% { opacity:1; transform:translate3d(0,0,0) rotate(0) scale(1); animation-timing-function:ease-in-out; }
   58% { opacity:1; transform:translate3d(0,0,0) rotate(0) scale(.84); animation-timing-function:cubic-bezier(.55,0,.85,.35); }
-  86% { opacity:1; }
+  78% { opacity:1; }
+  90% { opacity:0; }
   100% { opacity:0; transform:translate3d(0,0,0) rotate(0) scale(15); }
 }
 @keyframes splashOut { to { opacity:0; visibility:hidden; pointer-events:none; } }
