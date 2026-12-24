@@ -71,7 +71,10 @@ async function sendChat() {
     const nutr = DB.gday();
     const systemPrompt = `You are Gym App AI, a fitness and nutrition assistant. Always reply in the same language as the user's latest message, even if the app or their data use another language. Only if that message has no clear language, use ${(LANGUAGES.find(l => l[0] === LANG_CODE) || [0, 0, 'English'])[2]}. Today is ${DAY_NAME[WEEK[(new Date().getDay() + 6) % 7]]}, ${dayKey()}. Daily goals: ${goals.k} kcal, ${goals.p}g protein, ${goals.w}L water. Today so far: ${nutr.k} kcal, ${nutr.p}g protein, ${nutr.w}L water. Be brief and encouraging. If asked to log a food, return only JSON: {"food_analysis":true,"name":"...","kcal":number,"prot":number,"fat":number,"carb":number}. If the user asks you to set or change their daily targets (calories, protein, water), return only JSON: {"set_goals":true,"kcal":number,"prot":number,"water":number} using the current goal for anything they did not mention. Otherwise reply in plain text.` + coachContext();
 
-    const text = await askAI({system: systemPrompt, messages: chatHistory.slice(-12), maxTokens: 600});
+    // Earlier replies may be in another language (the app language was changed): the newest message decides
+    const sent = chatHistory.slice(-12);
+    sent[sent.length - 1] = {role:'user', content: msg + '\n\n(Reply in the language this message is written in.)'};
+    const text = await askAI({system: systemPrompt, messages: sent, maxTokens: 600});
     chatHistory.push({role:'assistant', content: text});
     hideTyping();
     rememberChat('user', msg);
@@ -189,7 +192,7 @@ function appendMsg(text, who, at) {
   const el = document.createElement('div');
   el.className = `msg ${who}`;
   if (who === 'ai') {
-    el.innerHTML = `<div class="msg-avatar">${AI_ICON}</div><div><div class="msg-bubble" dir="auto">${esc(text).replace(/\n/g,'<br>')}</div><div class="msg-time">${time}</div></div>`;
+    el.innerHTML = `<div class="msg-avatar">${AI_ICON}</div><div><div class="msg-bubble" dir="auto">${esc(text).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}</div><div class="msg-time">${time}</div></div>`;
   } else {
     el.innerHTML = `<div class="msg-avatar user">👤</div><div><div class="msg-bubble" dir="auto">${esc(text)}</div><div class="msg-time">${time}</div></div>`;
   }
