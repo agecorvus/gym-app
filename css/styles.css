@@ -410,7 +410,6 @@ button.set-prev { background:none; border:0; padding:6px 0; font-family:inherit;
 .thumb img { width:36px; height:36px; }
 .lib-txt { flex:1; min-width:0; }
 .thumb-btn { position:relative; overflow:visible; border:0; padding:0; cursor:pointer; }
-.thumb-btn::after { content:'⤢'; position:absolute; right:-3px; bottom:-3px; width:18px; height:18px; border-radius:50%; background:var(--ac); color:var(--on-ac); font-size:11px; line-height:18px; text-align:center; }
 .thumb-btn img { clip-path:circle(22px at center); }
 .lib-row .lib-txt { cursor:pointer; }
 .gif-view.lib-prev { margin:8px 0; border-radius:14px; overflow:hidden; }
