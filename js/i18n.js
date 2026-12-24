@@ -438,6 +438,7 @@ const ES = {
  "Get stronger": "Ganar fuerza",
  "No account yet?": "¿Aún no tienes cuenta?",
  "Exercise drawings: Everkinetic (CC BY-SA 4.0).": "Dibujos de ejercicios: Everkinetic (CC BY-SA 4.0).",
+ "Some exercise drawings are AI-generated with Google Gemini.": "Algunos dibujos de ejercicios están generados con IA (Google Gemini).",
  "⚠️ AI unavailable right now": "⚠️ La IA no está disponible ahora",
  "Built in, no setup needed. Powered by Google Gemini. Your messages and food photos are sent to the AI only when you use the chat.": "Incluida, sin configurar nada. Usa Google Gemini. Tus mensajes y fotos de comida se envían a la IA solo cuando usas el chat.",
  "Open this page in": "Abre esta página en",

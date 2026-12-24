@@ -30,10 +30,10 @@ The project existed before the event. The starting commit is `410e181`; everythi
 
 ## AI disclosure
 
-I used Claude (Anthropic) during the hackathon, and it wrote much of the code added after the starting commit, following my direction and testing. Those commits carry a `Co-Authored-By: Claude` line. Inside the app, the AI features use Google Gemini.
+I used Claude (Anthropic) during the hackathon, and it wrote much of the code added after the starting commit, following my direction and testing. Those commits carry a `Co-Authored-By: Claude` line. Inside the app, the AI features use Google Gemini. Some exercise drawings (the `g-*.webp` files in `assets/art/`) were also generated with Google Gemini, and the app labels each of them as an AI drawing.
 
 ## Credits
 
-Exercise illustrations in `assets/art/` come from the [Everkinetic](https://github.com/everkinetic/data) open data project (Greg Priday), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See `assets/art/LICENSE.md`.
+Except for the AI drawings (`g-*.webp`), exercise illustrations in `assets/art/` come from the [Everkinetic](https://github.com/everkinetic/data) open data project (Greg Priday), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See `assets/art/LICENSE.md`.
 
 Display font: [Barlow Condensed](https://github.com/jpt/barlow), SIL Open Font License (see `assets/fonts/OFL.txt`).
